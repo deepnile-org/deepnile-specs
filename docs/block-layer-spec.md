@@ -1621,7 +1621,8 @@ any state --a failure--> ev end with its code --> CLOSED
     before its code):** the answer whose `end` said `stopped` goes on from where it stopped, as the same answer. `max_words`
     the words the continuation may add (1 to 65,535; 1,024 when absent or null). Taken only in WAITING right after an `end`
     with reason `stopped` and no code; refused (nothing changes, HS-I11): `wrong_state` before `ready`, in READY (no answer of
-    this head yet, a head opened with `resume` included), while an answer streams, after an `end` with any other reason (`done`,
+    this head yet, a head opened with `resume` included, unless its last entry is marked stopped: HS-O5 below, built in round
+    954), while an answer streams, after an `end` with any other reason (`done`,
     `failed`; a `cut` always carries the code `context` and the head ends with it: HS-I10), after a later turn's answer (only
     the last answer can go on), and when a turn or a continue already waits; `bad_field` `max_words` (not an integer of 1 to
     65,535).
@@ -1722,9 +1723,10 @@ any state --a failure--> ev end with its code --> CLOSED
     under the context (HS-I12), so a continue is never `too_long`. With MT_BLOCK_SHORTEN=0 (a lab switch) it ends `end` cut
     `context`, as any answer there.
   - Named (round 401): continuing a resumed conversation's stopped answer (the engine restarted between the stop and the
-    continue) is not built: its resumed answers are closed text (D6), so a resumed head refuses a continue in READY; it is owed
-    as HS-O5 (an open whose last resumed answer is left open, MT_BLOCK_PREFIX_FILE's way, its words under turn 1).
-    **HS-O5 specified (round 501, G.32 (10); designed before its code, not built):**
+    continue) was not built in round 401: its resumed answers were closed text (D6), so a resumed head refused a continue in
+    READY; it was owed as HS-O5 (an open whose last resumed answer is left open, MT_BLOCK_PREFIX_FILE's way, its words under
+    turn 1), and is built since round 954 (mt-block v2.233) as specified here.
+    **HS-O5 specified (round 501, G.32 (10); designed before its code; built in round 954, mt-block v2.233: "As built" below):**
     - *The mark:* a `resume` entry may carry NEW `"stopped": true`, only on the last entry: the engine's word that this answer's
       last `end` said `stopped` with no code (program-spec section 64's STOPPED, kept with the history). `false`, null or absent:
       closed, as today. Refused `bad_field` `resume`: a mark not a boolean or null, or on an entry but the last.
@@ -1752,6 +1754,35 @@ any state --a failure--> ev end with its code --> CLOSED
       unmarked resume). The selftest's line: the mark's open checks.
     - *The engine's half (program-spec's):* the history keeps an answer's STOPPED state; a resume after a restart marks its last
       entry `"stopped": true` when the person can still continue it, and sends `continue` (not a turn) when the person presses it.
+    - *As built (round 954, mt-block v2.233; mt-serve.h's `cont_ok` and `cont_limit`, mt-block.cpp's wait before the first turn):*
+      - The mark is `true` and nothing else: `false` and null are taken on any entry (closed, as absent); `true` on an entry but
+        the last, or a value of another kind, is refused `bad_field` `resume`. The head keeps the mark from `ready` until its first
+        `turn` or `continue`: a turn closes the answer for good, and a continue after that turn's end is round 401's own.
+      - The continue is taken in READY only (while the head loads it is refused `wrong_state`, as every op but stop and close). A
+        head older than v2.233 does not read the key: it opens the resume as closed text and refuses the continue `wrong_state`. So
+        the engine sends the mark only to a head whose `ready` names v2.233 or later.
+      - With records that check: the replay runs the last record to its end, and the step loop goes on under the limit round 401
+        gives (the words so far less one, and `max_words`). The end's `rec` is the uninterrupted head's but for its `p`, the
+        process's number (round 786): 2 on the resumed head, 1 on the first. The spec's "the same `rec`" above reads "the same but
+        for `p`". The turn after it has the uninterrupted head's text and record.
+      - On the text path the words before the stop are counted by reading the answer's text again as tokens (this head never
+        made them), and the end's `words` is that count and the new ones. With the open's `record` its `rec` starts with a cut
+        (the steps before the stop are not this head's), as an answer cut mid-way.
+      - Two cases the design did not name, both refused `wrong_state` with a line in the head's log, the mark dropped: the
+        resume's only entry is the marked one and the open's cut (HS-I12) dropped its text, so there is no answer left to go on;
+        and the text with the continue's header is not under the context.
+      - The head's log says which way it went: "SERVE: the resume's stopped answer goes on as turn 1 (continue: at most N words
+        more after its M; its record replayed to its end | from its text, D6)".
+      - The figures (HS-O3) count it as the process's first answer: the resume's and the system text's shares as any first turn,
+        no positions, language or tag of a new user text (there is none), and the words before the stop counted again in this
+        process's total. No decoy line is written at this wait.
+      - Left open: a record made on the text path by a conversation of one turn does not check at the next open ("a cut's
+        units": the units' check wants two turns), so that open reads the text again (D6). It was so before this round for any
+        cut record of one turn; docs\network-open-items.md names it.
+      - Its tests as they ran (round 954): HP17 three passes of three and HP18 three of three; HP17b (a whole turn before the
+        stopped one) and HP17f (three guesses a step, a fake member) once each; HS19's refusals (a mark on the first of two, a
+        mark "yes", a continue after an unmarked resume, a continue after a turn closed the marked answer); the selftest's line,
+        11 cases. HP17m, the guesses with a real member, is owed: the head with its guesser did not fit the test PC's free memory.
   - `close`, or its input's end, while an answer streams: a stop, then the conversation's last answer's end (its votes waited
     for 2 s, none once its input is gone; BYE to every member; the zeroing: privacy-spec 5.2b; the end).
 - **H-R4 (the members' places kept between turns), decided from what 04.10 and decision 143 give:**
