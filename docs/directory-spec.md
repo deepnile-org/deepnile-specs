@@ -921,7 +921,7 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
   - No counter shows ODV-I9's "one OWND_ASK a meeting" and "10 times a session": code, the selftest's bounds, no
     emulation case. A SUCCEED's change of owner drops the old owner's records: code, no emulation case.
 
-### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; not built)
+### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; built in round 956, see "As built and run" at its end)
 - **The need.** The program's place Friends (design spec 9b2; program-spec 10.7): invite a friend by a code, see him in a
   list with how many of his computers are on, end the friendship. economy-protocol-spec 2 fixed the three signed
   messages (FRIEND, UNFRIEND, FRDEV) and their meaning on 19 Nov; nothing carries them. Read in v9.8l and in 3b.9 before
@@ -1101,6 +1101,67 @@ owner's own are; the signed check at a session's start comes with the counts.
   refused; **FC11** bounds: the 257th friend, an FRDEV of 33; **FC12** the logs, status lines and events of FC1-FC11
   hold no key and no name (FRC-I6); **FC13** a damaged `D\owner\friends` line: dropped, said once, healed.
 - `--selftest`: FRIEND, UNFRIEND, FRDEV and FRLAB made and checked, each refusal of its fields, the digest and the sums.
+- **As built and run (round 956, 8 Dec 2026; mt-node v9.8n, tools\mt-link\out\mt-node-v98n.exe; results\r956\r956-node.py
+  and r956-card.py; tools\mt-link\test\test_frcarry.py):** the selftest's FRC line (Windows and Linux); FC1-FC13 with
+  FC3 cancel, 17 checks a pass, ten whole passes three times (the first ten 16 of 16; with FC3 cancel eight of ten whole, the two failures below; after the test's FC4 check was mended ten of ten); test_owndev, test_owner, PK17-PK23, test_dirlocal and test_friends as on
+  v9.8m. What the code does that the text above does not say, or says otherwise:
+  - *Found by the run, not mended:* a side's first FR_OFFER can arrive before the receiver's own link pairing says done;
+    it is dropped and counted, and comes again a second later (the step takes 0.3 s or about 2.3 s). When the side that
+    reads the other's offer first fails at it ("your own code", "too many friends", "old owner") and that drop took its
+    own offer, the other side says "no answer" where the table says the same word on both: FC2 failed so in one pass of thirty.
+    Owed to the next mt-node version: an early offer kept and read when the step begins; a side that fails at the offer
+    sends its own first.
+  - **FR_OFFER is 237 bytes:** the OWNREC (141) | the sender's device key (32) | the signature (64) over "DNILE-FROFFER1"
+    | the OWNREC | the device key | the session's handshake hash. Rule 5's one known device is met over 10.11's path,
+    which needs its device key; the session gives a link key and the OWNREC names the recovery key, so the owner signs
+    the device key into the offer. The hash is the first 32 bytes of the Noise handshake's hash and is not sent; a
+    session keeps its last four (a first message sent again makes a new one) and an offer checks under any of them.
+  - The FRIEND's second signature covers the first (the 141 bytes U received). `made` is L's clock, or one above the
+    FRIEND or the ending it replaces when that is later.
+  - **The friend's slot's tag.** The PAKE's discovery datagrams name no kind, so a friend's code typed at a home that
+    also shows a pairing code would burn a try of the wrong one. The friend's slot puts "DNFR-SIGN-SLOT-1" where the
+    pairing code's PKQ, PKP and PKH carry 16 zero bytes; each slot answers only its own. `pake show NAME friend` with no
+    `sign` (link-pake-spec 9's pairing with a TAIL) stays in the pairing code's slot, as before v9.8n.
+  - Nobody is asked to approve in a friend's run: the code is the consent, H goes from the proof to the link pairing
+    by itself and shows no name. The states an engine sees: showing, (found), pairing, signing, done or failed.
+  - **FR_DONE's size.** With an FRDEV of more than 27 devices the frame is over one datagram (1200 bytes): the FRDEV
+    then goes first as an FRMSG of kind 3 over the step's session and FR_DONE carries the FRIEND alone. Code; no
+    running case with over 27 real devices.
+  - **Quiet sessions** (the Ending's "FR_SUM and the UNFRIEND alone", and rule 5): a device answers a checked FHELLO
+    of an ended friend's device (30 days), and of rule 5's one known device while its FRIEND is not confirmed, though
+    its friends file does not name the key; such a session gets FHELLO, FR_SUM and what the sum lacks, never a mark, an
+    FCARD or a view entry (as 3b.9's session to tell). U, unconfirmed, also looks for that one device itself.
+  - A new step's FRIEND never replaces a mutual one on U before it is confirmed. A step that fails on U after its
+    signature, between two owners whose friendship had ended, leaves U with the unconfirmed FRIEND in the ended one's
+    place for its 24 hours (named).
+  - FR_SUM is said again once in answer to the other's (its first may come before the FHELLO was checked), again when
+    what a side holds changes, and at each meeting period of a session that lasts. A device counts as told of an
+    ending when its FR_SUM names that time; the count is memory only (a restart tells once more).
+  - "8 friends' meetings at a time, oldest due first": at the bound no further friend's device is dialled; the order
+    among those waiting is the friends' path's own key order, not their age (named).
+  - OWN_FSUM is sent only by a computer that holds something (a friend, or its owner's FRDEV); a FRIEND not confirmed
+    yet is not told to the owner's other computers. Messages about a friend whose FRIEND has not come yet (datagrams in
+    any order) wait, 64 at most.
+  - `dir friend list` keeps an ended friend for its 30 days with state=ended, ndev=0 and no FDEV line (FC9's "gone" is
+    his devices leaving the list). On a computer with no owner: `ok 0`. `dir friend end` of an ended one: `ok`.
+    Refusals: `err not the home`, `err no such friend`, `err NAME: ...`, `err a key is 64 lower-case hex characters`.
+    NEW `dir friend status`: counts only (`FRC home= mutual= unconfirmed= ended= mydev= met= sum_out= sum_in= msg_out=
+    msg_in= bad= over=`). `pake status friend` ends with `kind=friend fstep= f_out= f_in= f_bad=`; the `status` line of
+    a node shows one PAKE line a slot in use.
+  - `pake show ... friend sign` and `pake enter ... friend sign` answer `busy friend` while a friend's code lives,
+    `err friend sign needs --owner-key (the owner's home device)` without the owner key; `pake cancel friend` answers
+    `ok`, or `err no pairing runs`.
+  - **FC2** as written cannot happen: a joined computer has no owner key and its line is refused. "your own code" was
+    run between two homes started with one owner key. **FC4**'s third cut: L's FR_DONE arrived before its session ended
+    in every pass (both `done`); the branch "confirmed at a meeting" ran in the second cut alone. The second cut's check reads U's list
+    after the ends as unconfirmed, or as mutual already when U's own events show the order (the confirming meeting
+    can come within half a second).
+  - Test switches (named, under MTL_TEST alone): MTL_TEST_FR_CUT=1|2|3 (FC4), MTL_TEST_FR_BADHASH (FC5: an offer made
+    for another session's hash, what a replayed offer is), `dir friend test-fill N` and `dir friend test-frdev N` (FC11).
+  - Code with no emulation case: "clocks apart", "old owner"; OWN_FLIST in more than one part (over 24 friends on two
+    computers); the 8 meetings' bound; the 24 hours and the 30 days (the selftest holds the 30 days' telling); a
+    v9.8m partner (it answers no tagged PKQ: the code is "not found"); FRC-I5 by a capture on the wire (FC6 reads the
+    other side's files and lists).
 
 ### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; not built)
 - **The need.** An owner's recovery words make the key his OWNREC names (3b.1). New words mean a new OWNREC, signed by
