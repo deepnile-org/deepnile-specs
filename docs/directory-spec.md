@@ -1105,12 +1105,22 @@ owner's own are; the signed check at a session's start comes with the counts.
   and r956-card.py; tools\mt-link\test\test_frcarry.py):** the selftest's FRC line (Windows and Linux); FC1-FC13 with
   FC3 cancel, 17 checks a pass, ten whole passes three times (the first ten 16 of 16; with FC3 cancel eight of ten whole, the two failures below; after the test's FC4 check was mended ten of ten); test_owndev, test_owner, PK17-PK23, test_dirlocal and test_friends as on
   v9.8m. What the code does that the text above does not say, or says otherwise:
-  - *Found by the run, not mended:* a side's first FR_OFFER can arrive before the receiver's own link pairing says done;
-    it is dropped and counted, and comes again a second later (the step takes 0.3 s or about 2.3 s). When the side that
-    reads the other's offer first fails at it ("your own code", "too many friends", "old owner") and that drop took its
-    own offer, the other side says "no answer" where the table says the same word on both: FC2 failed so in one pass of thirty.
-    Owed to the next mt-node version: an early offer kept and read when the step begins; a side that fails at the offer
-    sends its own first.
+  - *Found by round 956's run, mended in v9.8o (round 957), proven with a test switch in v9.8p (round 957f):* a side's
+    first FR_OFFER can arrive before the receiver's own link pairing says done. v9.8n dropped and counted it; when the
+    side that read the other's offer first failed at it ("your own code", "too many friends", "old owner") and that
+    drop took its own offer, the other side said "no answer" where the table says the same word on both (FC2, one pass
+    of thirty). The rule now: an FR_OFFER that comes before this side's step begins is kept (the first one, with its
+    session's hashes; counted `f_early`, not bad) and read when the step begins, right after this side's own first
+    offer went; a side that fails at the other's offer sends its own offer first when it has not yet; a side whose
+    session ends while an unread early offer is held says that offer's word, "no answer" only when there is none.
+    A datagram lost on a real net between the two offers can still end one side "no answer". In ten passes on v9.8o
+    the early offer never came by itself (`f_early` 0 everywhere; round 956's "0.3 s or about 2.3 s" was mostly the
+    search for the code, not the step: the step is 0.1 s). So v9.8p has a test switch, MTL_TEST_FR_EARLY (under
+    MTL_TEST alone: 1 holds back this side's step 1.5 s after its link pairing is done; 2 the same and the early offer
+    dropped as v9.8n did), and test_frcarry.py's FC14-FC16 (`--only early`), run once: FC14 two owners, the entering
+    side held: both done, `f_early` 2 on it, `f_bad` 0; FC15 one owner key, the showing side held: BOTH "your own
+    code"; FC16 the control under v9.8n's rule: the held side "no answer", the other "your own code".
+    `pake status friend` ends with `f_early=`.
   - **FR_OFFER is 237 bytes:** the OWNREC (141) | the sender's device key (32) | the signature (64) over "DNILE-FROFFER1"
     | the OWNREC | the device key | the session's handshake hash. Rule 5's one known device is met over 10.11's path,
     which needs its device key; the session gives a link key and the OWNREC names the recovery key, so the owner signs
@@ -1163,7 +1173,7 @@ owner's own are; the signed check at a session's start comes with the counts.
     v9.8m partner (it answers no tagged PKQ: the code is "not found"); FRC-I5 by a capture on the wire (FC6 reads the
     other side's files and lists).
 
-### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; not built)
+### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; built in round 957, see "As built and run" at its end)
 - **The need.** An owner's recovery words make the key his OWNREC names (3b.1). New words mean a new OWNREC, signed by
   the owner key. Read in v9.8m's design before this one: (a) a joined computer holds the OWNREC it was given at its
   pairing and nothing ever replaces it, so after new words each computer would check a SUCCEED against another key;
@@ -1274,6 +1284,57 @@ node stopped during the wait and started after it: applied; the clock set forwar
 computer off for the whole wait: its own wait, its no local; **RC9** a signed RECNEW while one waits; **RC10** forged
 frames (another owner, a wrong signature, a RECNO for another hash, a frame over a friend's session): dropped,
 counted, nothing changed; **RC11** the log holds no key (REC-I6).
+- **As built and run (round 957, 8 Dec 2026; mt-node v9.8o, tools\mt-link\out\mt-node-v98o.exe; results\r957\r957-node.py
+  and r957-card.py; tools\mt-link\test\test_recnew_node.py):** the selftest's REC line (139 lines, none WRONG); RC1-RC11
+  in 14 checks a pass, ten whole passes 14 of 14 each (results/r957/rc); test_owndev 18 of 18, test_owner, PK17-PK23,
+  test_dirlocal and test_friends 17 of 17 as on v9.8n, test_frcarry eight whole passes 18 of 18, the Linux build and
+  selftest; all on the bytes of SHA-256 2ca14958...551b6e. mt-node v9.8p (round 957f) is this source plus one test
+  switch for 3b.10's step: the binary for devices; its own whole passes are owed to the end's full run. The binary is the round's third build: the first did not hand 0x6E-0x70 to the owner
+  key's frames (no node read them: found by the first pass); in the second an OWN_SUM sent in the same half second
+  as a change swallowed the OWNR's push (the change then came at the next meeting: RC5 failed in two passes of ten);
+  both mended, both builds kept aside under results\r957\ and named. What the code does that the text above does not say, or says otherwise:
+  - **The time left counts this computer's running time alone.** The state text (a start takes the larger of `until`
+    and now + what was left) and the failure row "applied at its next start when due" with RC7's "started after it:
+    applied" do not agree; built by the state text and REC-I5. At a start: left = the smaller of the whole wait and the
+    larger of (`until` less now) and (the seconds left at the last write). So a node stopped during the wait and
+    started after it is NOT applied at its start: it goes on waiting what was left when it stopped (RC7: stopped with
+    15 of 20 s left, started 25 s after it first waited, still waiting with 15, applied 15 s later). A clock set forth
+    shortens nothing; a clock set back lengthens by one whole wait at most. The date a program shows therefore slips
+    by the time the computer is off. One pure function, `rec_left_at_start`, holds the rule (the selftest holds its
+    four cases); `D\owner\recnew` is one line: the RECNEW in hex, when first held, `until`, the seconds left, mine.
+  - **A RECNO that checks but names no RECNEW waiting here is kept**, changes nothing (REC-I2) and is not counted bad,
+    where the failure table and RC10 say "dropped, counted": a computer that was off, or that the no reached before
+    the RECNEW, must refuse that RECNEW when it comes, and `recs` must come to agree. Dropped and counted (`o_bad`):
+    a RECNO of another owner, of a device no held DEVREC names, of a removed device, with a wrong signature. The RECNOs
+    are held by their time field, then their bytes; one of a device for one RECNEW; at 8 the oldest goes, never the
+    one that stopped the RECNEW waiting here. After a SUCCEED is taken the RECNOs held are dropped, but one handed on
+    again at a later meeting is kept again (it changes nothing; named).
+  - An OWNR carries two RECNOs at most: a device that holds more sends further OWNR frames with flags 0. The frame
+    0x6E is OWN_RECS in the code. An OWNR_ASK is answered once a second a session at most. Nothing dials at a change:
+    it goes at once over the own sessions that are met, else at the next meeting (300 s, 30 s while the program
+    looks). A new own session of a node that changed something since its start gets one OWNR after its first meeting.
+  - A RECNEW that names the held recovery key with a signature that does not check is unsigned as the rule says (it
+    waits); the home's control line refuses a given signature that does not check and never takes it as unsigned.
+    While one waits the home's line refuses a signed one too (rule 1: `err recnew: one waits`): the program first
+    says no (`dir owner recno`), then sends the signed one. RC9's signed RECNEW came in a frame the test made.
+  - The home started again before its engine wrote the files takes the newest OWNREC from `D\owner\recnew.last`
+    (RC1's end); a joined computer whose `.owner` could not be written holds it in memory and writes it at the next
+    start. A SUCCEED taken, or another owner than before, while one waits also emits `recnew` `cancelled`.
+  - The control lines as built. `dir owner recnew`: `ok applied` | `ok waiting 172800` (always the whole wait) |
+    `err recnew: not the home` | `one waits` | `the record does not check` | `not newer than the record held` |
+    `this owner key was replaced` | `the signature does not check` | `the record is 282 and the key 64 lower-case hex
+    characters` | `the signature is 128 lower-case hex characters, or -` | `not taken` (a held RECNO names it) |
+    the usage line. `dir owner recno`: `ok` | `err recno: none waits` | `err recno: this computer was removed` |
+    `err recno: not made`. `dir owner recstat`: as written, `left` rounded up, no OWNREC line on a computer with no
+    owner. `dir owner status` ends with `rec=none|waiting recnos= rec_in= rec_out=`.
+  - **RC6** "removed an hour ago" ran as "removed less than the wait ago" (waits) and "more than the wait ago" (at
+    once). **RC10**: a RECNO for another hash is kept, not counted (above). Test switch (named, under MTL_TEST alone):
+    MTL_TEST_REC_WAIT_S, the two days as that many seconds (20 in the test), the 10 minutes between two writes and the
+    hour between two unsigned ones by the same scale.
+  - Code with no emulation case: an older node (v9.8n) in an own session (it drops the three frames as unknown: read
+    in the code); "an unsigned one with a higher made, one an hour at most" and the cap of 8 RECNOs (the selftest
+    holds both); another owner than before; a joined computer's `.owner` that cannot be written; the two real days
+    and two real computers; the home's engine writing the two files.
 
 ## 4. Cards
 - **The fields:**
