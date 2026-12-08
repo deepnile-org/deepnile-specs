@@ -483,6 +483,11 @@ lines, two control words (`pake key`, `pake history`) and one rule on the sessio
      N says `done` and sends **OWN_FIN** = BLAKE2b-256("DNILE-OWNFIN1" | the OWNSIG | the OWN_HIST's bytes), at once and every
      1 s until the session ends (rule 6).
    - **H**, at an OWN_FIN equal to its own computation over what it sent: `done`.
+   - **Since mt-node v9.8m (directory-spec 3b.9, rule 2; specified 8 Dec 2026, not built):** at each OWNASK that checks H
+     also makes the new computer's device record and sends, after the OWNSIG and the OWN_HIST, one OWN_DEV (0x5F) for each
+     of the owner's computers that is not removed; N holds its answers only when it also holds that many records, its own
+     and the home's among them. OWN_FIN's bytes do not change. `pake show NAME own` is refused with `err own: 32 computers
+     already` while the owner has 32.
 5. **The timers** (each side's own; one value, 20 s). The session up within 20 s of the step's beginning. H: N's first OWNASK
    within 20 s of the session's up, then N's OWN_FIN within 20 s of that OWNASK. N: H's first OWN_OFFER within 20 s of the
    session's up, then both answers within 20 s of that OWN_OFFER. A wait that runs out: `failed`, with why "no owner step"

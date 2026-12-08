@@ -670,6 +670,221 @@ plan, OW2 by a second owner's head: the captured replay is the selftests', the s
   another owner than asked refused, of the owner asked taken); test_owner.py's OW0 (`dir owner pair-ask` over partners) once
   on v9.8j.
 
+### 3b.9 Every computer of an owner knows the others: the device records, their meetings, a removal that arrives (mt-node v9.8m; the program's "My computers", program-spec 132; specified 8 Dec 2026 before its code; not built)
+- **The need.** The program shows an owner his computers (program-spec 10.5, 10.6 and 132): each one's name and system,
+  which one approves new computers, which are on, and "Remove". Read in v9.8l before the design: (a) only the owner's node
+  holds the list, as bare device keys (`D\owner\devices`); a joined computer holds its `.owner` and nothing about the
+  others, not even the home's device key; (b) a computer's name and system live in the pairing's memory until its end and
+  are kept nowhere; (c) nothing says which computers are on: the program keeps no lasting session between one owner's
+  computers (decision 265 (2)); (d) a REVOKE is pushed to link partners' sessions that are not keys-only, and an own pairing
+  leaves none, so the removed computer is never told; (e) the friends file (10.11) holds each device's own key alone,
+  because nothing gives a computer the others' keys (open item B.52 (h)), so "my own computers" serves nobody.
+- **The choice.** One signed record a computer, made by the owner's node, handed to a new computer inside its own pairing's
+  step (3b.8) and kept equal on every computer afterwards by short meetings over 10.11's path (the sealed record on the
+  DHT, a short contact, FHELLO), which one owner's computers now use among themselves whatever their offer. The same
+  meetings carry the REVOKEs, tell which computers are on, and reach a removed computer once so that it knows.
+- **Rejected, with what each costs:**
+  - **(R1) A lasting session between one owner's computers:** decision 265 (2) keeps none; it would hold a path and a relay
+    registration open all day for a list that changes a few times a year.
+  - **(R2) One signed list of all the devices:** 32 entries with names pass a datagram's size, and every change would re-sign
+    and re-send them all; a record a device syncs by one hash and sends only what differs.
+  - **(R3) The list on the DHT, sealed under a key all the owner's computers share:** a removed computer keeps that key, so
+    every removal would need a new one handed to each of the others; the pair's own secret (10.11) dies with the pair.
+  - **(R4) Names kept by each engine for itself, the node carrying keys only:** each computer would show other names, and a
+    computer added while a third was off would stay nameless there. The owner's node signs what the owner approved.
+  - **(R5) Trust taken from the records by the node itself:** FR-I1 stays (a key is trusted only by the friends file, which
+    mt-block reads too); the engine writes the file from the records (program-spec 132), and the node meets only the keys
+    that both the records and the file name.
+
+**The messages** (mt-card.h; little-endian; every signature covers its domain string and every byte before it):
+
+| Message | Bytes | Size |
+|---|---|---|
+| DEVREC | `"DNOD1"` \| owner key (32) \| device key (32) \| seq (u32) \| since (u64) \| flags (u8) \| name length (u8) \| name \| system length (u8) \| system \| sig (64) by the owner key over "DNILE-DEVREC1" | 148-244 |
+| GONE | a REVOKE (141) \| sig (64) by the revoked device's key over "DNILE-OWNGONE1" \| that REVOKE | 205 |
+
+- `seq` starts at 1; of two DEVRECs of one owner and device the higher replaces the lower, the same is kept, a lower is
+  dropped. `since`: the home's clock when the computer was first approved, kept by every later record of it. `flags`: bit 0
+  "home" (this device's node holds the owner key); every other bit 0, else refused. `name`: 0 to 64 bytes, `system`: 0 to 32
+  bytes, each valid UTF-8 with no byte under 0x20 and no 0x7F, else refused. An empty name is shown by the program as
+  "Computer".
+- A device takes a DEVREC only when its owner key is its own owner's (its `.owner`'s OWNREC, or its `--owner-key`), the
+  signature checks and the form holds. It keeps them in `D\owner\devrecs` (one record a line, lower-case hex, sorted by
+  device key; a file renamed over the old one), and a GONE the same way in `D\owner\gones`.
+- **`devs`** = BLAKE2b-128 over, for each held DEVREC in device-key order, device key | seq (u32), then for each held GONE
+  in device-key order, 0xFF | device key. It names what a device holds without sending it.
+
+**The frames** (the directory's datagrams, user 1: type (u8) | 8 zero bytes | body; 0x5F and 0x62-0x66 were free):
+
+| Frame | Body | Bytes | Over |
+|---|---|---|---|
+| 0x5F OWN_DEV | count (u8) \| one DEVREC | 149-245 | an own pairing's session, H to N, in its step |
+| 0x62 OWN_SUM | `devs` (16) \| `revokes` (16, 3b.1's) | 32 | an own session |
+| 0x63 OWND_ASK | none | 0 | an own session |
+| 0x64 OWND | n (u8, 1 to 4) \| n times: length (u8) \| DEVREC | up to 981 | an own session |
+| 0x65 OWN_GONE | one GONE | 205 | a session to tell (from the removed computer), and an own session (the answer to OWND_ASK) |
+| 0x66 OWN_STAT | seq (u32) \| 0 to 512 bytes of the engine's | 4-516 | an own session |
+
+A frame of another length, or over another session, is dropped and counted (`o_bad`); nothing is answered (PRV-I6).
+
+**Which session is which.**
+- **An own session:** a session whose FHELLO checked (10.11) under a device key that (1) a held DEVREC of this device's
+  owner names, (2) no held REVOKE names, and (3) the friends file holds; on a device that is paired and not revoked itself.
+  It carries OWN_SUM, OWND_ASK, OWND, OWN_GONE, OWN_STAT, and 3b.2's OWNL_ASK and OWNL (the REVOKEs' lists). A friend's
+  session (a trusted key of another owner) carries none of them: a friend never receives a name, a record or a REVOKE.
+- **A session to tell:** a session whose FHELLO checked under a device key that a held REVOKE of this device's owner
+  names, while no GONE of it is held. It carries that device's REVOKE alone (0x56, at the FHELLO and once a second until its
+  GONE, 10 times at most a session) and the OWN_GONE that answers it. No FCARD, no view entry, no sync: the key is not
+  trusted (FR-I1); the session exists to say one thing.
+
+**The rule.**
+1. **Who makes a DEVREC, and when.** Only a node running with `--owner-key`:
+   - at its start: for its own device key (flags home) and for every key of `D\owner\devices` that has no record yet (a
+     computer paired by v9.8j-v9.8l): seq 1, since now, name and system empty;
+   - at an OWNASK taken in an own pairing's step: the new computer's, with the name and system its `pake enter` gave (the
+     ones the owner saw at `confirm`), seq 1 and since now; a computer paired again keeps its since and takes seq + 1;
+   - at `dir owner name KEYHEX NAME SYSTEM` (the program's rename, and the home's own name at its engine's first start):
+     seq + 1 with the same since and flags.
+   A 33rd computer is refused before a code is shown: `pake show NAME own` answers `err own: 32 computers already` while 32
+   unrevoked DEVRECs are held.
+2. **In the own pairing's step** (link-pake-spec 12.8, rule 4): at each OWNASK that checks, H sends, after the OWNSIG and the
+   OWN_HIST, one OWN_DEV for each DEVREC whose device no held REVOKE names, `count` their number (2 at least: the home's and
+   the new computer's). N takes an OWN_DEV only in its step, when its DEVREC is of the offered owner. N "holds its answers"
+   (and says `done`, sends OWN_FIN) when it holds the OWNSIG, the OWN_HIST and `count` DEVRECs, its own among them and one
+   with the home flag. OWN_FIN's bytes are unchanged (each record is signed by the owner; a lost one is asked again by N's
+   next OWNASK, 1 s later). A step that ends without them: `failed` "owner unanswered", as rule 5 of 12.8; rule 7 holds (what
+   was valid stays).
+3. **The meetings.** A device that is paired, not revoked, and whose friends file names at least one other device of its
+   DEVRECs runs 10.11's friends' part for those keys whatever its offer and wants: its record written for each (10.11's
+   record, contact card and puts, unchanged), each one's record read, a short contact dialled. This replaces FR-I7's last
+   clause for one owner's own computers only: a public member that wants no block and has no other computer of its owner, or
+   only friends of other owners, still does nothing of 10.11.
+   - *Who dials:* 10.11's order rule for every own pair: the lower device key dials at once, the higher 10 s after it took
+     the record and only if no session with that link key is up; 19b's tie-break if they cross.
+   - *When:* the next meeting with a key is due 300 s after its last sign of life (an FHELLO that checked, or any frame of
+     this section taken, over its own session); 30 s instead while the program looks (`dir owner look`, good for 600 s). A
+     contact taken less than 30 minutes ago is dialled without a new get; a dial that fails three times drops it and the
+     gets begin again. A key never met, or not met for 660 s: gets 5, 10, 20 and then 30 s apart for 10 minutes, then every
+     300 s (30 s while the program looks).
+   - *What a meeting says:* FHELLO both ways (10.11); then each side sends OWN_SUM, and OWN_STAT when it has one. A `devs`
+     that differs from one's own: OWND_ASK, once a meeting; its answer: every held DEVREC in OWND frames (4 a frame), then
+     every held GONE as OWN_GONE. A `revokes` that differs: 3b.2's OWNL_ASK and OWNL. OWN_SUM again whenever one's own lists
+     change while the session is up. The short contact then closes by itself when idle (30 s, DC-I4).
+   - A head or a PRIVATE device meets its own computers by 10.11's own periods (a superset of these); the frames of this
+     section go over those sessions the same way.
+4. **Which computers are on.** The node keeps, for each own key, the time of its last sign of life and whether an own
+   session with it is up. It says so to the engine alone (`dir owner devices`); no key or name is in a log or an event
+   (EV-I2). The program's rule (program-spec 132): on when a session is up or the last sign is at most 660 s old (two
+   meetings and a minute), 90 s while it looks.
+5. **A removal** (`dir owner revoke KEYHEX`, 3b.2; the owner's node): refused for the node's own key (`bad: the owner's
+   computer cannot remove itself`) and for a key no held DEVREC names (`bad: not one of this owner's computers`). The REVOKE
+   is kept and reaches the other computers at their next meeting (OWN_SUM's `revokes`), each of which then stops treating
+   the key as own at once (its own sessions with it become sessions to tell).
+6. **Telling the removed computer.** Every computer of the owner that holds a REVOKE and no GONE of its device runs the
+   friends' part for that key too, for 30 days from the REVOKE's time: its record written and read, the dial rule of 3, a
+   meeting due every 300 s. Over the session to tell it sends the REVOKE. The removed computer, at a REVOKE of its own
+   device key by its own owner: keeps it (3b.2), answers each copy with OWN_GONE, emits `owner` `revoked` `self` true, and
+   from then on treats no key as own (no meetings of this section, no OWN frame taken but its own REVOKE; it deletes
+   nothing). The computer that takes a GONE that checks (its REVOKE held, the device's signature) keeps it, stops handling
+   that key, and its `devs` changes, so the GONE reaches the others at their next meetings.
+7. **OWN_STAT: the engine's own words between one owner's computers.** `dir owner stat HEX` gives the node 0 to 512 bytes
+   (kept in memory, seq + 1 at each change); they go to each own session at its meeting and when they change. The node
+   keeps the newest it took from each own key (a higher seq) in memory and gives them to its engine. Opaque to the node,
+   never logged; the session's FHELLO binds them to the device key. The program's use: which parts of which model a
+   computer holds (program-spec 132).
+
+**The control lines** (the program's words, link-spec 16 (c); `dir` needs `--dir`):
+- `dir owner devices` -> one line a held DEVREC, then `ok N`:
+  `DEVICE <device key, 64 hex> seq=N since=T home=0|1 self=0|1 revoked=0|T gone=0|1 up=0|1 seen=S name=<pct> system=<pct>
+  stat=<hex or ->` (`revoked` the REVOKE's time; `seen` the seconds since the last sign of life, -1 never; `self` this
+  device's own record, its `up` 1 and `seen` 0; percent-encoding as link-pake-spec 12.2's). On a device that holds a REVOKE
+  of itself the first line is `REVOKED from=T`, then its records as it last held them. Unpaired: `ok 0`.
+- `dir owner name KEYHEX NAME SYSTEM` (the owner's node; NAME and SYSTEM percent-encoded, `-` for empty) -> `ok`, or `bad:
+  ...` (no `--owner-key`; not one of this owner's computers; a revoked one; a name or system out of form).
+- `dir owner look` -> `ok`: the program is looking; the meetings' short periods for 600 s.
+- `dir owner stat HEX` (`-` for none) -> `ok`, or `bad: over 512 bytes`.
+- `dir owner status`'s OWNER line gains `devrecs=N gones=N met=N sum_out=N sum_in=N o_bad=N`.
+
+**The event** (EV1, link-spec 12): `{"ev":"owner","what":"devices"}` when a DEVREC, a REVOKE or a GONE is taken or made, a
+STAT of another seq is taken, or a computer's `up` changes or its `seen` crosses 660 s (90 s while looking); at most one a
+second. It holds no key and no name: the engine then asks `dir owner devices`.
+
+**Failure cases.**
+
+| case | what is seen | what the node does |
+|---|---|---|
+| a DEVREC of another owner, a bad signature, a bad form, a set flag bit other than 0 | the checks | dropped, `o_bad`; nothing answered |
+| a DEVREC with a lower or equal seq than the one held | seq | dropped (not an error: the same record comes at every sync) |
+| OWN_DEV outside an own pairing's step, or of another owner than offered | 3b.8's rule | refused, the PAKE line's `o_bad` |
+| H is v9.8j-v9.8l (it sends no OWN_DEV) | N's wait | N's step fails "owner unanswered" after 20 s; a release's computers run one version (the profile), so this is a lab case |
+| the new computer's name or system is not valid UTF-8 or too long | the form | cut at the last whole character within the limit; a control byte becomes a space (the record is always made) |
+| `D\owner\devrecs` damaged (a line that does not check) | the start | that line dropped and said once; the rest kept; a joined computer asks the whole list at its next meeting (its `devs` differs) |
+| a computer was off while another was added, renamed or removed | `devs`, `revokes` | equal after its first meeting with any computer that knows |
+| two computers never on at the same time | no meeting | each learns through a third when there is one; else nothing (named: no store-and-forward) |
+| a removed computer never comes back | no GONE | told for 30 days, then left; the program says "not told yet" until then, and "removed" after |
+| a removed computer comes back after the 30 days | its FHELLO | silence (a stranger: FR-I2); its own node still believes it is paired until its owner's program is used on it: named |
+| a stranger sends any frame of this section | no own session | dropped, counted |
+| a friend's device (another owner's) sends OWN_SUM or OWND_ASK | its key is in no DEVREC | dropped, counted: a friend learns no name |
+| a removed computer replays an old OWN_SUM, OWND or OWN_STAT | a REVOKE names its key | its session is a session to tell: dropped |
+| a GONE whose REVOKE is not held, or whose signature does not check | the checks | dropped, `o_bad` |
+| the clock of the home is wrong | `since` | shown wrong; nothing depends on it (seq orders the records) |
+| 32 unrevoked computers | `pake show NAME own` | `err own: 32 computers already` |
+| more than 64 trusted keys with friends (FR-I8) | 10.11's order | one owner's own computers are handled first, then friends by 10.11's order; said once |
+| the owner key is replaced (a SUCCEED, 3b.2) | the records' owner | the old owner's DEVRECs are no longer taken; the new home's node makes new ones for the devices it pairs again (named, with the recovery's own round) |
+| OWN_STAT over 512 bytes, or with a seq not higher than the one held | the form, seq | dropped |
+
+**Invariants.**
+- **ODV-I1** a DEVREC is taken only under the device's own owner key, with a signature that checks; the newest seq wins.
+- **ODV-I2** only the owner's node makes or changes one: a name shown on any computer is one the owner's node signed.
+- **ODV-I3** after an own pairing's `done`, N holds the DEVRECs of every unrevoked computer H held, its own and the home's
+  among them.
+- **ODV-I4** two computers of one owner that meet hold the same DEVRECs, REVOKEs and GONEs when the meeting ends.
+- **ODV-I5** no frame of this section goes to, or is taken from, a session that is not an own session (or, for a REVOKE and
+  its GONE alone, a session to tell); a friend and a stranger learn no name, no system, no record, no count.
+- **ODV-I6** no name, system or device key of this section is in a log, a status line or an event; `dir owner devices`
+  alone gives them, to the engine.
+- **ODV-I7** a removed computer is treated as own by no computer that holds its REVOKE, from the moment it is held.
+- **ODV-I8** a removed computer that is on within 30 days of its REVOKE, at the same time as any computer of the owner
+  that holds it, learns it within one meeting period, and the owner's computers then hold its GONE.
+- **ODV-I9** bounded: 32 unrevoked computers an owner; one OWND_ASK a meeting; a REVOKE 10 times a session to tell; an
+  `owner` `devices` event once a second; OWN_STAT 512 bytes.
+- **ODV-I10** FR-I1 and FR-I2 hold unchanged: the records make no key trusted; a key the file does not name is met by no
+  own session (a key to tell is met for its REVOKE alone and stays untrusted).
+- **ODV-I11** a node whose device has no other computer of its owner sends v9.8l's bytes.
+
+**What a stranger and the DHT see** (10.11's FR-I3 and its named residue, unchanged in kind): a public member with another
+computer of its owner now writes and reads sealed records as a head does, so its address shows the eight storing nodes of
+each pair's daily target that it has trusted devices, and how many pairs. No key, name, card or count of an owner's
+computers is in clear anywhere. A meeting every 5 minutes is one short contact (direct first, a relay as 19a).
+
+**Named, not built here:** the records after a recovery (above); two computers that are never on together and have no
+third; a store-and-forward of any kind; the history's sync between one owner's computers (program-spec 13: its own round;
+OWN_STAT may announce it, never carry it); a removed computer that returns after 30 days.
+
+**Tests** (the emulation, test_owner.py's frame and test_pake.py's; each timing check ten passes):
+- the selftest's NEW line `ODV`: DEVREC made and checked (a changed byte, a foreign owner, a set flag bit, a name with a
+  control byte, 65 bytes of name each refused); seq order; `devs` equal for equal sets in any order, different after a
+  rename; GONE made and checked;
+- **OD1** an own pairing (PK17's frame): N's `dir owner devices` lists two records, H's with home=1 and N's with the name
+  and system N entered; H lists the same; `devs` equal;
+- **OD2** a third computer C paired while N is off; N started: within 60 s of both up (the emulation's DHT) N lists C;
+- **OD3** `dir owner name` on H for N: N and C show the new name after their next meeting; on N the line is refused;
+- **OD4** `up` and `seen`: C stopped: on H its `up` 0 at once and the `devices` event when `seen` crosses the line;
+  started again: `up` 1 within one meeting period while H looks;
+- **OD5** `dir owner revoke` C on H: H's line `revoked=T`; N's the same after its next meeting; C's own node says
+  `REVOKED`, emits `revoked` `self` true and H holds its GONE (`gone=1`), N too after a meeting;
+- **OD6** C off at the revoke and started a day later (the test's clock): told at its first meeting, as OD5;
+- **OD7** a revoked C sends OWN_SUM and OWND_ASK: dropped, `o_bad` counts; it receives no record;
+- **OD8** a friend's device (another owner's key in both files): FHELLO marks, FCARD as 10.11, every frame of this section
+  dropped both ways;
+- **OD9** a stranger's and a replayed frame of each type: silence;
+- **OD10** H is v9.8l: N's step fails "owner unanswered"; N's `.owner` stays (rule 7);
+- **OD11** the 33rd computer refused; `dir owner revoke` of the node's own key and of an unknown key refused;
+- **OD12** OWN_STAT: set on N, read on H and C after a meeting; 513 bytes refused; a lower seq dropped;
+- **OD13** a device with no other computer of its owner: its bytes on the wire and its DHT operations are v9.8l's (ODV-I11);
+- **OD14** `D\owner\devrecs` with one damaged line: dropped, said once, healed at the next meeting;
+- PK17-PK23, test_owner, test_friends and test_dirlocal as on v9.8l.
+
 ## 4. Cards
 - **The fields:**
   - the device id and its public keys;
