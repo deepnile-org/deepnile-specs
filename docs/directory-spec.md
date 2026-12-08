@@ -885,6 +885,187 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
 - **OD14** `D\owner\devrecs` with one damaged line: dropped, said once, healed at the next meeting;
 - PK17-PK23, test_owner, test_friends and test_dirlocal as on v9.8l.
 
+### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; not built)
+- **The need.** The program's place Friends (design spec 9b2; program-spec 10.7): invite a friend by a code, see him in a
+  list with how many of his computers are on, end the friendship. economy-protocol-spec 2 fixed the three signed
+  messages (FRIEND, UNFRIEND, FRDEV) and their meaning on 19 Nov; nothing carries them. Read in v9.8l and in 3b.9 before
+  the design: (a) `pake show NAME friend` pairs two nodes by a 24-hour code and leaves link keys only: no owner key
+  changes hands and nothing is signed; (b) economy-protocol-spec 2.1 gave FRMSG the frame 0x58, which v9.6m built as
+  FHELLO (10.11): the number is taken; (c) 2.2 sends FRMSG "over their partner session", and the program keeps no
+  lasting session with anyone (decision 265 (2); 10.11's short contacts instead); (d) a node holds one code at a time
+  (link-pake-spec 5), so a friend's code, alive for 24 hours, would stop the owner from adding a computer for a day; (e)
+  an owner's other computers learn nothing of his friendships: only 3b.9's own sessions reach them; (f) the friends
+  file (10.11, FR-I1) is how a device trusts a key, and nothing gives it a friend's devices' keys.
+- **The choice.** The friendship is made inside the friend's pairing, in a step of its keys-only session, as 3b.8 makes an
+  own pairing's (the one moment when two nodes that never met hold a session both static keys authenticate, chosen by the
+  code). Afterwards the two owners' computers meet through 10.11's path, as one owner's do in 3b.9, and those meetings
+  carry what changes (a device list, an ending). Each owner's own computers share his friendships over 3b.9's own
+  sessions. The messages are economy-protocol-spec 2.1's, unchanged; one message is added for the owner's own name for a
+  friend, which never leaves his computers.
+- **Rejected, with what each costs:**
+  - **(R1) A lasting partner session between two friends' homes** (economy-protocol-spec 2.2's wording): decision 265 (2);
+    it would also make the friendship depend on the two homes being on, while any two of their computers may work together.
+  - **(R2) The friendship signed after the pairing, over a later contact:** the two nodes would have to find each other
+    again with nothing but link keys, and the owner keys would cross a session that no code chose.
+  - **(R3) The friend's code in the node's one pairing slot:** (d) above. A second slot costs one more announce a window.
+  - **(R4) The friend's name sent to the friend, or taken from him:** program-spec 10.7 and P-I28: nothing about a friend
+    is fetched, and what the owner calls him is the owner's own business.
+  - **(R5) Each computer of an owner befriending by itself:** a FRIEND needs the owner key, which the home alone holds; a
+    friendship per device would be n times m codes.
+  - **(R6) A friend's presence asked from the directory:** a card says nothing of ownership (ECO-I12 keeps friendships off
+    every third device); presence is what this node itself saw of his devices.
+
+**The messages.** FRIEND, UNFRIEND and FRDEV exactly as economy-protocol-spec 2.1 (mt-card.h gains them). An FRDEV here
+lists the owner's unremoved computers of 3b.9, 32 at most (the message's own bound, 256, stays for the wire). One more,
+kept among one owner's computers only:
+
+| message | bytes | signed by |
+|---|---|---|
+| FRLAB | `"DNFL1"` \| owner key (32) \| the friend's owner key (32) \| seq (u32) \| name len (u8, at most 64) \| name (UTF-8, no control byte) | the owner key, over "DNILE-FRLAB1" and every byte before the signature |
+
+**The frames** (the directory's datagrams, user 1; economy-protocol-spec 2.1's FRMSG moves from 0x58, which is FHELLO, to
+0x6A):
+
+| frame | body | where |
+|---|---|---|
+| 0x67 FR_OFFER | the sender's OWNREC \| sig (64) by its owner key over "DNILE-FROFFER1" \| the session's handshake hash (32) | the friend's step |
+| 0x68 FR_SIGN | a FRIEND's body with the first signature (141 bytes) | the friend's step, from the holder of the lower owner key |
+| 0x69 FR_DONE | the FRIEND with both signatures (205) \| the sender's FRDEV | the friend's step, each way |
+| 0x6A FRMSG | kind (u8: 1 FRIEND, 2 UNFRIEND, 3 FRDEV, 4 FRLAB) \| the message | a friends' session (kinds 1-3), an own session (kinds 1-4) |
+| 0x6B FR_SUM | the sender's owner key (32) \| FRIEND made (u64) \| the newest UNFRIEND's time held, or 0 (u64) \| the sender's own FRDEV seq (u32) \| the receiver's owner's FRDEV seq held (u32) | a friends' session |
+| 0x6C OWN_FSUM | n (u16) \| hash (16): BLAKE2b-128 over the friends' digests in key order | an own session |
+| 0x6D OWN_FLIST | part (u8) \| parts (u8) \| up to 24 x (the friend's owner key (32) \| digest (8)) | an own session |
+
+A friend's digest is the first 8 bytes of BLAKE2b-256 over the FRIEND's `made`, the newest UNFRIEND's time or 0, the
+friend's FRDEV seq held or 0, the owner's own FRLAB seq for him or 0. The owner's own FRDEV travels to his computers as
+kind 3 under his own key, digested as one more entry (his own owner key, the FRDEV's seq).
+
+**The friend's code and its slot.** `pake show NAME friend sign` (H) and `pake enter CODE - - NAME friend sign` (N):
+the friend's pairing with its step. `sign` is the last word; it takes no TAIL (the session is keys-only, link-pake-spec
+12.7) and both sides need `--owner-key` (two homes). N's device name and system are sent as `-` and never shown: nothing
+about a friend's computer is told (R4). **A node holds one pairing code and one friend's code at a time,** each with its
+own life, tries and status (`pake status friend`, `pake cancel friend`); every `pake` event of the friend's run carries
+`"kind":"friend"`. The friend's code is link-pake-spec 9's: 24 hours, one use, five tries in all, H announcing under each
+window's meeting point in turn.
+
+**The step** (inside the keys-only session, after the link pairing's end, as 3b.8's):
+1. Each side sends FR_OFFER. The receiver checks the OWNREC (3b.1), the signature and that the hash is this session's:
+   the owner key is then bound to this session's device, which the code chose. An offer naming its own owner key (the
+   owner inviting himself) fails "your own code"; an owner whose REVOKE or newer SUCCEED it holds fails "old owner".
+2. The holder of the lower owner key (L) makes the FRIEND's body, `made` its clock, signs, sends FR_SIGN. The other (U)
+   checks the two keys, their order, that `made` is within 600 s of its clock, signs, keeps the FRIEND as **unconfirmed**,
+   and sends FR_DONE with its FRDEV.
+3. L checks both signatures and U's FRDEV, keeps both (the friendship is **mutual** on L), and sends its own FR_DONE. U,
+   on it, checks L's FRDEV and makes its friendship mutual.
+4. Each frame is sent again once a second until its answer, 10 times; the session ends 2 s after a side's last frame, as
+   a keys-only session does. `done` on each side when its friendship is mutual; `failed` with a why otherwise.
+5. **What a broken step leaves.** L without U's FR_DONE holds nothing: `failed` "no answer"; U holds an unconfirmed
+   FRIEND, which it treats as no friendship (no key of L's is trusted, nothing is free) and drops after 24 hours. U
+   without L's FR_DONE: L is mutual, U unconfirmed; U takes the step's partner device as L's one known device for the
+   meetings below, and the first FR_SUM from it that names the same `made` confirms (L's own signature in the FRIEND
+   already proved its consent; what U lacked was L's device list). So no side ever holds as mutual a friendship the
+   other does not hold signed by both.
+6. A new step between two owners who are friends already replaces the FRIEND (the newer `made`), and ends an ending.
+
+**The friends' sessions** (between a computer of one owner and a computer of the other):
+- *A friends' session* is a session whose FHELLO checked (10.11) under a device key that the held FRDEV of a mutual
+  friend lists (or 5's one known device), while this device's friends file holds that key (FR-I1 stays: the file is the
+  trust; the engine writes it from this section's list, program-spec 133).
+- *When:* each computer looks for each friend's device no more often than every 1800 s (30 s while `dir friend look`
+  is in force, as 3b.9's look), and at once after a change it must tell (a new FRDEV of its owner, an UNFRIEND). At most
+  8 friends' meetings run at a time, oldest due first.
+- *What it says:* FHELLO both ways; FR_SUM both ways; then each side sends by FRMSG what the other's sum lacks: the FRIEND
+  when its `made` is newer, the UNFRIEND when its time is newer, its own owner's FRDEV when its seq is higher. A receiver
+  keeps a message only when its signatures check and it is newer than the one held. Then FCARD and the view entry as
+  10.11 says, when the friendship is mutual and not ended.
+- *Presence:* a friend's device is **on** when an FHELLO of it checked within 660 s (90 s while looking). `up` is their
+  count for a friend, as this node saw; it is told to nobody.
+
+**An owner's own computers** (3b.9's own sessions): after OWN_SUM each side sends OWN_FSUM; where the hashes differ, each
+sends its OWN_FLIST, and for every friend whose digest differs each sends what it holds of him by FRMSG (kinds 1-4); the
+newer of each is kept. So a friendship made on the home reaches each of the owner's computers at its next meeting, with
+the friend's devices' keys and the owner's name for him.
+
+**Only the home signs.** FRIEND (the step), UNFRIEND, FRLAB and the owner's own FRDEV need the owner key. The home makes a
+new FRDEV (seq + 1) whenever its unremoved computers change (a DEVREC added, a REVOKE) while it has a friend. A joined
+computer shows the list and changes nothing (as 3b.9's rename and removal).
+
+**Ending.** `dir friend end` on the home makes an UNFRIEND (its time the clock, above the FRIEND's `made`). From that
+moment, on this computer: the friend's keys leave the list the engine reads (so the friends file, at its next write), no
+friends' session is opened for work, and the UNFRIEND is told: to the owner's computers at their meetings, and to the
+friend's devices by sessions that carry FR_SUM and the UNFRIEND alone (no FCARD, no view), each device once it answered
+with a sum naming that time, for 30 days. The ended friendship is kept those 30 days (so that the ending spreads and an
+older FRIEND cannot bring it back), then dropped. A session of work that began between friends stays as it began
+(economy-protocol-spec 2.2).
+
+**Storage.** `D\owner\friends` (beside 3b.9's `devrecs`): one line a message, hex, with its kind; written whole to a new
+file and renamed; a damaged line is dropped and said once, and heals at the next meeting. Bounds: 256 friends
+(FRIENDS_MAX), 32 devices a friend; a message past a bound is refused and counted.
+
+**Control lines** (the program's token):
+- `dir friend list` -> a line a friend: `FRIEND <owner key, 64 hex> state=mutual|unconfirmed|ended made=<t> ended=<t|0>
+  ndev=<n> up=<n> seen=<s since any of his devices was last on, or -1> name=<percent-encoded, or ->`; a line a device of
+  a mutual friend: `FDEV <owner key> <device key>`; then `ok <friends>`.
+- `dir friend name <owner key> <percent-encoded name>` (the home): a new FRLAB. `dir friend end <owner key>` (the home).
+  On another computer: `err not the home`. An unknown key: `err no such friend`.
+- `dir friend look`: the meetings' short period for 120 s.
+- The event `{"ev":"friend","what":"made"|"ended"|"devices"|"name"|"confirmed"}`, with no key and no name.
+- A `pake` event `done` of a friend's run carries `"friend":"<owner key>"` (to the program's token only), so that the
+  engine can give him the name the owner typed.
+
+**Failure cases.**
+
+| case | what happens |
+|---|---|
+| a code typed on the owner's own computer | `failed` "your own code" at the offer; nothing kept |
+| an FR_OFFER whose hash is another session's, or whose signature fails | `failed` "bad offer"; counted; nothing kept |
+| `made` more than 600 s from U's clock | `failed` "clocks apart"; nothing kept |
+| FR_SIGN from the holder of the higher key, or naming other keys | dropped, counted; the step times out "no answer" |
+| the step broken after FR_SIGN | rule 5 |
+| a 257th friend, or an FRDEV of more than 32 devices | refused at the offer ("too many friends") or at the FRDEV (the older list stays) |
+| an FRDEV whose seq is not higher than the one held, a FRIEND older than the one held | dropped silently |
+| an UNFRIEND signed by neither of the FRIEND's two keys | dropped, counted |
+| the friend revoked a device | his home's new FRDEV reaches each of this owner's computers at a meeting; until then the old key stays trusted here (30 minutes at most between two computers that are on; named) |
+| the friend ended it while this owner's computers were off | each learns at its first meeting with one of his devices, or from one of its owner's computers |
+| the home is lost and the owner recovers (a SUCCEED) | the friendships are held by his other computers and by his friends; ROTATE (economy-protocol-spec 2.2) is not built here: named |
+| a computer removed from its owner (3b.9) | it is told nothing more; its copy of the friends dies with its trust: every friend's devices drop its key at the owner's next FRDEV |
+| the friends file does not hold a friend's device key yet | no session with it (FR-I1); the engine's next write opens it |
+| two friends' codes at once on one home | the second `pake show ... friend sign` fails `busy friend`; the pairing code's slot is untouched |
+
+**Invariants.**
+- **FRC-I1** a friendship is mutual on a device only when it holds the FRIEND with both owner keys' signatures; an
+  unconfirmed one trusts no key and frees no work.
+- **FRC-I2** no side holds as mutual a friendship the other side does not hold signed by both (rule 5).
+- **FRC-I3** either owner ends it alone; an ended friendship never comes back from an older FRIEND.
+- **FRC-I4** a device is a friend's only by that friend's FRDEV (or rule 5's one device), and only while this device's
+  friends file names it (FR-I1).
+- **FRC-I5** no FRIEND, UNFRIEND, FRDEV or FRLAB reaches a device that is neither one of the two owners' computers;
+  FRLAB reaches the owner's own computers only (ECO-I12; P-I28).
+- **FRC-I6** no owner key, device key or name of a friend is written to a log, a status line or an event; they are
+  answered to the program's token alone.
+- **FRC-I7** the friend's code never stops, and is never stopped by, the pairing code of the owner's own computers.
+- **FRC-I8** only a node that holds the owner key makes a FRIEND, an UNFRIEND, an FRLAB or an FRDEV.
+- **FRC-I9** every frame of this section is dropped and counted outside the session kind its table names.
+
+**Named, not built here.** The invite link (`deepnile://friend/`, link-pake-spec 9). ROTATE after a changed owner key.
+The 30 minutes a revoked friend's device stays trusted. Free work's counts (economy-protocol-spec 4): mt-block still
+reads the friends file as its stand-in for "a friend's device" (plan 03.11), so a friend's computers are served as the
+owner's own are; the signed check at a session's start comes with the counts.
+
+**Tests** (the emulation, test_pake.py's frame and test_owndev.py's; each timing check ten passes):
+- **FC1** two homes, a friend's code: both `done`, each lists the other `mutual` with its devices; **FC2** the code on the
+  owner's own second computer: "your own code"; **FC3** a pairing code shown while a friend's code lives, and the other way:
+  both work (FRC-I7); **FC4** the step cut after FR_SIGN, after U's FR_DONE, after L's FR_DONE: rule 5's states, and the
+  later meeting that confirms; **FC5** a replayed FR_OFFER in another session: refused; **FC6** each owner's second computer
+  learns the friendship, the devices and the name at an own session; the friend's side never sees an FRLAB (a capture);
+  **FC7** the two owners' second computers meet each other through 10.11 once their files hold the keys; `up` counts;
+  **FC8** a device added on one side: the new FRDEV reaches the other owner's every computer; a revoked one leaves;
+  **FC9** `end` on one home: gone from its list at once, told to its own computers and to the friend's, whose list says
+  ended; an old FRIEND sent again does not revive it; a new step does; **FC10** `name` and `end` on a joined computer:
+  refused; **FC11** bounds: the 257th friend, an FRDEV of 33; **FC12** the logs, status lines and events of FC1-FC11
+  hold no key and no name (FRC-I6); **FC13** a damaged `D\owner\friends` line: dropped, said once, healed.
+- `--selftest`: FRIEND, UNFRIEND, FRDEV and FRLAB made and checked, each refusal of its fields, the digest and the sums.
+
 ## 4. Cards
 - **The fields:**
   - the device id and its public keys;
