@@ -1066,6 +1066,118 @@ owner's own are; the signed check at a session's start comes with the counts.
   hold no key and no name (FRC-I6); **FC13** a damaged `D\owner\friends` line: dropped, said once, healed.
 - `--selftest`: FRIEND, UNFRIEND, FRDEV and FRLAB made and checked, each refusal of its fields, the digest and the sums.
 
+### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; not built)
+- **The need.** An owner's recovery words make the key his OWNREC names (3b.1). New words mean a new OWNREC, signed by
+  the owner key. Read in v9.8m's design before this one: (a) a joined computer holds the OWNREC it was given at its
+  pairing and nothing ever replaces it, so after new words each computer would check a SUCCEED against another key;
+  (b) whoever holds the owner key can sign a new OWNREC, so a stolen home could replace the words and shut its owner
+  out of recovery. The founder's rule (24 Nov, plan 10a): with the current words a change is at once; without them it
+  waits two days while every other computer of his says so, and any of them can stop it.
+- **The choice.** The new OWNREC travels in one message, RECNEW, over the own sessions of 3b.9. It carries the old
+  recovery key's signature when the owner typed his current words. Every computer judges it by itself: signed by the
+  recovery key it holds, taken at once; unsigned, held for two days of its own clock and shown, and dropped when a
+  computer of the owner says no (RECNO).
+- **Rejected:** (R1) the home's clock deciding the two days (`made` + 172,800 s): a thief sets `made` back, so each
+  computer counts from when it first held the message; (R2) a no undoing the change on computers that already took it:
+  an honest owner who wrote the new words down would get his lost words back as the only valid ones; a late no keeps
+  the old key on the computer that said it, and the home's next change brings it level; (R3) giving another computer
+  the power to start a change: it would hold the owner key; a home that is lost is replaced by recovery (SUCCEED).
+
+**The messages** (mt-card.h; every signature covers its domain string and every byte before it):
+
+| Message | Bytes | Size |
+|---|---|---|
+| RECNEW | `"DNRN1"` \| the new OWNREC (141) \| the old recovery public key (32) \| sig (64) by the old recovery key over "DNILE-RECNEW1", or 64 zero bytes | 242 |
+| RECNO | `"DNRX1"` \| owner key (32) \| BLAKE2b-256 of the RECNEW (32) \| device key (32) \| time (u64) \| sig (64) by that device key over "DNILE-RECNO1" | 173 |
+
+- A RECNEW is **well formed** when its OWNREC checks (3b.1), names this device's owner key, and its `made` is above the
+  held OWNREC's. It is **signed** when its old recovery public key equals the held OWNREC's and the signature checks;
+  every other well-formed RECNEW is **unsigned** (64 zero bytes, or a key this device does not hold).
+- A RECNO **counts** when its owner key is this device's owner's, its hash names the waiting RECNEW, its device key is
+  named by a held DEVREC of that owner and by no held REVOKE, and the signature checks.
+
+**The states of one device** (kept in `D\owner\recnew`: the waiting RECNEW in hex and the unix time it was first held;
+`D\owner\recnos`: the RECNOs held, 8 at most, the oldest dropped):
+```
+NONE --a signed RECNEW--> NONE: the OWNREC replaced at once ("applied")
+NONE --an unsigned RECNEW--> WAITING until first held + 172,800 s ("waiting")
+WAITING --a RECNO that counts--> NONE: the RECNEW dropped, the RECNO kept ("cancelled")
+WAITING --the clock reaches until--> NONE: the OWNREC replaced ("applied")
+WAITING --a signed RECNEW--> NONE: that one applied, the waiting one dropped
+WAITING --an unsigned RECNEW with a higher made--> WAITING, counted again from now (one an hour at most; others dropped, `o_bad`)
+any --a RECNEW whose hash a held RECNO names, or with made not above the held OWNREC's--> unchanged, dropped
+any --a SUCCEED held for this owner--> NONE: its RECNEW and RECNOs dropped (the new owner's own OWNREC follows, 3b.2)
+```
+"The OWNREC replaced": a joined computer's node writes `<device key file>.owner` again (its field 13 line unchanged,
+the new OWNREC); the home's node holds it in memory and says so, and its engine writes the two files (it always has).
+The device's clock going back never shortens the wait: the time left is kept, counted down only while the node runs
+forward (a start reads `until`, and takes the larger of it and now + what was left at the last write, written every
+10 minutes).
+
+**The home's rule.** `dir owner recnew` (only a node with `--owner-key`):
+1. refused while a RECNEW waits (`err recnew: one waits`) or its OWNREC does not check;
+2. signed (the engine gave the old recovery key's signature): applied at once, sent to every own session;
+3. unsigned: at once only when no other computer has a say: the home holds no DEVREC of another device, or every
+   other device has a REVOKE whose `from` is more than 172,800 s old. Otherwise WAITING as every device, sent on.
+   So removing every computer and changing the words the same hour is not possible on an honest program; the removed
+   computers say they were removed (3b.9), and the owner's words still recover (SUCCEED).
+
+**The frames** (the directory's datagrams; 0x6E-0x70 were free):
+
+| Frame | Body | Bytes | Over |
+|---|---|---|---|
+| 0x6E OWN_REC | `recs` (16) | 16 | an own session, with each OWN_SUM |
+| 0x6F OWNR_ASK | none | 0 | an own session |
+| 0x70 OWNR | flags (u8: bit 0 a last applied RECNEW follows, bit 1 a waiting one) \| those RECNEWs \| n (u8, 0 to 2) \| n RECNOs | 2-832 | an own session |
+
+`recs` = BLAKE2b-128 over the held OWNREC, the waiting RECNEW's hash or 32 zero bytes, and each held RECNO's hash in
+order. A `recs` that differs asks (OWNR_ASK, once a meeting); the OWNR's parts are judged one by one by the rules
+above. A device keeps the last RECNEW it applied (`D\owner\recnew.last`) to hand it on. A RECNEW made or a RECNO made
+is sent at once over every open own session, and at each later meeting by the hash.
+
+**The control lines and events.**
+- `dir owner recnew <OWNREC hex> <old recovery public key hex> <sig hex or ->` -> `ok applied` | `ok waiting <seconds>`
+  | `err recnew: <why>`.
+- `dir owner recno` (any paired, unrevoked device): makes a RECNO for the waiting RECNEW with the device key, applies
+  it here, sends it on -> `ok` | `err recno: none waits`.
+- `dir owner recstat` -> `REC state=none` | `REC state=waiting left=<seconds> mine=<0|1> hash=<16 hex>` (`mine`: this
+  node made it), then `OWNREC <282 hex>` (the one held now), then `ok`.
+- `{"ev":"recnew","what":"waiting"|"applied"|"cancelled"}`. No key and no hash in a log line.
+
+**Failure cases.**
+
+| Case | Seen | Done |
+|---|---|---|
+| a stolen home asks for new words without the old ones | unsigned | every other computer waits two days and shows it; any of them says no; the owner's words still make a SUCCEED |
+| the thief sets `made` back, or the home's clock is wrong | each device counts from its own first sight | nothing is shortened |
+| the thief removes the other computers first | the home's rule 3; they hold their old OWNREC and show the removal | on an honest program the words wait two days more; a removed computer follows the owner's SUCCEED |
+| a computer was off for the two days | it first holds the RECNEW when it returns | its own two days start then; a no said there keeps the old key there only (R2) |
+| a RECNO from a removed computer, or of another RECNEW | a held REVOKE; the hash | dropped, counted |
+| a RECNEW comes again after its RECNO | the kept RECNO's hash | dropped |
+| the node is down for part of the wait | `until` on the disk | applied at its next start when due |
+| two homes (a SUCCEED happened) | the SUCCEED held | the old owner's RECNEW dropped |
+| an older node (before v9.8o) in an own session | it drops 0x6E-0x70 | it keeps its OWNREC; the program says which computers have not taken the words (program-spec 135, named) |
+
+**Invariants.**
+- **REC-I1** a device replaces its OWNREC only by a RECNEW signed by the recovery key it holds, or after 172,800 s of
+  its own clock with an unsigned one it held all that time with no RECNO that counts.
+- **REC-I2** a RECNO never changes a device that is not waiting for the RECNEW it names.
+- **REC-I3** no frame of this section leaves an own session; a friend or a stranger learns nothing of a change.
+- **REC-I4** at most one RECNEW waits on a device.
+- **REC-I5** the wait is never shorter than 172,800 s of running-forward time because a clock was set (back or forth
+  by the wall clock alone: the time left is what is kept).
+- **REC-I6** no recovery key, signature or hash is logged.
+
+**Tests** (tools\mt-link\test\test_recnew.py, written with the code): **RC1** a signed RECNEW: every computer's OWNREC
+replaced at the next meeting, a SUCCEED by the new key taken, by the old refused; **RC2** unsigned with another
+computer: WAITING on both, `left` counting down, applied at the time (the wait scaled by the test switch); **RC3** a
+no from the joined computer: cancelled on both, the same RECNEW refused after; **RC4** a no from the home; **RC5** a
+revoked computer's RECNO dropped; **RC6** the home alone: at once; the others removed an hour ago: waits; **RC7** the
+node stopped during the wait and started after it: applied; the clock set forward and back: REC-I5; **RC8** a
+computer off for the whole wait: its own wait, its no local; **RC9** a signed RECNEW while one waits; **RC10** forged
+frames (another owner, a wrong signature, a RECNO for another hash, a frame over a friend's session): dropped,
+counted, nothing changed; **RC11** the log holds no key (REC-I6).
+
 ## 4. Cards
 - **The fields:**
   - the device id and its public keys;
