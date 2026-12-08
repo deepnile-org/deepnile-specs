@@ -670,7 +670,7 @@ plan, OW2 by a second owner's head: the captured replay is the selftests', the s
   another owner than asked refused, of the owner asked taken); test_owner.py's OW0 (`dir owner pair-ask` over partners) once
   on v9.8j.
 
-### 3b.9 Every computer of an owner knows the others: the device records, their meetings, a removal that arrives (mt-node v9.8m; the program's "My computers", program-spec 132; specified 8 Dec 2026 before its code; not built)
+### 3b.9 Every computer of an owner knows the others: the device records, their meetings, a removal that arrives (mt-node v9.8m; the program's "My computers", program-spec 132; specified 8 Dec 2026 before its code; built and run in round 955, see As built at its end)
 - **The need.** The program shows an owner his computers (program-spec 10.5, 10.6 and 132): each one's name and system,
   which one approves new computers, which are on, and "Remove". Read in v9.8l before the design: (a) only the owner's node
   holds the list, as bare device keys (`D\owner\devices`); a joined computer holds its `.owner` and nothing about the
@@ -884,6 +884,42 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
 - **OD13** a device with no other computer of its owner: its bytes on the wire and its DHT operations are v9.8l's (ODV-I11);
 - **OD14** `D\owner\devrecs` with one damaged line: dropped, said once, healed at the next meeting;
 - PK17-PK23, test_owner, test_friends and test_dirlocal as on v9.8l.
+- **As built and run (round 955, 8 Dec 2026; mt-node v9.8m, tools\mt-link\out\mt-node-v98m.exe; results\r955\r955-node.py
+  and r955-card.py; tools\mt-link\test\test_owndev.py):** the selftest's ODV line; OD1-OD14 and ODL (ODV-I6) ten whole
+  passes, each 18 of 18; PK17-PK23, test_friends and test_dirlocal as on v9.8l. What the code does that the text above does
+  not say, or says otherwise:
+  - *Corrected by the run:* **OD6** was run without a clock move (D off at its removal; H, N and D started anew): the test
+    switch MTD_TEST_CLOCK_OFFSET_S moves the directory's clock alone, a dial's card check reads the real clock, so a day's
+    move has every dial refused "issued in the future". The 30 days' end is the selftest's case alone. **OD4**'s "`up` 0 at
+    once": `up` follows the session, and a killed computer's session ends by its own timers (5 to 20 s in the ten passes).
+    **test_owner.py** OW3 fails on v9.8m, and OW6 and OW7 with it: its member is paired by `mt-card owner pair` beside the
+    node, so no DEVREC names it and rule 5 refuses the removal; the test's change is owed (its member's key in
+    `D\owner\devices` before the home starts, or a pairing through the node).
+  - The meetings need `--friends` (10.11's part is off without it) and `--card` (the dial's own card), as the release's
+    profile starts every node; the dialled side needs `--open` or the dialler's key expected, as 19a.
+  - A record is also made, with no name, when a device is paired by 3b.2's `dir owner pair-ask` (as the next start would).
+  - OWN_STAT's seq starts at the clock's seconds at the first `dir owner stat` and rises by one a change, so a restarted
+    node's words are newer than the ones the others hold.
+  - With 10.11's own rule off (a public member that wants nothing), FHELLO goes once a session, not every period, so the
+    short contact closes when idle; the dialled side answers a checked FHELLO of an own key or a key to tell with its own
+    at once. A head or a PRIVATE device keeps 10.11's periods and a lasting session; a meeting due over a session that is
+    up is said again over it (OWN_SUM, OWN_STAT).
+  - A `revokes` that differs is asked (OWNL_ASK) before a `devs` that differs (OWND_ASK): a GONE is kept only once its
+    REVOKE is held. The side whose OWN_SUM differed sends its own once more a meeting.
+  - A session to tell gets no mark and no FCARD even while the file still names the key. The removed computer answers
+    OWN_GONE only over a session whose FHELLO checked under a key its own records name.
+  - A removed computer paired again gets no OWN_DEV of itself (its REVOKE stands), so its step fails "owner unanswered":
+    named; a new device key is the way back.
+  - The home's own damaged `devrecs` line is made again at seq 1 with no name, which can equal the others' seq (`devs`
+    covers key and seq): named; a rename heals it. OD14 damages a joined computer's line.
+  - 256 records held at most (the removed ones stay). The gets of an own key run only while its contact is missing or
+    over 30 minutes old; a dial that failed three times drops the contact.
+  - A node with no pairing answers `PAKE side=none state=none`: a stranger's OWN_DEV is counted, and read only while a
+    code is shown (OD9 shows one).
+  - One test switch (named): `dir owner test-frame TYPE HEX` under MTL_TEST sends a directory datagram of that type over
+    every session that is up and not keys-only (OD7-OD9, OD12).
+  - No counter shows ODV-I9's "one OWND_ASK a meeting" and "10 times a session": code, the selftest's bounds, no
+    emulation case. A SUCCEED's change of owner drops the old owner's records: code, no emulation case.
 
 ### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; not built)
 - **The need.** The program's place Friends (design spec 9b2; program-spec 10.7): invite a friend by a code, see him in a
