@@ -3571,6 +3571,17 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   the session's; the time within 10 minutes of its clock; the signature over the count's domain text (economy-protocol-spec 4.2). *As built
   (round 968):* the checks are the ledger's pure function's (its order and its fourteen reasons), called with the session's
   facts; the tier and m are not judged yet (8l.5).
+  **The count's time against its own epoch (round 972).** After those checks a member holds one more, which the ledger's
+  function does not make and the ledger's settlement does: the count's time lies in [S - 600, S + 86,400 + 600) seconds, S the
+  start of the epoch THE COUNT names (its epoch x 86,400). Outside it the count is dropped (`dropped: its time is outside its
+  own epoch (by more than 10 minutes)`) and counts one drop, as any failed check. The allowance is the 600 seconds of the
+  count's clock rule (economy-protocol-spec 4.2 and 12b; the ledger's header's own constant, read from it, not copied), and the
+  interval is the settlement's own line (economy-protocol-spec 17.3: "its time is outside its epoch"), so that a count a member
+  keeps is never dropped by the ledger for its time. Without it a head could sign, near midnight UTC, counts its member kept
+  and the ledger dropped: a count of yesterday's epoch timed more than ten minutes into today (the member's clock under ten
+  minutes past midnight, the head's ahead), or a count of tomorrow's epoch timed more than ten minutes before it. An honest
+  head never signs one: it signs a count in the channel's own epoch, or a final one within 600 seconds after that epoch's end
+  (8l.1, 8l.6). The check is mt-wc.h's (`time_in_epoch`), made around the ledger's function, whose bytes and numbers stay.
 - **Where a kept count goes (round 968, in place of the control command first written here):** into a file the node reads:
   `counts/<EPOCH>/<CHANNEL>.wc` in the folder of 8l.7, the channel's newest count alone, written whole beside it and renamed over
   it. The count, its ticket and the newest beacon round the member saw are SEALED there to the intake's key (economy-protocol-spec
@@ -3587,6 +3598,7 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
 | a ticket of another head (its head hash is not the session's proven key's), an unknown ticket key, its epoch out of `valid`, a wrong or missing hsig3, a head that proves no key | `COUNT join: not counted (%s)` | served as today, uncounted (round 968). Under REQUIRE: `COUNT join refused (the ticket)`, ERROR COUNT "the ticket", no place taken. The denied list is the node's and is not read here yet (8l.8) |
 | a channel id this member already holds this epoch (this run's list, and a kept count's file of that channel on the disk) | the same | the same: uncounted, or under REQUIRE refused "the ticket" (4.1: a worker refuses a channel it holds) |
 | a count that fails a check | `COUNT session N: dropped: %s` | dropped; three in a session: ERROR COUNT "bad counts", the session ends |
+| a count whose time is outside its own epoch by more than 600 s (round 972) | the same line, `its time is outside its own epoch (by more than 10 minutes)` | dropped, one drop of the three; never stored |
 | a head that stops counting | `COUNT session N: a STEP held`, then nothing for 5 s | ERROR COUNT "no count", the held STEP not computed, the session ends; the head's loss of the member (I19) |
 | a STEP after the channel's final count with no new channel (round 968) | the same line | ERROR COUNT "no count" at once |
 | while a STEP is held: any message but a count or a new channel (round 968) | nothing | left unread behind the held STEP (its header is looked at, not taken); read in its turn when the STEP goes on |
@@ -3649,6 +3661,34 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
 - **When (1) to (3) are decided:** the node writes one line `m LO HI` into rules.txt and the tier into the join; the member's
   call gains them; nothing else of this section moves. Until then a head that writes a false m is caught by the sample of the
   ledger's side alone.
+- **The three blockers, exactly: what is missing, and whose (round 972).**
+  (1) *The member's band.* Missing: a number. economy-protocol-spec 7.2 gives m from L_m, the highest load of a model's units,
+  each unit's load the swarm's sum of b x w over the sum of w (a counter of the directory's push-sum with a 5-minute epoch), and
+  from the slow guard (the root's largest hourly sum over CAP, in META). No program computes b, w, the counter or L_u today, and
+  M_MAX, L0 and W_CAP are the economy's numbers, not given. Whose: the counter is the DIRECTORY lane's (mt-swarm.h and mt-view.h,
+  the node), b and w are the NODE's (from the counts it bundles), the numbers are the OWNER's with the economy (Q1). The block
+  layer's part is one line to read (`m LO HI` in rules.txt) and two arguments of a call that exists: nothing to build before
+  the line exists.
+  (2) *What a member does with a count whose m is out of its band.* Missing: a decision between two texts. economy-protocol-spec
+  4.2 lists "tier and m the session's" among a count's checks (a failed check drops the count, and three drops end the session
+  in the middle of an answer); 7.2 says the member serves that answer to its end and refuses that head's next join for 60
+  seconds with BUSY. They cannot both hold. Whose: the ECONOMY spec's writer, by the owner's word (member-offer-spec P4, "no
+  change breaks an answer", points at 7.2). Whichever stands, 7.2's needs a memory of a head's key across sessions (60 seconds
+  of it): the member holds no such list today, and a list of heads kept beyond a session is exactly what KEY-I3 watches (in
+  memory alone it is allowed; it is the block lane's to build once the decision is written).
+  (3) *The tier.* Missing: a carrier and a witness. A count names the request's tier (economy-protocol-spec 3.4: 0 none, 1 Max,
+  2 Fast, 3 Medium, 4 Slow). The head that serves people (head-serve) REFUSES a tier at its start until the program's stage B
+  (program-spec 9.1b), so the product's path has no tier to write: the PROGRAM lane's. A plain head knows its request's tier
+  (MT_BLOCK_TIER, a row of its table). A member cannot know it: the tier reaches a head from its own user and the directory's
+  matching, and no message of a join carries it; a field of the head's own in the HELLO would be the head's word twice (the
+  join's and the count's), which checks nothing. What would make "the tier the session's" a check is a tier the member can
+  hold against something it did not get from that head (the directory's answer for that ask, signed): the DIRECTORY lane's and
+  the economy spec's, not designed.
+- **Built of them (round 972): the head's own tier in its counts.** A plain head whose request has a tier writes it in every
+  count of that process in place of 0: the row's name `max`, `fast`, `medium`, `slow` (any case) as 1, 2, 3, 4; another name
+  (a table from a file may hold any): 0, as before. The member judges no tier, as before (the ledger's check is still called
+  with "any tier"), and the ledger multiplies nothing by it (economy-protocol-spec 17.1). It is one byte of a signed count:
+  no member computes differently for it and no head sends other rows. m stays 1,000.
 
 ### 8l.6 The head's side (round 968)
 - **A channel a member session:** at a join (never a probe) of a conversation that is not chained, a head with
@@ -3688,6 +3728,12 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   count, its ticket and the member's newest beacon round, sealed to the intake key as a counts file's entry) | BLAKE2b-256 of
   every byte before it. Written as `<CHANNEL>.wc.tmp` and renamed. The node reads it when it seals an epoch's counts; a file
   whose hash fails is a write that did not finish and is read again later.
+- **`rules.txt` gains `xkey KEY` (round 972; the node writes; 64 hex, once):** an X25519 public key of the node's own, to
+  which a member seals what it hands over under 8l.9 (a witness's record holds its head's key: KEY-I3). The node holds the
+  secret; how it keeps it (in memory alone, made again at each start; or derived from its device key) is the node lane's. A
+  build of before round 972 skips the line (an unknown first word). Without it a member hands over no witness's record.
+- **`claims/<EPOCH>/<ID>.xc` (round 972; a head and a member write; the node reads):** an exams' item for the node's bundle, a
+  file an item: 8l.9 gives its bytes.
 
 ### 8l.8 Shortcuts and leftovers, named (round 968)
 - `tkey 0`: one ticket key for every epoch (the lab's). The denied list of tickets is not read by the member (the node's).
@@ -3698,6 +3744,174 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   kept and whose member restarted is not remembered (its head gains nothing by showing it again: no count of it exists).
 - Every trial is owed: WC1 to WC9; the node's reading of the folder (economy-protocol-spec's cases with the node); the pacing's
   price on a counted prompt; the A-cases with the switch unset against v2.236's bytes.
+
+### 8l.9 The exams' items handed to the node (round 972; economy-protocol-spec 18.1's items of a bundle's exams' part; mt-block v2.239, built, every trial owed)
+- **Why:** the ledger takes an exam's claim (EXCLAIM, economy-protocol-spec 18.1) from the head's signed bundle, as an item of
+  tag 1, and each witness's own record (WREC, 8n) from that witness's bundle, as an item of tag 2. The node makes and sends the
+  bundles; mt-block makes the items. This section is how an item goes from mt-block to the node of its own device: a file, as
+  a kept count does (8l.7). Behind MT_BLOCK_ECONOMY=1 and its folder, as all of 8l: unset, nothing here is read or written.
+- **The file: `claims/<EPOCH>/<ID>.xc`** in the folder of 8l.7, beside `counts/`. EPOCH decimal; ID 32 lower-case hex. One item
+  a file. Binary, integers little-endian:
+
+  | bytes | field |
+  |---|---|
+  | 5 | `"DNXI1"` |
+  | 4 | epoch (u32): the folder's EPOCH |
+  | 1 | tag (u8): 1 an EXCLAIM, 2 a witness's WREC: the tag the node gives the item in the bundle's exams' part |
+  | 1 | form (u8): 0 the item's plain bytes follow; 1 the item sealed to rules.txt's `xkey` follows |
+  | 2 | len (u16): the length of what follows, 1 to 65,535 |
+  | len | form 0: the item. Form 1: the item under the ledger's seal (economy-protocol-spec 0.3, the same seal as a kept count's entry: an ephemeral key (32), the ciphertext, a tag (16): the item's length and 48) to the `xkey` key |
+  | 32 | BLAKE2b-256 of every byte before it |
+
+  13 + len + 32 bytes. Written whole as `<ID>.xc.tmp` beside it and renamed over it. **ID** is the first 16 bytes of
+  BLAKE2b-256(the tag's one byte | the item's PLAIN bytes), so one item has one name whatever its form, and written again
+  it replaces itself. A file whose hash fails is a write that did not finish: read again later, as a `.wc` is.
+- **EPOCH.** Tag 1: the record's own time (EXDRAW's t, unix ms) divided by 86,400,000: the ledger takes a claim only from a
+  bundle of the epoch its record's time lies in (economy-protocol-spec 18.2), so the node puts the item into its bundle of
+  that epoch. Tag 2: the UTC day of the member's clock when it kept the record. Named: a witness's record kept seconds after
+  a midnight its head's record lies before sits in the next epoch's folder; which bundle a witness's record rides in, so that
+  the ledger's run holds it beside its head's claim, is the node's and the ledger's (the item names its own head, conv and j).
+- **Tag 1, the head's claim: plain (form 0).** The item is EXCLAIM's bytes (economy-protocol-spec 18.1), type 1: the head's
+  EXDRAW with its outcome part, the decoy's channel ids (each decoy session's channel of 8l.6 and every later channel of that
+  session, 16 at most), and a verdict a member: BLAKE2b with a 16-byte digest of the member's device key, then 1 PASS, 2 FAIL
+  or 3 VOID, 16 members at most, each once. It is the head's own record on the head's own disk, which
+  its evidence folder holds plain already (8n's `.exd`); no member's disk holds it.
+  *A claim is made only when* the record parses as an EXDRAW whose draw gave an exam (its result 1) and that HAS its outcome
+  part, the head's key is the record's, and the verdicts' counts of PASS, FAIL and VOID are the outcome part's three counts
+  (what the ledger checks: a claim it would drop is not written). Refused otherwise, with its reason, and nothing written.
+- **Tag 2, a witness's record: sealed (form 1), or not written.** The item is the WREC exactly as 8n gives it (448 bytes of
+  kind 1, 87 of kind 2). A WREC begins with its head's key, and a member's disk never holds a head's key readably (KEY-I3,
+  economy-protocol-spec's ECO-I19): the member seals the item to the `xkey` key (8l.7), with 32 fresh random bytes a seal.
+  With no `xkey` line, no random bytes, or a folder that cannot be written, the member writes NO file and says so once a
+  process (`XC wrec: not handed to the node (%s): kept in memory alone`); the record stays where 8p keeps it. **Who writes
+  it: the witness's own program, for its own node,** at the moment it keeps the record (8p): never the head, which holds no
+  WREC and must not (the stranger bit is the member's word, carried to the ledger alone). Every kept WREC is written, of a
+  counted session or not: the ledger's check of a draw reads them all (economy-protocol-spec 5.11).
+- **Sizes, and the 2,000-byte bundle (economy-protocol-spec 18.1's named limit).** One item a file, and the claim alone in the
+  head's file: no witness's record ever rides beside a claim (each goes by its own witness's node), which is the simple and
+  strict answer to "a record with four or more full witnesses does not fit". A bundle with no count holds one item of at most
+  1,756 bytes (2,000 less the bundle's own 241 and the item's 3). A claim is 8 + the record + 2 + 16 a channel + 17 a member;
+  a record is 327 + 361 a full witness + 37 a short one, and its outcome part 109 + 2 a block: with one channel and one
+  member and one block judged, a record of three full witnesses fits (8 + 1,521 + 2 + 16 + 17 = 1,564), one of four does not (1,925). **The head never cuts a
+  record to fit** (its bytes are signed, and its d reads every witness): a claim above 1,756 bytes is written all the same,
+  whole, and the head says `XC claim: N bytes: over the 1,756 a bundle carries today; it waits in its file for the larger
+  carriage (economy-protocol-spec 17.2)`. What the node does with it until that carriage exists is the node's. An item above
+  65,535 bytes (a record of more than 180 full witnesses) has no place in an exams' part at all and is not written, said.
+- **What is NOT built, and why (found in the reading, round 972): the head's own call.** A head of today makes an exam's
+  record as its draw part alone (8p: sealed when the draw is known, kept as a `.exd` for a "yes"). Nothing makes the outcome
+  part (8n gives its bytes; no code calls its maker) and nothing gives a decoy's members a verdict: a decoy's end says "the
+  verdicts HS3.5's" (8q). The ledger takes a claim only with an outcome part whose counts are the verdicts'. So no head can
+  honestly claim today, and this round invents neither an outcome nor a verdict: the claim's maker and the file are built and
+  checked as pure functions, and the head calls them when HS3.5 gives a decoy its verdicts and the decoy's end writes its
+  outcome part (the call's place: the decoy's end, after the outcome part is appended to the `.exd`). Until then the maker is
+  reached only by a test one-shot (below). A witness's record is real today and is wired.
+- **The test one-shot (named; for the suite and for the end's trial of an epoch from files):** `mt-block xc claim <record
+  file> <KEYHEX:V[,KEYHEX:V...]|-> [<CHANNELHEX[,...]>]` makes the claim's file from a record with an outcome part (the record's
+  head key is taken as the caller's: the one-shot signs nothing and checks no signature); `mt-block xc wrec <wrec file>` hands
+  one WREC over as a member does; `mt-block xc open <file> [<secret, 64 hex>]` prints a file's epoch, tag, form and item (a
+  sealed one opened with the secret); `mt-block xc pub <secret, 64 hex>` prints the X25519 public key of a secret, for a lab
+  `xkey` line. All need MT_BLOCK_ECONOMY=1 and the folder but `open` and `pub`; in a build without the ledger's header `claim`,
+  `wrec`, `pub` and the opening of a seal say "not in this build".
+- **Failure cases.**
+
+  | Case | Seen | Done |
+  |---|---|---|
+  | MT_BLOCK_ECONOMY unset, or no folder, or a build without the ledger's header | nothing | no file, no line (XC-I1) |
+  | a member keeps a WREC and rules.txt has no `xkey` line, or cannot be read | `XC wrec: not handed to the node (%s): kept in memory alone`, once a process | no file; 8p's memory as before |
+  | no random bytes for the seal; the folder or the file cannot be written or renamed | the same line with its reason, once a process | no file (a `.tmp` may stay: the node reads `.xc` alone) |
+  | the same item handed over twice | nothing | the same name: the file is replaced by the same item |
+  | a record with no outcome part; a draw that gave no exam; verdicts whose counts are not the outcome's; a member twice; more than 16 members or channels; a key or a channel of a wrong size; a verdict that is not 1, 2 or 3 | the maker's reason (the one-shot: on stderr, exit 1) | nothing written (XC-I3) |
+  | a claim above 1,756 bytes | `XC claim: N bytes: over the 1,756 a bundle carries today ...` | written whole; never cut |
+  | an item above 65,535 bytes | `XC claim: N bytes: more than an item of a bundle can be: not written` | nothing written |
+  | the node is not running, or reads nothing | nothing | the files wait; mt-block removes none and reads none back |
+
+- **Invariants.** **XC-I1** with MT_BLOCK_ECONOMY unset nothing of this section is read, written or said. **XC-I2** no head's
+  key is readable in a file a member writes here: a WREC is written sealed or not at all. **XC-I3** a claim is written only
+  from a record with an outcome part whose counts are its verdicts', and no byte of a record is cut or changed to fit a size.
+  **XC-I4** handing over observes: an item is written after its record exists, by code that record's making does not wait for
+  in any way a session can see (the member writes after it has sent or missed its T_WIT and kept its WREC); a write that fails
+  changes nothing but the one line. **XC-I5** one item a file, one name an item.
+- **What the node does (its lane's; the words this side relies on):** it reads every `claims/<EPOCH>/*.xc` whose hash holds;
+  opens a form 1 with its `xkey` secret; gives the item to the bundle's exams' part with the file's tag, in a bundle of the
+  file's epoch signed by this device's key (the worker key: for tag 1 the record's head key, for tag 2 the witness the WREC
+  names); and removes or moves the file when its bundle has its answer or its epoch is too old to be taken. A sealed file
+  whose secret is gone (a node that keeps it in memory alone, started again) opens for nobody: that record is lost, which
+  lowers a draw's label and faults nobody.
+- **Tests (tools/mt-block/suite/test_xc.py; written in round 972, NOT RUN):** XC1 `xc claim` on a record with an outcome part
+  built in the case: the file's frame, hash, name, epoch, tag 1, form 0, and the item byte for byte the case's own EXCLAIM;
+  XC2 the maker's refusals (no outcome part, counts that differ, a member twice): exit 1, no file; XC3 the switch unset: no
+  file, the one-shot says so; XC4 a record of four full witnesses: written whole, the line of 1,756; XC5 `xc wrec` with an
+  `xkey` line: a form 1 file whose bytes hold no byte run of the head's key, opened by `xc open` with the secret to the same
+  WREC; without the line: no file, the line said; XC5w (needs a witnessing session: a member of test_exams.py's SX6 run with
+  the folder set) the same check on a real witness's file, by `--after`; WC10 the count's time against its epoch (a suite
+  cannot steer a member's clock to a midnight: the case reads the selftest's line, whose fixed clocks are the check, and says
+  so). The selftest's line: `selftest (round 972): ...` (the frame's make and read and four refusals; the time rule's eight
+  cases; the tier's names; DNEX4, 8l.10; with the ledger's header: a claim made and read back by the ledger's own reader, its
+  refusals, a WREC sealed, opened and found without its head's key, a count out of its epoch dropped and one inside kept, a
+  head's tier in its count). In a build without the ledger's header the line says so in capitals and checks the first four.
+
+### 8l.10 EXEV to the byte, for a ledger: DNEX4 (round 972; integrity-spec 6b, 9.6b; economy-protocol-spec 18.9; a format and its pure functions, tools/mt-block/mt-ev.h; nothing writes one in a session)
+- **Why:** levels 3 and 4 of the ladder apply on EXEV evidence (integrity-spec 6b), and the ledger can take none today for two
+  reasons its spec names (economy-protocol-spec 18.9): the record is made inside mt-block.cpp, not in a header another program
+  can include; and level 3 counts accusers of three different networks, while no byte of a record says any key's network (the
+  lab's stand-in is a file of the head's own, MT_BLOCK_NETS). DNEX4 is the record to the byte, in a header that needs mt-id.h
+  and mt-draw.h alone (no ledger header: it is the published tree's), with each key's network inside what the accuser signs,
+  and the DeepNile network's own two names inside the signature's text.
+- **Nothing existing moves.** DNEX1 and DNEX2 (9.6b, 6c), their files, their gossip and the ladder that reads them are byte
+  for byte what they were: no head writes a DNEX4, no reader of `.exev` files takes one, in this build. DNEX3 is not used here:
+  7z keeps that name for a second reading's record (votes of two conversations, owed with HS3.5).
+- **Bytes** (integers little-endian; the first fields are DNEX2's, in DNEX2's order, so a head fills a DNEX4 from what it
+  holds for a DNEX2):
+  `"DNEX4"` (5) | accuser key (32) | examinee key (32) | t (u64, unix ms of the verdict) | block (32: its identity's 32 hex
+  characters as bytes) | split (u32) | last (u32) | width (u32, 1 to 65,536) | conv (8) | kind: len (u16) and its bytes |
+  n_tok (u32, 4,096 at most) x token (u32) | n_msg (u32, 1 to 4,096) x (pos0 (u32) | rows (u32, 1 to 512) | SHA-256 of its
+  input rows (32)) | failed (u32, below n_msg) | n_votes (u32, 64 at most) x (voter key (32) | the answer's hash (16) | the
+  voter's signature of its vote statement (64; zeros: unsigned, the accuser's word) | **the voter's network (8)**) | SHA-256
+  of the rows file EXRW (32) | **where the networks come from (u8)** | **the accuser's network (8)** | **the examinee's
+  network (8)** | sig (64). 65,536 bytes at most.
+  **A network (8 bytes):** type (u8) | 7 bytes: type 0 not known (7 zeros); 4 an IPv4 /16: its two bytes, then 5 zeros; 6 an
+  IPv6 /48: its six bytes, then a zero; 1 a tag (the lab's networks by tag): the first 7 bytes of BLAKE2b-256 of the tag's
+  text. Any other type, or a byte that should be zero and is not, is not a DNEX4. **Where from:** 1 the accuser's own link (the
+  /16 or /48 of each key's address as the accusing head saw it: integrity-spec 5's NET); 2 the directory's cards (each key's
+  provider network); 3 a file of the accuser's (MT_BLOCK_NETS: THE LAB'S STAND-IN, named).
+  **sig:** Ed25519 by the accuser's key over `"DNILE-EXEV4"` | the cluster's name (32) | the pool's name (32) | every byte
+  before the signature. The two names are rules.txt's `net` line (8l.7), the ones every message of the ledger carries in its
+  signed text: a record signed in one network verifies in no other, and the same record of a test network is no evidence in
+  the real one.
+- **What its keys sign, said plainly.** The ACCUSER signs every network in the record, its own, the examinee's and each
+  voter's: they are the accuser's word, as the record's votes of zeros are. A VOTER's own signature is over its vote
+  statement (6c: `"DNILE-VOTE1"` and 172 bytes), which names no network, and that statement is not changed here: it is signed
+  in every session of today's members, and changing it would change the bytes of a wire in use. So a ledger that counts
+  "three networks" from DNEX4 records counts the accusers' words about networks. Whether that is enough for level 3 (an
+  accuser that lies about its own network gains a vote of the three; one that lies about the examinee's or a voter's changes
+  which verifier's word counts) is integrity-spec 6b's question and the owner's, not settled here; the byte "where from" is
+  there so that a ledger can take only records whose networks come from a source it trusts.
+- **The pure functions (mt-ev.h, namespace mtev):** `net_of_text` (a network's 8 bytes from the head's own text of it: `a.b`,
+  12 hex digits, a tag, or empty) and `net_ok`; `ev_body`, `ev_seal` (signs), `ev_read` (the form alone, every bound above),
+  `ev_check` (the signature under the two names), `ev_hash` (SHA-256 of the record: the name a penalty's record and a
+  verification's record give an EXEV), `ev_votes` (which votes are their voters' own signed word, from the record alone: the
+  chain over the messages 0 to failed and the statement rebuilt, as 6c; a second copy of that rule, compared in the selftest
+  with mt-block.cpp's own on one record), `ev_from2` (a DNEX2's bytes into the fields, networks unknown).
+- **Not here:** a verification's record with its verifier's network (EXVF, "DNXV1": a verifier's network has no witness but
+  itself or the directory; the same question); the rows file (EXRW is not signed and is named by its hash: unchanged); who
+  submits a DNEX4 to the ledger and in which statement (economy-protocol-spec's; the ledger makes every penalty by the lab's
+  line today).
+- **Invariants:** **EV4-I1** a DNEX4 that reads is signed over the two names: `ev_check` with other names fails. **EV4-I2** its
+  votes' verdicts are those of the same record as a DNEX2 (the selftest's comparison). **EV4-I3** no session, file or gossip of
+  this build carries a DNEX4.
+
+### 8l.11 Round 972's shortcuts and leftovers, named
+- The head's claim is not called by a head (8l.9): it waits for HS3.5's verdicts and the outcome part's writing at a decoy's
+  end. The decoy's channel ids are not gathered yet (each decoy session's channels of 8l.6): with that call.
+- The `xkey` line and the reading of `claims/` are the node lane's (round 971). A node that writes no `xkey`: no witness's
+  record leaves a member.
+- A witness's record and its head's claim reach the ledger in two bundles of two devices; that both are in one run of the
+  ledger is not arranged by this layer.
+- DNEX4 is a format: no writer in a session, no reader in the ladder, no EXVF beside it; what a ledger may count from the
+  accuser's word about networks is open (8l.10).
+- The tier a plain head writes is its own word; head-serve writes none (8l.5).
+- Every trial is owed: XC1 to XC5, XC5w, WC10; the node's reading of `claims/`; an epoch from files with a claim made by
+  `xc claim` and a real witness's record; the A-cases with the switch unset against v2.238's bytes.
 
 
 ## 8m. A local card: this computer's members for asking found by its own head (decision 260, ebb37b1e; round 519; specified 28 Nov 2026 before its code)
