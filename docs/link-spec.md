@@ -349,6 +349,46 @@ Every edge is a log line, as before.
 - **Tests:** the selftest's SR line (the two commands' gate, with and without MTL_TEST); test_startrules.py's TC cases; the
   four tests named above, run on v9.6l with MTL_TEST=1.
 
+## 14a. Every test switch behind MTL_TEST: a build's choice, off (round 977, lane L, 9 Dec 2026; open item E.8 (a); mt-node v9.8z; BUILT BEHIND A COMPILE-TIME DEFINE THAT NO BUILD SCRIPT GIVES; its compile alone was checked)
+- **The state.** Of the 61 test switches mt-node reads (the list at the head of mt-node.cpp, checked by
+  test\lint_switches.py), 24 are read without MTL_TEST: the test frames set them alone. The release profile gives
+  none of them, and a node's environment is its owner's, so nothing is open by them; but one rule for all is
+  simpler to state: a test switch does nothing unless MTL_TEST is set.
+- **The rule (only in a build compiled with `MTL_GATE_TEST_SWITCHES`).** Every read of an environment name of the
+  two families (`MTL_TEST_` and `MTD_TEST_` followed by at least one character) gives "not set" unless MTL_TEST is
+  set. MTL_TEST itself and every other name (the lab's `MTL_*` names of the second list) are read as before. It is
+  one place: after the file's last include, the C library's read is routed through the rule for the rest of the
+  file (the headers above it read no test switch), so a new switch is gated without a line of its own.
+- **Without the define** (every build script today: build-msvc.ps1, the Linux and Mac lines) the file adds two pure
+  functions and a constant and no read changes: the binary's behaviour is v9.8y's, the 24 stay "read without
+  MTL_TEST" in the list, and lint_switches.py's verdict is unchanged.
+- **Turning it on is a decision with a whole list run behind it** (section I of the open items, 34). Then: (1) the
+  build line gains `/DMTL_GATE_TEST_SWITCHES` (`-D` on Linux and the Mac); (2) the 24 lines of the list lose "read
+  without MTL_TEST" and lint_switches.py's rule for the gate reads the define (today it looks for the gate's words on
+  the reading line); (3) every test frame that sets one of the 24 for a node gives that node MTL_TEST=1 as well.
+  By reading (round 977): the frames that set one of the 24 and set MTL_TEST for no node: scenario.py,
+  fw6net.py, repeat_part6.py, test_advice.py, test_buildkeys.py, test_comeback.py, test_crossing.py,
+  test_ctlauth.py, test_devicekey.py, test_events.py, test_heads.py, test_intro.py, test_invite.py, test_ipv6.py,
+  test_ipv6first.py, test_keystore.py, test_matrix.py, test_memberstun.py, test_mesh.py, test_pair.py,
+  test_partnerword.py, test_portmap.py, test_private.py, test_region.py, test_relay3.py, test_relaydoor.py,
+  test_relayoffer.py, test_split.py (tools\mt-link\test) and the block suite's test_public.py. The frames that set
+  MTL_TEST for some node already, each node's environment to be read one by one: test_birthday.py, test_dial.py,
+  test_dirblock.py, test_forgedj.py, test_frcarry.py, test_freshdoor.py, test_friends.py, test_frinvite.py,
+  test_keepport.py, test_life.py, test_meter.py, test_minver.py, test_openports.py, test_owndev.py, test_paths.py,
+  test_pay.py, test_recnew_node.py, test_strangers.py, test_v65.py, test_v7.py (tools\mt-link\test) and
+  test_dialback.py, test_dirlocal.py, test_dirnet.py, test_disk.py, test_meet.py, test_owner.py (tools\mt-dir\test).
+  MTL_TEST also opens the test commands of section 14 on those nodes (`testdrop`, `rebind`, `test-suspend`, the
+  debug words): a frame that relied on a command being unknown without it must be read again (named).
+- **Invariant TEST-I2 (a gated build):** with MTL_TEST unset no name of the two families changes anything.
+- **Failure cases.** A switch read before the gate's place: none (every read stands below it; a header that came to
+  read one would escape the gate: lint_switches.py reads mt-node.cpp alone, named). A name spelled `MTL_TEST_` with
+  nothing after it: not a switch. The selftest of a gated build was not run: a self check that sets one of the 24
+  for itself without MTL_TEST would fail there (to be seen at the first gated build).
+- **Tests (written, not run):** the selftest's part in the round's line (the rule on a clock of its own: a name of
+  each family refused without MTL_TEST and given with it; MTL_TEST, another `MTL_` name and a foreign name
+  untouched) and the build's word `gate=on` or `gate=off`; a compile of the gated form (cl /Zs, done). The whole
+  list on a gated build with the frames changed: the decision's run.
+
 ## 15. The members' doors changed on the control port, with no restart (mt-node v9.6n; the program's N-R5, its open item E.15 (f); round 386, 26 Nov 2026; specified before its code)
 - **What was wrong (read in v9.6m):** `--open-ports P,P` is read once, at the start, and nothing changes it after. The engine
   runs one mt-block member a run held whole, each with its own door (program-spec 52), so each time a member's door comes or

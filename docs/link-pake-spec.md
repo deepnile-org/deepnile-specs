@@ -263,7 +263,16 @@ the proving run's sid); the node gives them its sockets, its clock, its random s
   address a code at most (120 s of openers in the code's 300 s), the 64 addresses unchanged; an address not found
   again gets nothing more. One opener a second an address, as before: the most a code sends is unchanged per second
   and at most six times as much in all. The cause of E.20 (g) itself (a reply that never arrives) is not mended by
-  this and waits for its capture. Counted: `again=` on the PAKE's status line (bursts begun after the first). Test (written, not run): test_pake.py **PK24** `--parts 24` (a silent address announced at a code's meeting point: openers in the first 24 s, almost none from 26 to 38 s, a new burst after 40 s, `again=` 0 at 35 s and 1 or more at 68 s, 5 at most at the code's end).
+  this and waits for its capture. (round 977, lane L, 9 Dec 2026: read again; no further code is exact without the
+  capture. What it must decide, on the home's side and the new computer's at once: (1) does the home's PKH leave the
+  home's router from the same public address and port that the opener was sent to; if not, the home's router maps by
+  destination and a new computer behind a port filter can never take the answer: the mend is then a meeting through
+  a third address both reach (the relay's way, as the invite already has), not a longer burst; (2) if it does, does
+  the PKH arrive at the new computer's router at all: if not, something on the way drops it (a carrier's translation
+  between the two homes) and the mend is the same third address; if it arrives and is not passed in, the new
+  computer's router wants the home's answer from the exact port its own opener went to, and the two sides' openers
+  are crossing on different ports: then the mend is in which socket each side's opener leaves from, to be read in
+  the code with the capture beside it. A fresh node's STUN kind on both sides at that moment is part of the capture.) Counted: `again=` on the PAKE's status line (bursts begun after the first). Test (written, not run): test_pake.py **PK24** `--parts 24` (a silent address announced at a code's meeting point: openers in the first 24 s, almost none from 26 to 38 s, a new burst after 40 s, `again=` 0 at 35 s and 1 or more at 68 s, 5 at most at the code's end).
   H answers a PKP with a PKH (nN echoed). N takes a PKH as "an H here" when its nN is one of
   N's own nonces of the last 30 s, or zeros. H ignores a PKH, N a PKP: two H's, or two N's, of one meeting group find each
   other's announces and pass each other by.

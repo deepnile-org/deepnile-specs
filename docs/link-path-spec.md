@@ -238,6 +238,21 @@
   direction). Then its spec first: a sealed frame through the relay to the partner, so the 6 s hold ends on the
   partner's signal instead of the clock.
 
+- **The opener's hops (round 977, lane L, 9 Dec 2026; open item B.5; mt-node v9.8z; BUILT BEHIND `--opener-ttl N`, 2 BY
+  DEFAULT, NOT RUN).** An opener lives two hops (v6): it passes the device's own router, which notes the way out, and
+  dies at the next router. A device behind two routers of its own (a second box behind the provider's) loses it at
+  the second box, before the outer router ever saw it, so its second door never opens there. `--opener-ttl N` (2 to
+  8) sets the hops for every opener this node sends: such a device takes 3. Nothing measures the hops (a trace to the
+  first public router would be a new kind of traffic: not built, named): the owner, or the program on his word, gives
+  the number. The default is 2 and nothing changes without the option. *Named, the other half of B.5, not mended:*
+  between two homes whose routers are N hops apart or less an opener of N hops reaches the partner's router and may
+  shut that direction (round 133's quirk); a larger N makes that more likely, which is why the range ends at 8 and
+  the default stays the smallest that works behind one router. The tests' router models (natbox, the in-node
+  model) are given the same number. *Failure cases:* a value outside 2 to 8, or no number: the node ends with 2 and
+  the option's line. *Tests (written, not run):* the selftest's part (2 and 8 taken; 0, 1, 9 and a negative
+  refused; 2 with no option). No process case: natbox has one router a home (a home of two boxes is its own piece of
+  the emulator, named).
+
 ## 8b. Fewer relays (the founder, 23:20: "has the relay no solution at all?")
 No method connects every pair directly; WebRTC and Zoom relay a share of calls too. The share is cut by three measures:
 - **Hard routers' ports by a birthday search (as Tailscale does):** when one side maps a new port for every destination (APDM), both sides open many ports at once (256 each, paced) until one pair meets. Most hard routers allocate ports in a way this finds within seconds. It is tried after the ordinary checks fail, before the relay.
@@ -460,6 +475,41 @@ No method connects every pair directly; WebRTC and Zoom relay a share of calls t
       of the selftest (as RS's) comes first, then RO5 ten times a binary (`--runs`, below).
     - *Test code (round 965, not run):* test_relayoffer.py `--runs N` repeats RO5 too (each run its own folder
       `ro5-N`, the sinks' counts started again), so the ten runs a binary that tests owed 236 asks for are one command.
+  - **The pair's bucket at half its share's Q (round 977, lane L, 9 Dec 2026; open item B.37; mt-node v9.8z; BUILT BEHIND
+    `--relay-window-mend`, OFF BY DEFAULT, NOT RUN: without the option every relay's burst is v9.8y's).** The mend
+    proposed above, made exact before its code. The owner's word and a run decide whether it becomes the default.
+    - *The rule.* A pair's own bucket holds at most `depth` bytes, where today it holds one second of its share:
+      `depth = min(share, max(share x Q / 2, 2 x 1,428, the packet asked for))`. `share` is 8d's (the offer over the
+      pairs that send, a pair's floor at least); Q is the queue's bound (200 ms: 100 ms of the share); 1,428 bytes is a
+      full packet on the line (1,400 and 28 of headers); the last term is there so that a packet larger than the
+      bucket can still leave. The bucket fills at the share's rate, as before; a new pair starts with a full bucket
+      of that depth. Nothing else of 8d changes: RM3's second, RM4, RM5's borrowing (what a pair sends beyond its
+      bucket while no other pair waits, paced at C by RM7), the queue's size bound (share x Q), RM8's late rule.
+    - *The figures.* At a 400-kbit share (two pairs under an offer of 800): 5,000 bytes at once, where it was 50,000.
+      At a pair's floor (64 kbit): 2,856 bytes (two packets), where it was 8,000. Over any second a pair's own tokens
+      give at most its share and its depth: 55,000 bytes at 400 kbit, where a second after a quiet spell gave 100,000.
+    - *With no queue* (`MTL_RELAY_QUEUE_MS=0`, v9.2's drops only): the option changes nothing (the depth is the share).
+    - *Invariant RM9 (only with the option):* a pair's own tokens never hold more than Q/2 of its share (two packets
+      at least); so the bytes all pairs may send from kept tokens in one instant are at most C x Q / 2 (or two packets
+      a pair). Expected from it, NOT VERIFIED by a model or a run: the window of RM3 is no longer closed for a queue's
+      whole bound by tokens kept from a quiet spell; whether the late drops (`q_late`) fall is RO12 against RO5.
+    - *What it costs (named).* A transfer's first second through a relay carries less when another pair waits (its
+      burst is 5 kB, the rest paced at its share); alone on the relay it borrows as before (RM5). A pair that sends in
+      bursts under its share (an interactive session's 20 kB every second) now waits in the queue for what its
+      bucket lacks, up to Q, where it passed at once.
+    - *Failure cases.* The option on a node whose offer is off: nothing (no pair is carried). A share at the floor
+      with a packet over 2,856 bytes on the line: the packet's own size is the depth. The pairs' count changing while
+      a bucket is full: the bucket is cut to the new depth at the pair's next packet (as the share's change cuts it
+      today).
+    - *Said.* The relay's status line ends ` bucket=half-q` when the option is on, and only then.
+    - *Tests (written, not run).* The selftest's part in the round's line: `rm_depth` off equals the share to the
+      bit (400 kbit, the floor, no queue); on: 5,000 at 400 kbit, 2,856 at the floor, a 4,000-byte packet's own size,
+      the share with Q 0; through `rm_pass` on a clock of its own, two pairs under 800, quiet 5 s, 200 packets
+      offered in one instant: 40 pass with the option off (v9.8y's second of the share), 4 with it on.
+      test_relayoffer.py **RO12** (`--only RO12`, repeated by `--runs`): RO5's two pairs at full speed through a
+      member started with `--relay-window-mend`; RO5's checks hold (the whole at least 90 % of the offer, RM3's
+      second, both transfers whole), the status line says `bucket=half-q`, and `q_late` is reported beside RO5's of
+      the same binary (the measure: ten runs each, tests owed).
 - **The relay's front door (v9.3e draft, 17 Nov, round 303; open item B.33).** Every member relays (the founder, 17
   Nov: no device is central), so every member's relay must not be a tool against itself or others. v9.3d had two
   holes: a registration ('R', 77 bytes) cost the relay one X25519 before anything was checked, and the key question
@@ -1420,6 +1470,13 @@ No method connects every pair directly; WebRTC and Zoom relay a share of calls t
     `v6_fresh=`, `v6_fresh_out=` and `v6_refused=`; the selftest V7.
 
 - **The directory's meeting points on the IPv6 DHT (round 974, 9 Dec 2026; directory-spec 5.1d; DESIGNED, NOT BUILT).**
+  **(round 977)** Built behind `--dir-meet6` and `--dir-dialback6`, both off by default, not run (directory-spec 5.1e
+  and 13.6b). With an option on, the receive rule above asks the directory first, for three cases only: a 21-byte
+  "MTD3B" packet (a dial-back's `B`: taken, never past the door, never counted `unasked`); a packet from an address
+  one of the directory's `Q`s waits on (its stand-in); a stranger's 1,200 bytes on a node that announces on this DHT
+  now (a fresh stand-in, one a second a /64). Disjoint lookups of family 6 exist (`dht_start_disjoint`'s family; a
+  `nodes6` entry belongs to the path that taught it; 1,200 nodes a disjoint lookup as on IPv4). Not built: (3)
+  below, the source address of an answer. With both options off this section's rule is unchanged.
   The directory's design for its meeting points on this DHT asks three things of this section when it is built, none
   of them built or run: (1) disjoint lookups of family 6 (3 paths and the density check with an N estimated on this
   DHT alone), in a queue of their own beside the pairs' single-path lookups, which do not change; (2) one more case
@@ -2538,6 +2595,26 @@ every member. Three options were named; decided here (decision 246, the lane's):
   ms, none with something in flight, the 5-ms floor); test_v65.py NEW part 9 (L-K10: two nodes over a 20-ms emulated line
   each way (`shape`, `--timer-ms 1`), the window held at 8, a 12 KB message every 150 ms echoed 40 times: its round trips,
   every echo whole), on v9.7g against v9.7f; the live link's M310 (LOOP-T5) on the night list (the Mac).
+
+## 21c. The loop's class on macOS (round 977, lane L, 9 Dec 2026; open item B.47 (b); mt-node v9.8z; CODE NEVER COMPILED: no Mac build of this source yet)
+- **What is known.** macOS puts off the timers of a process it counts as background work (timer coalescing by the
+  thread's quality-of-service class; App Nap for an application with no visible window). A node started from a
+  terminal or by launchd is not an application in App Nap's sense, and its thread has no class of its own, so its
+  short waits (the loop's 2 ms, 21a's wake) may be late on battery or under load. Not measured on the lab's Mac
+  (B.47 (b): NOT VERIFIED whether M310's slow messages come from it).
+- **The rule (only under `--loop-qos`, off by default; macOS alone, elsewhere the option is taken and does
+  nothing).** At the first timer above 0 (`--timer-ms`, the control line `timer`), once a process, the loop's thread
+  asks the system's user-interactive class (`pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0)`, a plain C
+  call of the system's own library: no Objective-C, no framework). Said once in the log (`TIMER: the loop's thread
+  asks ...`), or the refusal with its error. Nothing else of the process changes; the proof's workers keep their
+  background class (directory-spec 3a.2).
+- **Not built, named.** App Nap proper is switched off by Foundation's activity call (Objective-C) or by the
+  application's own defaults key, and a launchd job's class by its `ProcessType`: both are the installer's (the
+  program's Mac lane), not the node's. No power assertion is taken: it would keep the owner's Mac awake, which the
+  network never asks (the device belongs to its owner).
+- **Invariant LOOP-I6:** without `--loop-qos` no thread's class is asked for; with it, only the loop's thread, once.
+- **Tests:** none can be written here; on the Mac: the start log's `TIMER:` line and `LOOP got_ms` with and without
+  the option, on battery (tests owed).
 
 ## 22. Our public address from the partners' word, STUN one voice among them (mt-node v9.5o; the audit of 19 Nov 2026, finding 8; specified 19 Nov before its code)
 - **The gap.** The network-core plan (4.2) says the introducer tells a device its public address for both doors, so Google's

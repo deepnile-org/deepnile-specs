@@ -571,7 +571,8 @@ data.
     forgotten. The device keeps its `.owner` and its REVOKEs and waits for the new owner's OWNSIG, which it takes
     as written above.
 - **Field 13 in a public card** only with `--dir-show-owner` (the owner's choice, off: DIR-I27); then a REVOKE would
-  spread as 5b's kind 6 (**not built**: kind 6 stays reserved).
+  spread as 5b's kind 6 (**not built**: kind 6 stays reserved). *(round 977)* Built behind `--dir-revoke-swarm`, off by
+  default: 5b.5.
 - **The frames** (the directory's datagrams, user 1, in-process; type (u8) | 8 zero bytes | body): 0x50 OWNASK, 0x51
   OWNSIG, 0x52 OWNQ, 0x53 OWNP, 0x54 OWNL_ASK, 0x55 OWNL, 0x56 REVOKE (pushed);
   since v9.8j (3b.8) 0x5C OWN_OFFER, 0x5D OWN_HIST and 0x5E OWN_FIN, over an own pairing's session alone.
@@ -623,7 +624,9 @@ plan, OW2 by a second owner's head: the captured replay is the selftests', the s
   pair-ask | revoke | succeed | status` and the test switch `dir owner ask` (MTL_TEST), the .route's OWN, `dir status`'s
   OWNER line, the selftest's OW line.
 - **Named, not built:** a REVOKE's delivery is a push every 10 minutes and the hash, not an acknowledged queue; kind 6 in
-  the swarm (for owners who show field 13); the 50 ms is the loop's turn at least (one queue for both answers); the
+  the swarm (for owners who show field 13) *(round 977: kind 6 is built as an acknowledged record behind
+  `--dir-revoke-swarm`, off by default, 5b.5; the push to link partners every 10 minutes and the hash stay as they are)*;
+  the 50 ms is the loop's turn at least (one queue for both answers); the
   economy's use of `dir own` (decision 88: neither charged nor paid) is the economy's.
 
 ### 3b.7 The OWNQ waits for the session's directory datagrams (mt-node v9.6t; round 437; open item B.50; specified before its code)
@@ -2697,7 +2700,7 @@ here: every value is the ledger's, as the node hears it, or an option's (named w
   key the signers file gives for that intake. **WK-I7** the node removes no file: an answered item's file is renamed, nothing
   else in the folder is touched but `rules.txt` and `tickets.txt`, each written whole beside itself and renamed
   **(round 974: and an epoch's folder the node no longer reads, renamed whole into `old\`: 3b.13a, WK-I9)**. **WK-I8** `penalty_keeps_out` changes nothing a node does.
-- **The larger carriage (designed as an option; NOT built).** One count a bundle is heavy for a busy day
+- **The larger carriage (designed as an option; NOT built).** **(round 977: step (A) is built behind `--pay-fwd-large`, off by default: 3b.13b; step (B) is not.)** One count a bundle is heavy for a busy day
   (economy-protocol-spec 17.2 named it). Two steps, each alone useful: (A) **a sealed input in parts toward the
   intake:** PAY_FWDL 0x77: type | 8 zero bytes | request id (8) | the intake's key (32) | part (u8) | parts (u8, 2 at
   most) | bytes (1,024 at most a part). A forwarder gathers the parts of one id from one session for 5 s at most (2
@@ -2708,7 +2711,7 @@ here: every value is the ledger's, as the node hears it, or an option's (named w
   link in place of datagrams (the forwarder still dials only its own signers file's address: ECO-I57 holds). (B)
   changes the intake and the bundle's bound of six entries: the ledger lane's first.
 - **Named, not built.** The larger carriage. TICKET_LIMIT, the release's active parameters and the denied list in an
-  answer of the ledger (three lines the economy's spec owes; until then: the option, `active.txt`, nothing). `m LO
+  answer of the ledger (three lines the economy's spec owes; until then: the option, `active.txt`, nothing) **(round 977: the ledger's answers carry the three since its round L9; the node reads them behind `--pay-answers9`, off by default, and the option, `active.txt` and nothing stay the default and the fallback: 3b.13b)**. `m LO
   HI` **(round 974: still not written, and why: 3b.13a)**. ~~A per-channel list on the control port (`dir pay counts` says an epoch a line).~~ **(round 974: `dir pay counts EPOCH`, 3b.13a.)** The intake of the day's first
   minutes after a signers file changed. Tickets of a removed head still stand at the ledger until their time. A
   proof of fault from a kept BACK (economy-protocol-spec 9.5) needs the sealed bundle too, which is not kept.
@@ -2775,6 +2778,8 @@ the option says, sends, reads and writes nothing of it. No economy number is dec
   file must go, and the node deletes nothing). **No answer of the ledger carries the list today** (a META names
   its root, and the root is zeros: economy-protocol-spec's line owed), so nothing calls the writer and a node
   of v9.8y writes no `denied.txt`. The form is taken as the block lane proposed it (8l.12), not changed.
+  **(round 977: the ledger's answers of its round L9 carry the list; the writer's one caller is 3b.13b's, behind
+  `--pay-answers9`; without that option a node writes no `denied.txt`, as v9.8y.)**
   **WK-I10** the node writes `denied.txt` only from a list an answer of the ledger proved; never from a file, an
   option or a peer.
 - **`m LO HI` is NOT written, and why.** block-layer-spec 8l.5 gives the line's use and its three blockers. The
@@ -2802,6 +2807,185 @@ the option says, sends, reads and writes nothing of it. No economy number is dec
   names the count's channel with `state=accepted`, an unknown epoch and a word are refused, the `WORK` line
   ends with `not-home=0 moved=0 old-kept=0`). OWED and not written: the move with real folders (the slow look
   is 600 s and has no test switch), a `not-home` answer between two real computers of one owner.
+
+### 3b.13b Round 977: the ledger's answers of its round L9 at the node, a failed exam's evidence carried, the larger carriage's step (A) (mt-node v9.8z; round 977, 9 Dec 2026; open item G.30 (g), (h), (j); economy-protocol-spec 20; block-layer-spec 8l.7, 8l.10, 8l.12; specified before its code; BUILT, NOT RUN)
+*Three pieces, each behind an option of its own that is OFF by default. With none of the three given a node of v9.8z
+checks, sends, reads and writes what v9.8y does, byte for byte (WK-I11): the old check of an answer is the call it was,
+no new file or folder is made or read, the datagram 0x77 is an unknown type. No economy number is decided here: a limit
+and an active parameter come from an answer the node checked, or from the option and the file as before (WK-I3).
+Nothing here stops work (WK-I2); the node removes no file (WK-I7). `penalty_keeps_out` still changes nothing a node
+does (WK-I8). Every trial is owed to the end.*
+
+- **`--pay-answers9` (no argument; needs `--pay-signers FILE` that checks; its files need `--pay-work DIR`).**
+  - **The check.** Every answer to the node's question is checked by the ledger header's `paya_check9` with the set
+    the signers file gives (its keys in the file's order, its threshold), in place of `paya_check5`: a root of format 2
+    (part 16) is checked against that set with the threshold's signatures, and without part 16 the steps are the old
+    check's. Then part 14 (the ledger's parameters: one signer's record, its key one of the set, its epoch the
+    root's) and part 15 (the denied tickets' list, whole, its hash the one META names). An answer whose part 14, 15 or
+    16 fails is refused whole, as any answer that does not check (`PAY: an answer from the ledger refused: ...`, the
+    event `stale`): nothing of it is taken. What the node holds after an answer is taken is judged as before
+    (ECO-I55's three rules, on the root the answer proved).
+  - **A statement's answer.** With the option, a BACK or a refusal for a statement, a request for tickets and a
+    bundle is read by `back_check9` (it reads every kind the older checks read, and the evidence's kind 9); without
+    it, by the checks of v9.8y.
+  - **The parameters (part 14), and the precedence.** The record of the NEWEST answer taken is held (in memory and in
+    `D\pay\work\params`: one line, `EPOCH HEX`, the record's bytes, checked again against the signers file when the
+    node starts; a line that does not check is not used). An answer taken that carries no part 14 ends the held
+    record (the line is written empty). While a record is held:
+    1. **the active lines of `rules.txt`** are the record's (`active MODEL A0 A1 ...`, a model a line, the form of
+       block-layer-spec 8l.7), when it names at least one model; a record that names none leaves the lines to
+       `active.txt`;
+    2. **the limit a request for tickets asks** (and the bound a home signs a paired computer's request under) is the
+       record's TICKET_LIMIT, when `--pay-tickets LIMIT,STOCK` was given and read: the option's STOCK stands (how many
+       tickets a computer keeps is its owner's, not the ledger's), the option's LIMIT is replaced. A record whose
+       limit is 0 says tickets are off at the ledger: no request is made. A record whose limit is above 2^40 is not
+       believed for the limit (said once; the option's stands). When the limit changes, a request not yet on its
+       way, and one the ledger refused as above its limit, are made again with the new one.
+    With no record held (the option off, no answer yet, an answer without part 14): `active.txt` and `--pay-tickets`,
+    exactly as 3b.13. **They are the fallbacks, named; nothing else gives a number.** A computer without
+    `--pay-tickets` asks for no ticket whatever a record says.
+    NAMED LIMIT, the ledger's own (economy-protocol-spec 20.1): the record is one signer's word, not the threshold's.
+    A signer that lies in it can make this computer ask for tickets of a wrong size (the ledger refuses them) or price
+    a count with a wrong A (the ledger drops the count); it cannot move a credit. That is why the reading is an option.
+  - **The denied tickets (part 15).** When the answer holds the list whole (an empty list too: META names none),
+    `denied.txt` in the work folder is written by 3b.13a's writer from the list's ids: this is the writer's one caller
+    (WK-I10). A ticket of this computer's own stock that the list names leaves the stock (`tickets.txt` is written
+    again): every member that reads the list refuses it. When META names a list the answer does not carry (above the
+    ledger's bound of 2,048 tickets), the file is left as it is and the node says once an epoch `PAY: the ledger names
+    a denied list this answer does not carry: denied.txt is left as it is (directory-spec 3b.13b)`. The answer to a
+    removed computer carries no list: its file is left as it is unless META names none.
+  - **What is said.** The `WORK` line gains, at its end and only with the option, ` answers9=1 root2=0|1
+    params=EPOCH|- denied=N|unknown|- denied-own=N` (root2: the newest answer taken was under a root of format 2;
+    params: the held record's epoch; denied: the ids of the newest list, `unknown` when it was not carried, `-` before
+    an answer; denied-own: tickets of the stock dropped since the start). Events (no key, no id, no amount: EV-I2):
+    `"what":"params"` when the held record changed, `"what":"denied","n":N` when `denied.txt` was written anew.
+    At the start: `PAY: --pay-answers9: the ledger's answers are checked with their parts 14 to 16 ...`.
+  - **Named.** The set is the signers file's: a chain of changes of the set is not followed (where a node gets the
+    chain is not designed). The ledger's later forms (a list in pages, the parameters under the root) are not read by
+    this round: a list above the bound stays `unknown`. Between two roots a new denial is known to nobody.
+
+- **`--pay-evidence` (no argument; needs `--pay-work DIR` on): a failed exam's evidence carried to the ledger.**
+  - **The file, designed here beside `claims\` (block-layer-spec 8l.9's way; mt-block has NO writer of it yet, so the
+    path is idle until the block layer writes one):** `evidence/<EPOCH>/<ID>.ev` in the work folder. EPOCH decimal: the
+    UTC day of the writer's clock when it wrote the file. ID 32 lower-case hex: the first 16 bytes of SHA-256 of the
+    record (the ledger names evidence by the record's SHA-256). One record a file. Binary, integers little-endian:
+
+    | bytes | field |
+    |---|---|
+    | 5 | `"DNXV1"` |
+    | 4 | epoch (u32): the folder's EPOCH |
+    | 1 | form (u8): 0, the record's plain bytes follow (no other form is read) |
+    | 2 | len (u16): the record's length, 5 to 65,535 |
+    | len | the record: a DNEX4 (block-layer-spec 8l.10), its first five bytes `"DNEX4"` |
+    | 32 | BLAKE2b-256 of every byte before it |
+
+    12 + len + 32 bytes; written whole as `<ID>.ev.tmp` beside it and renamed. A file whose hash fails is a write that
+    did not finish and is read again at the next look. The record is plain: it is the accuser's own signed word on the
+    accuser's own disk, and it holds no head's key a member must not keep (the block lane says who writes it; a
+    record that would put a head's key on a member's disk must not be written in this form).
+  - **What the node does.** At its look (every 30 s; today and yesterday each time, back to nine epochs every 600 s)
+    it reads the new files, 256 an epoch at most. It checks the wrapper alone (the magic, the epoch, the form, the
+    length, the hash, the name): THE RECORD IS NOT JUDGED BY THE NODE, the ledger's check is the check. One record at
+    a time, when no request for tickets and no bundle is on its way, it is sealed alone (no envelope) to this
+    computer's one intake and sent as a statement of kind 9 by the path of 3b.13 (a forwarder, or the lab's direct
+    dial). The answer is read by `back_check9`:
+    - a BACK (accepted 1: taken; accepted 0: the ledger had seen it): **answered**;
+    - a refusal of kind 9 with code 1 (not a record of this network) or 4 (its time is outside what is kept):
+      **refused**, for good;
+    - code 2 (the ledger takes no evidence): every record waits 6 hours; code 3 (the day's evidence is full) and any
+      other code: that epoch's records wait 1 hour, then 2, to 6 at most;
+    - no answer that checks: again by the epoch's own clock (60 s, doubling to an hour), by another partner first.
+    An answered or refused file is renamed `<ID>.ev.done` (never deleted) and a line is appended to
+    `D\pay\work\EPOCH.evdone`: `va ID` or `vr ID CODE`. A record too large for the path (976 bytes through a
+    forwarder; 2,000 by the direct dial or with `--pay-fwd-large`) waits and is counted `large`.
+  - **Old folders.** With the option, `evidence\E` of an epoch more than nine behind is moved into `old\` as
+    `evidence-E` by WK-I9's rule (one rename, nothing inside touched). Without it the folder is never looked at.
+  - **The control line `dir pay evidence`** (the program's token; only with the option, else `err pay evidence: not
+    on`): `EVID epochs=N files=N waiting=N answered=N refused=N large=N sent=N moved=N` then `ok`. The event
+    `"what":"evidence","epoch":E,"answered":A,"refused":R` when an epoch has nothing more to send. No key, no id.
+  - **NOTHING FOLLOWS FROM IT at the ledger** (economy-protocol-spec 20.6): no penalty, no hold. Who may bring a
+    record is the owner's open question; the node sends what its own block layer wrote, for any computer that may ask
+    the ledger (a removed computer sends none).
+
+- **`--pay-fwd-large` (no argument; needs `--pay-signers FILE`): the larger carriage's step (A), PAY_FWDL 0x77.**
+  - **The datagram** (the directory's, user 1, over a link session as 0x71): type 0x77 | 8 zero bytes | request id
+    (8) | the intake's key (32) | part (u8) | parts (u8: 1 or 2) | bytes (1 to 1,024). A node without the option, and
+    every node before v9.8z, treats 0x77 as an unknown type (counted, dropped, no answer).
+  - **The asking side (with the option).** A sealed input of at most 1,024 bytes goes as 0x71, as before. One of
+    1,025 to 2,048 bytes (the intake's own bound) goes as two 0x77 datagrams of one request id, the first holding the
+    first 1,024 bytes; the answer comes as 0x72 parts under that id, read as before. A bundle may then be 2,000 bytes
+    (four counts of chain work, or a claim with its witness), as by the direct dial. **If every partner fails a large
+    input** (an older forwarder answers nothing: 5 s each), the bound falls back to 976 bytes for one hour (said
+    once), so the counts go one a bundle as before; then the large form is tried again. With the option and
+    `--pay-work`, the `WORK` line gains ` fwd-large=1 large-back=0|1 large-out=N large-in=N large-whole=N` (after
+    `--pay-answers9`'s words when both are on: the fall back is on; large inputs sent; parts that came to this
+    forwarder; inputs it joined and carried).
+  - **The forwarding side (with the option AND `--pay-forward`).** It gathers the parts of one request id from one
+    session for 5 s at most; 2 gatherings a partner and 8 in all at a time: a part beyond that is answered 0x72 with
+    status 3. A part whose `parts`, intake or length disagrees with its gathering's, or a part twice, is dropped with
+    its gathering (a lost part costs the try). An intake that is not in this node's own signers file: status 1, and
+    nothing a partner names is ever dialled (ECO-I57 holds). Whole: the joined bytes (48 to 2,048) go to the intake in
+    the one exchange of 0x71, under 0x71's own pace (one request in 2 s a partner, 8 in flight) and its answers.
+    Nothing of it is kept.
+  - **Step (B)** (a day's counts as one input) is NOT built: it changes the intake's frame and the bundle's bound of
+    six entries, and the cap that replaces them is a number of the economy (the ledger lane's question first).
+
+- **Invariants.** **WK-I11** with none of `--pay-answers9`, `--pay-evidence` and `--pay-fwd-large` a node's bytes on
+  every wire, its files and its lines are v9.8y's. **WK-I12** a limit, an active parameter and a denied id are taken
+  only from an answer that passed `paya_check9` AND was taken under ECO-I55's rules; never from a peer, and from a
+  file only as the node's own copy of such an answer, checked again at the start. **WK-I13** a held parameters'
+  record is the newest taken answer's or none: an answer without part 14 ends it. **WK-I14** the node sends as
+  evidence only the bytes of a file whose wrapper checks and whose name is its record's; it changes no byte of the
+  record and judges none. **WK-I15** an evidence file is renamed only after an answer that opens with that try's
+  secret, names that try's sealed bytes and is signed by that intake's signer (WK-I6's rule), and only when the
+  answer is final (a BACK, or the refusals 1 and 4). **WK-I16** a forwarder dials for a gathered input only an intake
+  of its own signers file, only when every part came from one session under one id within 5 s, and holds at most 8
+  gatherings (16 parts of 1,024 bytes).
+- **Failure cases.** Part 14 signed by a key outside the set, of another epoch, cut short: the answer is refused whole;
+  what was held stays. Part 15 with a changed byte, beside a META that names none, or with ids that do not rise:
+  refused whole; `denied.txt` stays. A set with a threshold above 1 and an answer without part 16: refused (format
+  1's root cannot carry the signatures). The work folder cannot be written: `denied.txt` and `rules.txt` are tried
+  again at the next answer and the next look. `D\pay\work\params` damaged or of another set: not used; `active.txt`
+  and the option serve until the next answer. The clock steps back: a record's epoch is the root's, and an older
+  root is refused as before. An evidence file with a wrong name, epoch, form or hash: skipped, read again later,
+  never renamed. Two files of one record under two epochs: each sent; the ledger answers the second "seen". The
+  intake of this computer is unknown (the signers file changed): the records wait. A forwarder that restarts in a
+  gathering: the try is lost (5 s), the next partner is asked. A session that ends in a gathering: the gathering
+  ages out after 5 s.
+- **As built, named.** The evidence's own record of fates is a file beside the counts' (`EPOCH.evdone`), not the
+  counts' `.done`. A record answered `seen` and one answered `taken` are both `va`. The node does not read a
+  record's own time: the folder's epoch is the writer's word, and a record older than the ledger keeps is refused
+  there (code 4). The fall back from a large input is by time alone (one hour), not by which partner failed.
+  `dir pay evidence` says counts, never an id. The `WORK` line's new words stand only with `--pay-answers9`, so a
+  reader of v9.8y's line reads the same line without it.
+- **Not built, and exactly why.** Step (B) of the larger carriage (above). The parameters' use for a ticket's
+  validity, the late epochs and V (the record carries them; the node's own constants for them are the header's and
+  no node rule reads another value yet). A chain of changes of the signers' set. The ledger's later forms of the list
+  and the parameters. A proof of fault from a kept BACK (the sealed bundle is still not kept). `penalty_keeps_out`'s
+  effect; `m LO HI`; `tkey 0` (3b.13a).
+- **Tests (written, not run but the selftest's).** The selftest's new line of round 977 holds this lane's pure
+  parts (`r977p_selftest`): with the three options off the bounds, the lines, the limit and the `WORK` line are the
+  old ones, and one answer of a ledger in memory gives the same leaves by the old check and by the new; a
+  parameters' record made and checked in memory, its lines, the limit's three cases (taken, 0, above the bound); a
+  denied list against its META hash and `denied.txt`'s text from it; the evidence file's wrapper made and read and
+  each wrong form refused, its name; the fate of each answer and refusal code; 0x77's form, a large input split
+  and joined, a gathering's refusals. tools\mt-link\test\test_pay.py (each needs `--ledger-exe` of the ledger's
+  round L9 or later; none in the default list), `--only answers9`: **PY24** (no new option: the `WORK` line has no
+  `answers9=`, `dir pay evidence` says `not on`, no `denied.txt`, no `params`, an `evidence\` folder made by the
+  test is never read); **PY25** (a ledger whose rules turn the parameters and the denied list on, a home with
+  `--pay-answers9`: `params=EPOCH`, `rules.txt`'s `active` lines the ledger's and not `active.txt`'s, `limit=` the
+  ledger's, `denied=0` and a `denied.txt` of the comment line alone; after a restart with no question the same
+  lines); **PY26** (the same home against a ledger whose rules turn neither on: `params=-`, `active.txt`'s lines,
+  the option's limit); `--only evidence`: **PY27** (a wrapper file with a record the ledger does not know as
+  evidence of its network: the refusal, the file renamed `.ev.done`, `refused=1`, the `.evdone` line; a file with a
+  changed byte is never sent); `--only fwdlarge`: **PY28** (a home with a forwarder, both with `--pay-fwd-large`:
+  three kept counts ride fewer than three bundles; **PY28b**: with a forwarder that lacks the option the home falls
+  back and the three are accepted one a bundle). Also written, `--only recnewhome`: **PY12h** (PY12's home half: a
+  signed RECNEW on a registered home by `dir owner recnew`; the home sends it to the ledger by itself, once). NOT
+  written: PY8's second half (a recorded answer handed to a node twice): an answer reaches a node only as the reply to
+  its own question in flight, and no test door hands one in. OWED and not written: a root of format 2 from three real signers (the
+  ledger's EN3), a real DNEX4 from mt-block (no writer yet), a ticket of the stock in a real denied list (it needs
+  a debt or a removed head at the ledger: the ledger's EN2).
 
 ## 4. Cards
 - **The fields:**
@@ -3027,7 +3211,7 @@ two ways in, never the only one.*
   succeeded**. At most one answer a second to one address (else silence). The answer is at most 32 + 1,100 + 16 =
   1,148 bytes: never more than the `Q`'s 1,200 (QUIC's anti-amplification rule, RFC 9000 8.1; DIR-I13). The asker
   opens an answer with the e of each `Q` outstanding to that address (2 s), then checks the card by its five steps.
-  Over IPv4 only (the meet points on the IPv6 DHT later: named; round 974: designed as 5.1d, not built).
+  Over IPv4 only (the meet points on the IPv6 DHT later: named; round 974: designed as 5.1d, not built; round 977: built as 5.1e behind `--dir-meet6`, off by default, not run).
 - **`WHO` and `WHO_CARD`** (sealed datagrams of user 1 over a session the asker has, or opens by a hint: 02.15's short
   contact): `0x36 | swarm id (8) | model (16) | first (u16) | last (u16) | nonce (8)`, at most one an asker a second
   (more: dropped, counted); answered by up to 4 frames `0x37 | swarm id (8) | nonce (8) | length (u16) | card`, one a
@@ -3276,7 +3460,7 @@ region: a wrong one only makes a member far (5.1).*
   dir-emu's D-07n builds the helper so. **Named, not built (as before):** the helper in mt-node (nothing marks a core
   `thin_helper` there; it needs the device's previous block's membership known to its head core).
 
-### 5.1d The meeting points on the IPv6 DHT: the search, the holder's announce and the region step (round 974, 9 Dec 2026; open items B.44 (a) and (b), section 16's row of round 536; link-path-spec 18 and 18a; DESIGNED, NOT BUILT)
+### 5.1d The meeting points on the IPv6 DHT: the search, the holder's announce and the region step (round 974, 9 Dec 2026; open items B.44 (a) and (b), section 16's row of round 536; link-path-spec 18 and 18a; DESIGNED, NOT BUILT in round 974; (round 977) built as 5.1e behind `--dir-meet6`, off by default, not run)
 *5.1 ends "Over IPv4 only", 5.1a and 5.1b name the meeting points on the IPv6 DHT as not built, and round 536 joined
 the region step's points to them: one design for both. This is that design. Nothing of it is built, nothing of it was
 run, and nothing of it can be measured where it was written: the lab's computer has no global IPv6 address
@@ -3296,7 +3480,8 @@ the owner's word (the last bullet).*
     the system's temporary address when it has one (18's privacy note); **no packet's source address is pinned**
     (the code holds no IPV6_PKTINFO): an answer leaves from whatever address the system picks at that moment;
   - (f) the dial-back (13.2) is IPv4 only, though DIALBACK_FWD already carries a family; "the dial-back over IPv6"
-    is a named open item (13.6; B.46 (b)), not built.
+    is a named open item (13.6; B.46 (b)), not built. (round 977) Built as 13.6b behind `--dir-dialback6`, off by
+    default, not run.
 - **What is on the IPv6 DHT.** The same meeting points as on IPv4: a block's own region's 8 and region 0's 8 (5.1),
   and a region step's ring (5.1b), each looked up and announced at by BEP 5's `get_peers` and `announce_peer` with
   BEP 32's fields (18a's messages, unchanged). **The key is the same 20 bytes** (5.1's "DNILE-MEET1" hash), not a
@@ -3494,6 +3679,79 @@ the owner's word (the last bullet).*
   (3) a device with a global IPv6 address, to measure the list above before the numbers of this section (the 32,
   the 4, the shared 50) are taken as more than first values.
 
+### 5.1e The meeting points on the IPv6 DHT, as built (mt-node's option `--dir-meet6`; round 977, 9 Dec 2026; 5.1d's design; open items B.44 (a) and (b); BUILT, NOT RUN, off by default)
+*5.1d is the design and stays the reference for every rule and number. This section says what the code does of it,
+where it differs, and what is not built. Without `--dir-meet6` nothing of it exists: no lookup, no request letter, no
+packet read, no status line; a node without the option and a node of an older version are the same thing to it.*
+- **The option.** `--dir-meet6`, no value, off by default (5.1d's point (2): what a member with both families sends
+  by default is the owner's word, not taken here). It sets the core's `NodeConf::meet6` and the host's glue. It
+  needs the IPv6 DHT of link-path-spec 18a (an IPv6 socket, a global address, `--dht6-boot` not off); without it the
+  option does nothing and says nothing.
+- **Lookups (DIR-I119).** Every `G` a core or a region step asks of its host is also queued for the IPv6 DHT, in a
+  queue of its own: 256 waiting, one new lookup a second, 8 in flight, 3 disjoint paths, the density check with
+  **N6**, the median of the last 8 estimates from targets this node drew itself and looked up on the IPv6 DHT (three
+  at the start, then one every 30 minutes). N6 never feeds N and N never feeds N6. While the IPv4 DHT has ever
+  answered, no meet lookup runs on the IPv6 DHT without N6: a request that waited 30 s is dropped (counted `no_n6=`,
+  said once an hour). A node whose IPv4 DHT never answered waits 10 s, then runs it without the check, said once.
+  The IPv4 queue, its bounds and its N are untouched.
+- **The answer to the core.** The IPv6 DHT's addresses of a point reach the core as `h` point (20) | n (u16) | n x
+  (length | address), `g`'s layout under another letter: the point's IPV4 lookup stays "in flight" until `g` comes,
+  so the stop rule's "every point tried on IPv4" is the IPv4 answers' alone. A core without `meet6` drops an `h`.
+  A region step takes them through `dht_in6`. An address is the IPv6 stand-in's text (link-path-spec 18a), as every
+  IPv6 address inside mt-node.
+- **The budget and the entries (DIR-I120), in the core.** Of a search's 64 `Q`s at most 32 go to IPv6 addresses; a
+  node whose IPv4 DHT never answered may spend all 64 there. "One an address" is one a /64 on IPv6 and "two a
+  network" two a /48 (the host's `addr_info`). Of the 8 entries at most 4 came by IPv6 answers alone (an entry
+  later found by IPv4 or by WHO no longer counts as one). The search does not stop on entries that all came by IPv6
+  while a point of its own region or of region 0 is untried or in flight on IPv4. **Differs from 5.1d:** 5.1d's 32
+  holds "while an IPv4 address still waits"; the code holds a flat 32 unless the node has no IPv4 DHT (simpler, never
+  more than 5.1d allows; a search whose IPv4 DHT answers but finds nothing leaves 32 `Q`s unspent: named).
+- **Who announces (DIR-I118).** A core sends the request letter `A` point (20) beside `P`, and its host announces
+  that point on the IPv6 DHT, only while ALL hold: the option; the IPv6 DHT ready; the address the system sends
+  from now is global (2000::/3) and not formed from a hardware number (bytes 12 and 13 of the address are not
+  `ff fe`: said once, never announced); the dial-back over IPv6 (13.6b) said REACHABLE within its 30 minutes for
+  that same address; the block is held; the node is not quiet (13.8). `P` and `A` are independent: a node proved on
+  one family announces on that one alone. The thin swarm's helper (5.1c) announces on IPv4 only. 13.7's witnesses
+  are IPv4's and never stand in for the IPv6 door's proof. **No card field says any of this** (5.1d).
+- **The address read again.** Every 60 s the host asks the system which address it would send from (a UDP
+  "connect", which sends nothing). A change voids the IPv6 door's verdict at once and the announces stop until a
+  new round proves the new address. **Differs from 5.1d:** read every 60 s, not at each announce: an announce may
+  leave up to 60 s after a change (named).
+- **The receive rule's cases on the IPv6 socket (DIR-I121; link-path-spec 18a).** With the option: (1) a packet from
+  an address a `Q` of ours waits on (5 s), first byte neither `d` nor `M`, not a STUN message, not 1,200 bytes: to
+  5.1's reader as the `Q`'s answer; (2) on a node that announces on the IPv6 DHT NOW, exactly 1,200 bytes, first
+  byte neither `d` nor `M`, not a STUN message: a `Q`'s trial, at most one a second a /64 and inside the node's one
+  bound of 50 trials a second for both doors; its sender gets a FRESH stand-in, never a held one (V6-I7). Refused
+  ones are counted (`trials6_drop=`) and dropped at the door. A node that does not announce on IPv6 reads no
+  stranger's packet there: 18a's `unasked`, as before.
+- **The region step (B.44 (b)).** 5.1d covers it and the code follows: each of its points' `G` is also looked up on
+  the IPv6 DHT (it counts among the step's 4 in flight), its addresses get the step's own `Q`s inside the same 64 a
+  step, at most 32 to IPv6, one a /64, two a /48. The `REGION` status line is unchanged (another program reads it);
+  the step's IPv6 counts are in `DIRV6`.
+- **Status and log.** `dir status` gains one line only with an option on:
+  `DIRV6 dialback6= meet6= addr=none|global|hardware door=-|reachable|lapsed|not count= said= rounds= silent= req6=
+  b6_in= b6_drop= addr_changes= announces=0|1 only6=0|1 n6= lookups6= announces6= found6= qs6= a6= trials6=
+  trials6_drop= no_n6= dropped6=`. It never says an address. Log lines: "DIR: the meeting points on the IPv6 DHT:
+  this computer announces there now / no longer announces there"; "DIR: this computer's IPv6 address is formed from
+  a hardware number ..."; "DIR: no N estimate of the IPv6 DHT ..." (two forms); the DHT's own lines name the
+  lookups "meet get6", "meet announce6", "density estimate 6".
+- **Failure cases.** No global IPv6 address, or the IPv6 DHT off: nothing runs. The IPv6 DHT silent: no N6, the
+  requests dropped after 30 s, the IPv4 half carries the search. The queue full: the request dropped, counted
+  (`dropped6=`). The door's proof ends while an `A` waits: dropped unsent. The address changes: above. A found
+  address that never answers: silent for the block 10 minutes, as on IPv4. An older core handed an `h`: it cannot
+  be (the letter is made only by a host with the option, whose cores have `meet6`).
+- **NOT BUILT, named.** (1) **An answer's source address is not pinned** (no IPV6_PKTINFO on either system): 5.1d's
+  "the answer leaves from the address the `Q` came to" is not held; a `Q` that reached an older temporary address
+  may be answered from the current one and the asker, who waits on the address it sent to, then reads no answer
+  (silent: 10 minutes). MP6-7 has no code under it. (2) 5.1d's R (how many of a swarm are IPv6-reachable) is not
+  counted. (3) Nothing is measured: 5.1d's list stands whole, and no device with a global IPv6 address was at hand.
+  (4) The process tests are written and not run (tools/mt-link/test/test_meet6.py: MP6-1 to MP6-6, MP6-8 to MP6-10,
+  RG6-1; MP6-7 written as owed).
+- **Tests.** The selftest's part `r977v_selftest` (no socket, no file, no wait): the options off by default and,
+  off, the receive rule takes nothing, a request reaches no IPv6 queue, `dir status` gains no line; one point key
+  for both families; the hardware-number test; an address's /64 and /48; the budget's 32 and the IPv6-only case;
+  the stop rule's four cases; the receive rule's new case and its refusals; who announces (six cases).
+
 ## 5a. A swarm's membership (plan 03's round 03.6; specified 18 Nov 2026 before its code; decision 114's G.5 points)
 *From one honest holder the swarm gives the rest and says within seconds who left (DIR-I1, D-03). SWIM (Das, Gupta,
 Motivala 2002) probes any member from any member; home routers forbid that, so the probes run where the links stand:
@@ -3581,6 +3839,15 @@ Lifeguard (Dadgar et al. 2018) runs over them with one change home routers force
     run loop, compiled only with `-DMTL_MAC_POWER` and the IOKit and CoreFoundation frameworks (the Mac build script
     names neither today: the default Mac build is unchanged). The Linux and Mac halves are code that no compiler has
     read yet.
+    *(round 977, lane L, 9 Dec 2026; open item B.44 (a).)* The Mac's half read against IOKit's contract, nothing
+    found to change: the callback answers `kIOMessageCanSystemSleep` at once and `kIOMessageSystemWillSleep` after the
+    loop took the flag (400 ms at most) with `IOAllowPowerChange` and the message's own argument, as the contract
+    asks (an unanswered one holds the sleep 30 s); `kIOMessageSystemWillNotSleep` and the wake need nothing (the
+    hold's 6 s and the wake rule cover them). Named: a dark wake's sleep (the system's own maintenance) is a
+    `WillSleep` too, so a Mac that naps says its LEAVE each time and comes back by the wake rule. The Mac's build
+    script takes the build line now: `MTL_MAC_POWER=1 bash build-node-mac.sh` compiles `-DMTL_MAC_POWER` with the two
+    frameworks; without it the build is unchanged. On the Mac, as on Linux, the node watches only under
+    `--suspend-notice`. Still code no compiler has read (the Mac's); the Linux half is in the round's WSL compile.
   - *Failure cases.*
 
     | case | what happens |
@@ -6031,6 +6298,84 @@ the slowest crash 5.22 s); at seed 1 the rule never fires and the trace is byte 
 SW2 PASS at 3 of 3 with it (SW2: 0 false DEADs). D-03 PASSes at seeds 1 and 3; at seed 2 it FAILs the same way without
 the rule and on v49a, the same trace: an older fault of the head's sources (G.52, 5c.19).
 
+### 5a.31 The layout's check: a swarm only for a block of the model's layout (DIR-I31 from the units' template; round 977, 9 Dec 2026; open item B.44 (a); specified before its code; built behind an option, OFF by default)
+*Why: DIR-I31 was named and unchecked because the node held no layout. Since section 14 it holds one: `D\units.txt`, the
+program's copy of the release's template. A member whose range is off its model's template still gets one core of its own
+range (14.2: "an older member, a whole-block card"), so a swarm exists for a block the layout does not have.*
+- **The option:** `--dir-layout-strict` (off by default; without it every line of section 14 stands as it is).
+- **The rule, with the option:** for a model that has a line in `units.txt`, a published card whose layers [F, T] do not
+  lie on the template's edges (14.1's "a range on the edges") is handed to **no** core: the refusal `off_layout`, said
+  once a card in the log as `run_big` and `overlap` are (14.3), counted, the cores it held before released by 14.3's own
+  path. A head's range off the edges gets no core already (14.2). A range on the edges is section 14's, unchanged.
+- **What it cannot check, named:** a model with no line in `units.txt` has no layout on the device; its blocks are
+  today's with the option too. The template is the program's copy and unsigned on the device (its signature is the
+  release's, units-spec 8c); a wrong template makes this device refuse its own block, never another device's.
+- **Received cards** need no new rule: a core exists only for a held or wanted block, and with the option none exists
+  for a range off the edges of a model with a template; 14.2's "a card in a core" then finds no core to enter.
+- **The control line** `dir layout`: `ok strict=0|1 off_layout=N models=M` (N the cards refused so, M the templates).
+- **Failure cases:** `units.txt` arrives or changes while a card is published: 14.1's re-read within 2 s runs the same
+  rule again, so a range that falls off the new edges loses its cores then, and one that falls on them gains them. The
+  option on a node with no `units.txt`: nothing differs.
+- **Invariant, restated:** **DIR-I31** with `--dir-layout-strict`, this node is in no swarm of a model with a template
+  for a block that is not a run of that template's units. Without the option DIR-I31 stays named, as before.
+- **Tests (written, not run):** the selftest's part in M977 (a range off the edges: one core without the option, none
+  with it and a reason said; a range on the edges: its units' cores both ways; a model with no template keeps its core);
+  test_dirlocal.py's L12 (a member with `units.txt` and a hand-over card off the edges: with the option the log says
+  `off_layout` and `dir layout` says `off_layout=1`, `dir status` shows no held core; without it, one core as today).
+- **As built:** mt-node v9.8z (`r977s_cores_in`, `r977s_off_layout_in`, the two places a member's range gives its cores).
+  No wire byte differs with or without the option; a refused card is simply not handed to a swarm.
+
+### 5a.32 A key at two places (S-05; TWO-PLACES and SW3): two designs, a run chooses (round 977, 9 Dec 2026; open item B.44 (a); a design, nothing built)
+*Why it waited: mt-node keeps one session a key. A handshake from a known key at a new address moves the session (the
+link's roaming, link-spec), so the membership never sees "both answer a fresh PING" (5a's S-05 row). Two ways to see it;
+each changes what the link does at every roaming, so neither is built before a run compares them.*
+- **Design A (the link keeps a second session for the check):** at a handshake of a known key from an address that is
+  not the session's, while the old address answered a KEEP within the last 3 s, the link keeps the old session and
+  opens the new one beside it for at most 5 s, marked `twin`; the swarm core is told `two_places(key)`; each side gets a
+  fresh PING with its own nonce; if both ACK within the probe's time the key is reported TWO-PLACES (kept apart as a
+  TWICE is, 3a.4, but with no evidence to pass on: two sessions prove nothing to a third member) and neither is a
+  neighbour for 600 s; if only the new one answers, the old session is closed and the new one takes its place (today's
+  roaming, 5 s later at most). Cost: a second session's state for 5 s a roaming; the link's rule "one session a key"
+  gains one exception; every path that looks a session up by key must choose (the newest but for the probe).
+- **Design B (no second session: the old address is probed before the move):** at the same handshake the link does not
+  move at once: it sends one sealed KEEP to the old address under the old session's keys and waits one trip time (the
+  session's smoothed round trip, 50 ms at least, 1 s at most). An answer from the old address after the new handshake's
+  arrival means two holders of one key: the core is told `two_places(key)`, the new handshake is dropped, counted, and
+  the key is no neighbour for 600 s. No answer: the session moves as today. Cost: every roaming is one trip time slower
+  (a phone that changes network waits up to a second more); an attacker who replays a captured handshake gains nothing
+  (it is dropped by the handshake's own replay rule before this rule runs).
+- **What a run must say:** (1) how often an honest roaming is taken for two places (a NAT rebinding while the old
+  mapping still forwards for a second: both designs can see an answer "from the old address"); (2) design B's added
+  time on real roamings; (3) whether A's exception breaks a caller that assumes one session a key (the relay's pairs,
+  the partner file). The emulator's P13 and SW3 become runnable with either: a stand-in that lets two nodes hold one
+  key, which dir-emu has (its `twice` liar's key) and mt-node has not.
+- **Named:** TWO-PLACES is local knowledge in both designs: nothing signed proves it to a third member, so it never
+  travels and never lowers a weight anywhere else (DIR-I28's spirit: a standing is not taken by one observer's word).
+
+### 5a.33 A link partner as a swarm neighbour: what binds its link key to its device key (round 977, 9 Dec 2026; open item B.44 (a); a design, not built)
+*Why it waited (5a.1): a partner's frames come under its link key, its events under its device key, and a card that
+names a link key proves nothing by itself: any device key may write any link key into its field 2.*
+- **The binding, both ways:** (1) the device key says "my link key is L": the card's own signature covers field 2. (2) the
+  link key says "this card is mine": the card arrives over a session whose handshake authenticated L (a partner session,
+  sealed under L's static key) in a directory datagram of that session, and its field 2 equals that session's static
+  key byte for byte. Either half alone binds nothing; both together are what a dialled card's session already gives (a
+  dial by card opens the session to the card's field 2 and receives the answer under it).
+- **The rule:** a partner session over which such a card arrived, checked (10.2's checks, field 6 this core's block),
+  is a neighbour candidate of that core under the card's device key, with the partner session as its path (10.15's
+  route); it is JOINed, PINGed and counted as any member, its network the session's (5c.10). Until such a card arrives
+  the partner answers `WHO` and is never JOINed (today's rule, unchanged).
+- **Failure cases:** a card whose field 2 is another key than the session's: not bound, counted, no blame (a relayed
+  card is ordinary gossip). The partner session ends: the neighbour is lost as any neighbour whose session ended, and
+  the binding with it (a new session binds again by a new card). A partner that presents a second device key over one
+  session: the first stands until its card expires; the second is refused, counted.
+- **Why not built in this round:** the core addresses a neighbour by one key, and three paths read a partner session by
+  its link key (the datagram's source key in the core's intake, 10.15's route, 3b.7's OWNQ over a partner session);
+  each needs the device key in its place once bound, and the emulation's cases for a partner neighbour (a partner
+  restarted mid-swarm, a partner that is also met by a dial) do not exist. It is a round of its own; nothing on the
+  wire is new (the card and the session exist).
+- **Invariant to add with its code:** a session is a swarm neighbour under a device key only if a checked card signed by
+  that key names the session's own static key and arrived over that session.
+
 ## 5b. Cards in a swarm (plan 03's round 03.7; specified 18 Nov 2026 before its code)
 - **With the economy's protocol (economy-protocol-spec 5.1; noted in round 588):** the signers' beacon's gossip kind once asked here is not needed: drand is the beacon (decision 244) and the witnesses' form W its fallback (the HS-O3 design, decision 247; round 583).
 *Every member holds every fresh card of its swarm within seconds, so any three of them can answer a head (03.8), within
@@ -6053,7 +6398,8 @@ built as its first step: lazy push only (Plumtree with an empty eager set), the 
   its t (u64, unix ms) (integrity-spec 9.6b's "the accuser's key | the t field"). A TWICE (03.3) will have key |
   0xFF..FF; a REVOKE is 03.11's. A higher sequence supersedes; a card past its time is dropped and never sent.
 - **The kinds:** 1 a card (at most 1,100 bytes: one datagram); 5 a TWICE and 6 a REVOKE (reserved: 03.3's evidence and
-  03.11; a frame of these kinds is ignored in this version); **7 an EXVF** (a verification, at most 512 bytes: one
+  03.11; a frame of these kinds is ignored in this version; *(round 977)* kind 6 is 5b.5's, taken only by a member
+  started with `--dir-revoke-swarm`); **7 an EXVF** (a verification, at most 512 bytes: one
   datagram; integrity-spec 6b); **8 an EXEV** (a decoy's evidence, at most 65,536 bytes: in pieces of 1,024 bytes, at
   most 64; integrity-spec 9.6b). The EXEV's rows (EXRW, megabytes) never travel in the swarm (9.6b: fetched by hash).
 - **Frames** (user 1 of the sealed datagram; type (u8) | swarm id (8) | body; little-endian):
@@ -6271,6 +6617,141 @@ built as its first step: lazy push only (Plumtree with an empty eager set), the 
 - **As built (19 Nov, mt-node v9.5t; tools\mt-link\patches\v95t-graft.py):** mt-spread.h: `Pend::tries`, `graft_next`'s
   timed second GRAFT, `n_regraft`, `graft2_selftest`.
 
+### 5b.5 Kind 6: a REVOKE in the swarm, an acknowledged record (mt-node v9.8z; round 977, 9 Dec 2026; open item B.46 (b); specified before its code; built behind an option, OFF by default)
+*Why: 3b.2 and 3b.6 name two things as not built: a REVOKE's delivery is a push to link partners every 10 minutes and a
+hash, not an acknowledged queue, and kind 6 in the swarm for owners who show field 13 (DIR-I27). A device whose public
+card shows its owner in field 13 goes on showing it to its swarms after the owner removed it, and no member there can
+know. This section carries the REVOKE to the swarms that hold such a card, each link acknowledged. It changes what a
+member relays, so it is behind an option and off until a run and the owner's word. The push of 3b.2 is not touched.*
+
+**The option:** `--dir-revoke-swarm` (off by default). Without it kind 6 is "reserved, ignored" exactly as in 5b: no
+frame of kind 6 is sent, and one received is handled by the statements of mt-node v9.8y (DIR-I130).
+
+**The record:** a REVOKE as 3b.1 writes it, 141 bytes, unchanged: `"DNOR1"` (5) | owner key (32) | device key (32) |
+from (u64) | sig (64) by the owner key over `"DNILE-REVOKE1"` and the 77 bytes before it. **Its id** (5b's 40 bytes): the
+revoked device's key (32) | `0xFFFFFFFFFFFFFFFE` (u64, little-endian): one a device key (a TWICE's is key | 0xFF..FF).
+
+**The frames are 5b's own, with kind 6** (type (u8) | swarm id (8) | body; no new type, no new length):
+| What | Frame | Body |
+|---|---|---|
+| "I hold it" | IHAVE (0x21), one entry | `1` (u8) \| id (40) \| round (u8) \| `6` (u8): 43 bytes |
+| "send it" | GRAFT (0x22), 42 bytes | id (40) \| round (u8) \| `6` (u8) |
+| the record | GOSSIP (0x20) | id (40) \| round (u8) \| `6` (u8) \| `141` (u16) \| the REVOKE (141): one datagram |
+| the acknowledgement | GRAFT (0x22), 43 bytes | id (40) \| `0` (u8) \| `6` (u8) \| how (u8): `0xFF` held here, `0xFE` seen and not this swarm's to keep |
+
+**Who keeps one (DIR-I131):** a core keeps a REVOKE only when (1) its signature checks (mt-card's `revoke_check`), and (2)
+the card this core holds of the named device shows field 13 whose owner key is the REVOKE's signer (`owner_field_check`
+over that device key). A REVOKE that passes (1) and not (2) is "seen": acknowledged with `0xFE`, not kept, not passed
+on, nobody blamed. One that fails (1), or whose id is not its own device's, marks its sender bad for that id (5b's
+`bad_s`, 600 s). Two good REVOKEs of one device: the one with the earlier `from` stands (3b.9's rule); the later is
+"held already". At most **64** a core (`rev_max`); at the cap a new one is not kept and is acknowledged `0xFE`.
+
+**Who starts it:** a node started with the option offers the REVOKEs of its own owner (`D\owner\revokes`: the home's own
+and those it took by 3b.2 or 3b.9) to every core it runs, every 60 s and at once when their number changes. So a REVOKE
+enters a swarm through a computer of that owner that is in that swarm, as a member or as a head observing it (named: an
+owner none of whose other computers meets the removed one's swarms does not reach them; 3b.9's rule 6 tells the removed
+computer itself).
+
+**Spreading and the acknowledgement:**
+1. On keeping a REVOKE (offered, or taken from a neighbour) a core sends the IHAVE to every active neighbour, every
+   head it serves and, at a head, every source it observes, but the one it came from, and holds for each of them a state: tries, the next time, acknowledged.
+2. A member with the option that receives the IHAVE: holds it already: answers the acknowledgement `0xFF`; else asks
+   with the GRAFT of 42 bytes (at most **4 asks a second to one announcer, 8 at once**; an announcer marked bad for
+   that id is not asked).
+3. The holder answers a 42-byte GRAFT of a REVOKE it holds with the GOSSIP (under 5b's GRAFT bucket: 100 a second, 600
+   at once); a GRAFT naming a piece is ignored (one datagram).
+4. The receiver takes a GOSSIP of kind 6 **only if it asked that sender for that id within 10 s** (an unasked one is
+   dropped unchecked and counted: no signature is checked for a push nobody asked). Then DIR-I131's checks; kept: the
+   host is told, the acknowledgement `0xFF` goes back, and step 1 runs at this member with round + 1. Not kept: `0xFE`.
+5. **The retry:** a neighbour that has not acknowledged is sent the IHAVE again at 2, 6, 14, 30 and 62 s after the
+   first (the wait doubling from 2 s): **six in all**. After the sixth, at 126 s, the neighbour is left for that REVOKE
+   until its link is made again (counted `left`). A member without the option, or of an older version, never
+   acknowledges: it costs six frames of 52 bytes a (REVOKE, link) and nothing more.
+6. A link that goes down drops its states; a new active link is sent the IHAVE of every held REVOKE (step 1's state
+   from zero). A neighbour that appears without a link event (a head that begins to observe) is found at the next
+   one-second look.
+7. **Kept how long:** while the core holds a card of the named device, and 3,600 s after the last look that found one
+   (`rev_keep_s`; a card lives an hour, 5b). Then dropped: the claim it answers is gone from this swarm.
+8. **Never in SYNC (DIR-I134):** a held REVOKE is no entry of the anti-entropy's digest and no part of SYNC_HASH. Two
+   neighbours of which one runs without the option keep equal hashes; the acknowledgement and step 6 are kind 6's own
+   repair.
+
+**What a taker does with it:** a REVOKE of the node's own owner is kept exactly as a pushed one (3b.2's `dir_revoke_take`:
+`D\owner\revokes`, the `owner` event, the removed computer's own line when it names this device). A REVOKE of another
+owner is kept for the swarm, passed on and said once in the log; **nothing else follows from it** (DIR-I136): no weight,
+no view, no route and no tier reads it in this version (DIR-I28: a device's standing never depends on its owner key).
+Named: a head's `.route` could carry the fact for the block layer; mt-block's `route_parse` refuses a token it does not
+know, so that is the block layer's round, not this one.
+
+**An older member, or one without the option, reads nothing wrongly (proved by reading mt-spread.h as v9.8y builds it):**
+- the IHAVE entry: `Spread::frame`, case F_IHAVE, calls `want_id(id, 6)`, which ends `return false;   // 6: reserved`:
+  the entry is skipped (`continue`); nothing is asked, nothing marked;
+- the GOSSIP: `Spread::gossip_in` checks the length, takes neither the K_CARD nor the K_EXVF branch, and returns at
+  `if (!is_pieced(kind) || w.size() < 3) return;`: dropped whole, never relayed, its sender not marked bad;
+- either GRAFT: `Spread::gossip_send` finds no item of that id (`items_.find(id)`) and returns: no answer.
+  Side effects there, all bounded and none a judgement: the counters `ihave` and `gossip_in`; one GRAFT token of the
+  sender's bucket; the hooks `relayed` (5a.7: the neighbour did relay) and `heard` (5a.9's note of an id, 4,096 a
+  neighbour; an id that was never told is matched by nothing). So such a member neither keeps, relays nor answers kind
+  6, and counts no frame bad.
+
+**Failure cases**
+| Case | Seen by | Outcome |
+|---|---|---|
+| the option off | the conf | kind 6 ignored as in v9.8y; an offer answers "off" |
+| a forged REVOKE, or one under another device's id | the signature; the id | not kept; its sender bad for that id 600 s; counted `bad` |
+| a good REVOKE no held card of this swarm names | DIR-I131 (2) | `0xFE`; not kept, not passed on; counted `seen` |
+| a GOSSIP of kind 6 nobody asked | the ask's record (10 s) | dropped unchecked; counted |
+| an IHAVE flood of unknown ids | the ask bucket | 4 asks a second an announcer; the rest dropped, counted |
+| the acknowledgement lost | the retry | the IHAVE again; the holder answers `0xFF` again |
+| a neighbour without the option | six IHAVEs unanswered | left for that REVOKE until its link is new |
+| 64 held | the cap | a new one not kept (`0xFE`), counted `full` |
+| the device's card gone from the store an hour | the one-second look | the REVOKE dropped, counted |
+| a revoked device shows field 13 no more | DIR-I131 (2) fails for new takers | the REVOKE stops spreading and ages out: the claim is gone |
+| a REVOKE with a later `from` than the held one | 3b.9's rule | "held already"; the earlier stands |
+| a mute member (the emulator's hostile switch) | its store answers nothing | it keeps none and relays none |
+
+**Invariants**
+- **DIR-I130** without `--dir-revoke-swarm` no frame of kind 6 is sent and a received one changes nothing a v9.8y node
+  would not change.
+- **DIR-I131** a REVOKE is kept or passed on only after its signature checked and a held card of its device showed
+  field 13 by its signer.
+- **DIR-I132** bounded: 64 a core, one a device key; six IHAVEs a (REVOKE, link) unacknowledged; 4 asks a second to one
+  announcer; one signature check an ask at most.
+- **DIR-I133** a held REVOKE is acknowledged by, or was said six times over 62 s to, every active neighbour, served
+  head and observed source, from its keeping or the link's start.
+- **DIR-I134** SYNC's entries and SYNC_HASH never hold a kind 6.
+- **DIR-I135** a member of an older version, or without the option, keeps, relays and answers no kind 6 and counts no
+  frame bad for it.
+- **DIR-I136** outside its owner's own computers a REVOKE from a swarm is kept, passed on and said; no standing follows.
+(DIR-I123 to DIR-I129 are left free for the round's other lanes.)
+
+**The control line** `dir revoke-swarm`: `off` without the option; else a line a held REVOKE a core, `revoke DEVICEHEX
+owner OWNERHEX from T block F-L told=N acked=M`, then `ok N ihave= asks= acks= left= bad= seen= full= dropped= new=
+own=` (`new` the REVOKEs kept new from a swarm, `own` those of them that were this node's own owner's).
+
+**Tests (written, not run)**
+- the selftest's part in M977 (`spread::selftest_revoke` and the node's own): four members in a line, the last without
+  the option: the REVOKE crosses the three, each link acknowledged, the fourth told six times in 62 s and left at 126 s;
+  with the option off everywhere no frame leaves and nothing is kept or marked; "seen" stops its sender and keeps
+  nothing; a forged one marks its sender; an unasked GOSSIP is not checked; the earlier `from` stands; the cap; the
+  drop an hour after the card left; a core with the option and no REVOKE sends the bytes a core without it sends;
+  DIR-I131 on real signatures.
+- test_owner.py's **OW8** (an owner's head with the option observing three members: its own, which shows field 13,
+  with the option; a stranger with it; a stranger without it. The head removes its member: its `dir revoke-swarm`
+  lists the REVOKE told to three within 5 s and acknowledged by the two that have the option within 10 s; the one
+  without says `off`, runs on and is never acknowledged). Named: the members of that frame are no neighbours of each
+  other, so the crossing from member to member is the selftest's alone until a frame of neighbours with field 13.
+- run_dir.py's **RV1** (named, not written: the emulator's cards are stand-ins with no field 13; its case needs a
+  stand-in owner mark in the emulator's card first).
+
+**As built:** tools\mt-dir\mt-spread.h (`SpreadConf::revoke_swarm` and its caps, `REVOKE_T`, `REV_HELD`, `REV_SEEN`,
+the hooks `revoke_ok` and `revoke_new`, `offer_revoke`, the `rev_` methods, five guarded calls in `frame`, `gossip_in`,
+`tick` and `link`); dir-proto.h (`DirNode::revoke_ok`, `revoke_new`, `offer_revoke`); mt-node v9.8z
+(`--dir-revoke-swarm`, `dir_rev_swarm_ok`, `dir_rev_swarm_new`, the 60-s offer, `dir revoke-swarm`). **Named, not
+built:** the acknowledged queue for the push to link partners (3b.2's own delivery: 3b.9's meetings already carry the
+REVOKEs between an owner's computers and tell the removed one, which is what that queue was for); the emulator's case;
+any effect at a head beyond the log line; a REVOKE's GONE is not carried in a swarm (3b.9's meetings carry it).
+
 ## 5c. A head's view (plan 03's round 03.8; specified 18 Nov 2026 before its code; decision 114's G.5 (e)-(g))
 *A head joins a swarm as an observer, never as a member; it draws three sources through its entries, asks each for its
 top 16, measures the members itself, and keeps a view of at most 32 cards a block, 512 in all (DIR-I2). The review's C1:
@@ -6302,7 +6783,11 @@ the first answers must not become the sources; its M8: the TOP had no data to or
   store return the same 16, so a hidden card shows exactly, nobody can claim closeness to a head (D-R3), and the head
   measures. **G.5 (g)'s other half, named:** the TOP's second 8 are the source's best measured members of the next block
   (8, 2 a network: field 12's measure); a member cannot name its next block without the model's layout (plan 04's 04.7,
-  DIR-I31), so until then the TOP is 16 by XOR. ~~Not built either (03.9's): "a key seen DEAD twice in an hour goes last"~~
+  DIR-I31), so until then the TOP is 16 by XOR. *(round 977)* Since round 552 that half is measured and not adopted
+  (9a.13: `--top mixed` worse at every seed, the TOP stays 16 by XOR), so it is not built, behind an option or
+  otherwise; a member with a units' template (14.1) could name its next block today, which changes nothing of that
+  verdict; field 12 stays the block layer's hint, copied by the node from the hand-over card (10.2) and trusted by
+  nobody. ~~Not built either (03.9's): "a key seen DEAD twice in an hour goes last"~~
   (**built by 03.9, 18 Nov: 12.5**); not built:
   the version minimum of update-trust-spec 5b (no statement is carried yet).
 - **Serving observers:** OBSERVE is answered with one TOP a salt asked **at once** (D-02: one trip). A member sends a
@@ -7763,7 +8248,9 @@ head had dropped for silence 11 s before (B3's mark covers this second take; not
 no state of that key). Salt 2 had no live source from 534 s to about 560 s: a goodbye reached that head 22.2 s late and a
 crash 88.2 s late. mt-node's head runs the same mt-view.h: the gap is the devices' too.
 
-*The rule.* 1. A slot **missed** (B2's state: answered once, silent over `miss_s`, 12 s) while another slot is **fresh** is
+*The rule.* 1. A slot **missed** (B2's state: answered once, silent over `miss_s`, 12 s; (round 977) exactly: its last
+TOP `miss_s` ago or more, and a slot is fresh only while its last TOP is LESS than `miss_s` ago, so no slot is both at one
+tick: the first binary that carried the code counted "exactly `miss_s`" as both, and its selftest's (M) said so) while another slot is **fresh** is
 sent its OBSERVE again (its own salts: 5c.13's renewal frame, which a source answers at once with a TOP of each salt) at
 `miss_s`, and once more `probe_gap_s` (3 s) later. Any TOP from it (a list, a heartbeat or a refusal) makes it fresh and
 ends B4 for it. 2. Silent `probe_gap_s` after the second OBSERVE (18 s after its last TOP), the slot is emptied as for its
@@ -7794,6 +8281,251 @@ frames of the Observer without it, byte for byte. *Cases:* D-03 at seeds 1-3 (se
 source dies: emptied at 18 s, not 30 s), SP3c at seeds 1-3 (5% loss: B4's emptyings of live sources counted), each against
 its control with `rb4` off. *Where B4 is (5 Dec 2026):* this text only; its code joins round 922's copy patches after
 round 922b's measure (tests owed 338), so that each part is measured against its own baseline.
+
+**Where 5c.19 and B4 are (round 977, 9 Dec 2026; lane D):** in the tree's code, every part behind its own switch, all
+**off by default**, measured by nothing yet. `mt-view.h`: ViewConf's `rb1`, `rb2`, `rb3` (round 922's code, unchanged
+but for its place) and `rb4`, `probe_gap_s` 3, `spare_s` 60 (B4, written in round 977), each new member after the
+struct's last one; the selftests `recover_selftest` ((A)-(J), run on round 922's copy build) and `rb4_selftest`
+((K)-(O), **written in round 977 and compiled only**: (N)'s young draw ends 58 s before the replacement, not 59 s, so
+that both arms fall on whole ticks). `dir-proto.h`: the hooks `heard` and `held_gone` (the latter Observer::Hooks'
+last member). dir-emu: `--recover 1`, `--recover-parts LIST`, `--rb-hear-run 0|1`, `--rb3-blips`, `--rb4 1`, the cases
+RB1 to RB5 (RB2's oracle as round 922b mended it; `--case all` runs them too), and a `"recover"` object in the case
+line, printed only when one of the switches is on, so a line without them is the line of the emulator before.
+mt-node: `--dir-recover LIST` (1,2,3,4 with commas, `all`, `off`; off by default), and B2's point 2 by reading (i): an
+authenticated directory datagram taken for one block's core is given to the hearing of the node's other head cores
+(the link's other frames are not: named). run_dir.py: the named lines RB0 (the switches at 0 are the switches absent),
+RB (RB1-RB5 beside their controls) and B4 (D-03, D-04, SP3c with rb4 against without), written, not run. **Named,
+B4 as built:** (1) a slot's spares carry one time, the end of the draw that last wrote them; a full draw adds its spares
+to every slot and stamps them all, so an older spare beside them counts as young; (2) B4's thresholds are met at the
+tick that sees them (a 1-s tick: up to 1 s late); (3) with `rb3` off B4 marks nothing and passes over nothing (rule 2's
+mark and rule 3's second half are B3's); with `rb1` off the emptied slot's lists are 5c.4's.
+
+**(ce), the two cases that showed nothing (round 977; lane D; designed, not built).** Round 922 found RB1 passing with
+B1 off (D-04's world: 5c.4's own keep covers it) and RB5 never reaching B3 (`b3_skip` 0). Decision 289 (3) says a part no
+case shows to matter leaves 5c.19. A case that does not reach a part says nothing of it, so each gets a world where the
+arm without the part must fail, and a precondition that voids the run when the part was not reached.
+- **RB1w (B1).** 5c.4 keeps a leaving source's list of a salt only while no other source of the head answers that
+  salt. B1 matters when another source answers the salt *with a shorter list*. World: 60 members, one head; at 100 s
+  the second source of salt 0 restarts with an empty store and takes cards slowly (its SYNC answers delayed 40 s: an
+  emulator switch of the case, not of the node); at 110 s the first source of salt 0 crashes; the first OBSERVE to
+  its replacement is dropped (one datagram), so the new source's first TOP comes after `miss_s`. Oracle, read each
+  second from 110 s to 170 s: every member demanded by salt 0 that the head holds ALIVE is ranked. Rule: with `rb1` on,
+  no check wrong; **the control (`rb1` off) must have a run of 5 wrong checks or more**, at seeds 1-3. Precondition:
+  `b1_kept` >= 1 in the `rb1` arm's line; else the run is void (not a pass). Marks: both arms fail: B1 does not mend
+  this world, named; the control passes at all three seeds: B1 leaves 5c.19.
+- **RB5w (B3).** B3 matters when a draw's nearest candidate is a key that answers nothing and no member declares it. World:
+  60 members, one head, one mute member (it takes OBSERVE and sends no TOP; it answers PINGs, so nobody suspects it)
+  whose key is the nearest candidate of slot 0's target in every SAMPLE reply; at 60 s slot 0's source crashes. Rule:
+  over 60-360 s slot 0 is fresh (a TOP within `miss_s`) for at least 80% of the seconds with `rb3` on; **the control
+  (`rb3` off) at most 50%**, at seeds 1-3. Precondition: `b3_skip` >= 1 in the `rb3` arm's line; else void. Marks as
+  RB1w's. Named before the run: 5c.8's replacement after unanswered asks and a draw's own exclusions may already keep
+  the mute out; the control's line says so (then B3 leaves).
+- **Their code (owed):** two emulator cases (`c_rb1w`, `c_rb5w`: the delayed SYNC answer, the one dropped OBSERVE, the
+  mute placed nearest by the choice of its key), then run_dir.py's lines. Not written in round 977: a case written
+  blind and never run proves nothing about the part.
+- **The owner's choice (decision 289 (3)), both readings.** *(α) as written:* RB1 and RB5 showed nothing, so B1 and B3
+  leave 5c.19 now; B2 and B4 stay to be measured; `rb1` and `rb3` stay in the code as switches nobody turns on, to be
+  removed with the round that adopts B2. It costs nothing to run and loses B4's rule 2 mark and rule 3's second half.
+  *(β) "no case shows" needs a case that reaches the part:* B1 and B3 stay candidates until RB1w and RB5w are run once
+  (two emulator cases, six short runs and their controls); a control that passes sends the part out under (α) with a
+  measure behind it. **This lane's reading: (β)**, because `b3_skip` 0 says "not reached", and because the code is
+  already behind off switches and costs a default node nothing.
+
+### 5c.20 A head's view at its first check after a cut (open item G.27 (bc)): two designs (round 977, 9 Dec 2026; lane D; designed, neither built; a run chooses)
+*The fault (run F, rounds 707 and 900).* At a cut a head's sources across it fall silent. From then until each is
+replaced and the new source's first TOP arrives, the members of the head's own side that only those sources listed are
+held and unranked: P44's first split check (330 s, 30 s after the cut) is where most wrong checks are (148 of run F's
+failures; round 900: every demanded member unranked at a split check is in no list of the head's sources). *Tried
+before, and what differs:* 5c.15's unheard keys, 5c.16's SKIP and 5c.17's doubt (decision 282: measured, not adopted)
+act on the keys a head *ranks and cannot hear*; neither design below touches the ranked keys or their judgement. 5c.19's
+B2 answers every slot silent, B4 one slot silent: they shorten the wait (30 s to 18 s) and leave the gap itself. Both
+designs fill the gap; they are alternatives, and each stands with B4 on or off.
+
+**Design A, the standby draw** (ViewConf's NEW `standby`, false by default).
+- *States of a slot:* fresh; missed (no TOP for `miss_s`, 12 s); **missed with a standby** (a key chosen, OBSERVEd, not
+  yet answering); **missed with a ready standby** (its first TOP of every salt of the slot taken); then fresh again
+  (the old source spoke: the standby dropped) or replaced (the standby becomes the source at the emptying, by B4 at
+  18 s or by 5c's 30 s).
+- *Rule:* at a slot's `miss_s`, while another slot is fresh, the head starts the slot's own draw at once (5c's SAMPLE to
+  the draw's entries, unchanged frames), takes the nearest candidate that B3 does not pass over, and sends it OBSERVE
+  with the slot's salts. Its TOPs are kept apart (not read into the view) until the slot is emptied; then they are the
+  slot's lists at once: the slot is never pending. A TOP from the old source before the emptying: UNOBSERVE to the
+  standby, its lists dropped.
+- *Messages:* none new (SAMPLE 0x34, SAMPLE_REPLY 0x35, OBSERVE 0x30, TOP 0x31, UNOBSERVE 0x33 as 5c's table).
+- *Cost:* one draw and one source's TOPs for at most 18 s a missed slot; at most one standby draw a slot a 60 s
+  (`standby_gap_s`); at 5% loss a slot misses 12 s only by losing three heartbeats in a row (1.25e-4 a heartbeat).
+- *Failure cases:* the standby silent too (no TOP in 6 s: the next candidate, once); the old source back (above); every
+  slot missed (B2's case: no standby, B2 redraws all); the standby refuses (TOP's salt 0xFF: the next candidate); the
+  draw's entries all across the cut (no reply in 2 s: 5c's own retry; the gap stays, as today).
+- **DIR-I140** a standby's lists enter the view only when its slot is emptied; a standby never replaces a source that
+  sent a TOP within `miss_s`; at most one standby draw a slot a `standby_gap_s`; a standby counts in DIR-I20's draw as
+  the source it becomes (two sources a salt, never three, in the view).
+
+**Design B, a fresh source covers the missed slot's salts** (ViewConf's NEW `cover`, false by default).
+- *Rule:* at a slot's `miss_s`, while another slot is fresh, the head sends the freshest other source an OBSERVE whose
+  salts byte adds the missed slot's salts (5c's OBSERVE: `want (u8) | salts (u8)`, the frame as it is). That source's
+  TOPs of the added salts are read as the missed slot's lists beside what is kept (B1 or 5c.4). The cover ends (an
+  OBSERVE with the source's own salts) at the first TOP of the slot's new source, at a TOP from the old one, or after
+  `cover_s` (90 s).
+- *Messages:* none new; one OBSERVE each way of the change (11 B bodies), the covering source's TOPs of one or two salts
+  more (at most 16 ids of 40 B a salt, then heartbeats).
+- *Cost:* no draw, no new session; a covered salt is answered by one source alone for at most `cover_s`: 5c's hiding
+  check (two sources a salt compared) does not run on it meanwhile.
+- *Failure cases:* the covering source refuses or is at its cap (salt 0xFF: the other fresh source; none: no cover, as
+  today); it lies in the added salt (one source alone: bounded by `cover_s` and by DIR-I30's caps on the view; named as
+  the design's price); it falls silent too (its own slot's rules; the cover goes with it); two slots missed (one cover
+  each, by the one fresh source: its OBSERVE carries all three salts).
+- **DIR-I141** a covered salt's lists come from one source for at most `cover_s`; the hiding check counts no covered
+  list; a cover never outlives the missed slot's replacement; the covering source keeps its own salts throughout.
+
+**The measure that chooses** (registered before it; dir-emu, each design behind its switch, B4 on in every arm): P44
+at seeds 1-6 and D-06 at seeds 1-3 against the same binary with both off. Read: split checks right at 330 s (the first
+after the cut) and over 330-900 s; joined checks right; D-06's right head-minutes; SAMPLEs, OBSERVEs and bytes a head.
+*Marks:* a design passes if the 330-s checks right rise at five seeds of six and D-06's mean is not more than 1 below
+the control; if both pass, the one with fewer bytes a head; if neither, (bc) is closed as "the gap is the draw's own
+time" and named. *This lane's expectation, not a result:* A fills more (a full second source), B is cheaper and
+weakens the hiding check for its 90 s.
+
+### 5c.21 A member nobody on this side can probe (open item G.27 (bd)): two designs (round 977, 9 Dec 2026; lane D; designed, neither built; a run chooses)
+*The fault.* Only a holder of X's ticket accuses X (DIR-I32), and X's ticket holders are its active neighbours. Across
+a cut none of them is on this side: X stays ALIVE in this side's stores for the whole split and takes TOP places
+(round 890: 45-74% of such keys held ALIVE). *Tried before, and what differs:* 5c.15 and 5c.16 (the **head** stops
+ranking a key it cannot hear and tells its sources to list past it; decision 282: not adopted, the loss traced to
+5c.17's path); 5a.25 (the member alone JOINs its own side: built, it answers the member *on this side*, not the one
+across). Both designs below act where the lists are made, at the members, and neither is an accusation.
+
+**Design A, a source lists only what it reaches itself** (SwarmConf's NEW `reach`, false by default).
+- *State at a member, per key it lists to some head:* reached (an MPONG, an ACK or any authenticated datagram from the
+  key within `reach_s`, 90 s); **unreached** (two `reach` probes 10 s apart unanswered and nothing heard since);
+  unknown (never probed: listed as today).
+- *Rule:* a member that serves TOPs probes, once a `reach_s`, each key in the lists it last sent (at most 16 a salt a
+  head; the union over its observers, capped at 64 keys: the nearest by XOR to its observers' targets first) with one
+  MPING (0x38, as 5c's). An unreached key is left out of its TOPs (the next key by XOR takes the place) until heard
+  again. The state is local: never sent, never an event, the store's ALIVE unchanged.
+- *Messages:* none new (MPING 0x38, MPONG 0x39).
+- *Cost:* at most 64 MPINGs a 90 s a serving member (18 B bodies; a short contact where no session is up: bounded by
+  N_DIR's short contacts, DIR-I29); a head sees the key leave its lists within `reach_s` + 20 s of the cut.
+- *Failure cases:* a live key behind loss (two probes lost: unlisted until its next datagram or the next probe, 90 s
+  at most; counted); a source that cannot reach a key the head can (a one-way block: the head's other source of that
+  salt may still list it; else it is unranked though alive: the design's price, counted as `reach_unlisted_alive`); a
+  hostile key that answers probes and nothing else (listed, as today: 5c.8's and the head's own measures judge it); a
+  source that probes nothing (an old node: its lists as today).
+- **DIR-I142** a member's reach state is never sent and never changes a record of the store (DIR-I32 kept: no
+  accusation without a ticket); a key is left out of a TOP only after two unanswered probes of the member's own and
+  nothing heard from it since; at most 64 probes a `reach_s` a member.
+
+**Design B, three members that cannot reach it say so** (SwarmConf's NEW `noreach`, false by default).
+- *NEW event NOREACH* in 5a's EVENTS (its own event number, the next free of 5a's table): subject key (32) | subject's
+  incarnation (u32) | signer key (32) | time (u32) | signature (64): 136 B. A member signs one for a key after two of its
+  own PINGs and its indirect probes all failed while it holds no ticket of the key (with a ticket it accuses, as today).
+- *States of a key at a member:* ALIVE; **ALIVE, not reached** (NOREACHs of the same incarnation from three signers of
+  three networks, each within 120 s): not listed in TOPs, not chosen for a JOIN or a fan, never SUSPECT or DEAD by it;
+  ALIVE again at any ALIVE of a higher incarnation or any authenticated datagram from the key itself.
+- *Cost:* a NOREACH is flooded like an accusation (136 B a member an event); a member signs at most one a key a 120 s
+  and at most 4 a minute in all.
+- *Failure cases:* three colluding signers of three networks unlist any live member: it hears the NOREACH from its
+  neighbours and answers with a higher incarnation (the refutation's flood: the cost SW1 measured for accusations,
+  G.34 (m); 5a.21's flags by subject apply to NOREACH signers the same way); a member across the cut cannot refute:
+  intended; fewer than three members probe it (a small side): never unlisted, as today.
+- **DIR-I143** a NOREACH never makes a key SUSPECT, DEAD or LEFT at anybody; it unlists only with three signers of
+  three networks at one incarnation within 120 s, and any newer ALIVE of the subject ends it; a member with a ticket of
+  the key never signs one.
+
+**The measure that chooses:** P44 at seeds 1-6 (read: at each split check, the keys of the other side ranked by a head,
+and held ALIVE and listed by a source; split and joined checks right), D-06 at seeds 1-3 (right head-minutes; live
+members unlisted, by cause), SW1 at seed 1 with 20% liar-suspect (DIR-I2's bytes a member; false DEAD must stay 0),
+SP3c at seeds 1-3 (5% loss: live keys unlisted). *Marks:* a design passes if the other side's keys ranked at split
+checks fall by half or more at five seeds of six, D-06's mean is not more than 1 below the control, and DIR-I2 holds in
+SW1; B must also hold `false_dead` 0 and refutations under SW1's present count plus 10%. If both pass, A (no new
+event, nothing a liar can sign). *This lane's expectation:* A; B gives liars a new thing to flood.
+
+### 5c.22 A member alone that goes in silence (open item G.27 (by)): two designs (round 977, 9 Dec 2026; lane D; designed, neither built; a run chooses)
+*The fault (round 892).* A member whose active view is empty has no ticket holder; if it crashes then, nobody accuses
+it and its ALIVE stays until churn forgets it. *Tried and dropped:* 5a.26's watch (the member gives a ticket to the keys
+its lone fan reaches for; round 902, decision 277: every such key was offline or across the cut, so no ticket reached
+anybody). **What differs:** neither design below needs the lone member to reach any particular key; both ride its own
+signed ALIVE, which already floods (5a.6's revival carried the card to 176 members in round 892's trace).
+
+**Design A, the lone ALIVE is a lease** (SwarmConf's NEW `lone_lease`, false by default).
+- *Rule:* an ALIVE whose degree is 0 (the ALIVE's degree as 5a's EVENTS carries it; if the built event has no degree,
+  one flag bit of its existing flags byte: settled against mt-swarm.h at the build, no new frame either way) is a
+  lease: every member that takes it holds the key **ALIVE, on lease** until `lease_s` (90 s) after the ALIVE's time. The
+  lone member sends a new one (the same incarnation, a new time) every `lease_s / 3` through its card fan while it is
+  alone. An ALIVE of degree 1 or more ends the lease (its neighbours hold tickets). A lease that runs out: the key is
+  held **not heard** (not listed in TOPs, not chosen for a JOIN; never SUSPECT or DEAD by it) until any newer ALIVE.
+- *Messages:* none new; the lone member's ALIVE each 30 s while alone (an EVENTS frame of one event).
+- *Cost:* one flooded event a 30 s a lone member. A member is alone for seconds at a start (no renewal before
+  `lease_s / 3`); longer only when its contacts are away, which is the case to cover.
+- *Failure cases:* a renewal lost on the way to part of the swarm (not heard there for at most 30 s more, then the
+  next); the lone member lies with a degree of 1 (held ALIVE as today: no worse); a member replays an old lone ALIVE (an
+  older time never extends a lease); the member's clock off by more than `lease_s` (its lease is dead on arrival:
+  named; 5a's own bound on an event's time applies first).
+- **DIR-I144** only the subject's own signed ALIVE of degree 0 starts or extends its lease; a lease's end never makes
+  SUSPECT, DEAD or LEFT; a not-heard key is ALIVE again at any newer ALIVE of its own.
+
+**Design B, the lone ALIVE is an open ticket** (SwarmConf's NEW `lone_open`, false by default).
+- *Rule:* an ALIVE of degree 0, signed by X, is X's ticket to whoever holds it: any member holding it as X's newest
+  record may probe X (PING, then 5a's indirect probes) and, unanswered, accuse it by 5a's rules, the accusation carrying
+  that ALIVE's incarnation and time in place of a ticket. An ALIVE of degree 1 or more closes it. 5a.23's try sends
+  every such accusation to X itself, so a live X refutes with a higher incarnation.
+- *Messages:* none new; SUSPECT's ticket field holds the lone ALIVE's incarnation and time (the same width).
+- *Cost:* probes of lone members by whoever chooses to (at most one a holder a 30 s, drawn by BLAKE2b of the two keys
+  and the minute so that about 3 members probe one lone key a minute); accusations of crashed lone members: one flood.
+- *Failure cases:* a liar accuses every lone member (X refutes: a flood each; 5a.21's three flags void the liar); X
+  alone and cut off hears no accusation and is taken DEAD on this side: correct for this side, and its next ALIVE of a
+  higher incarnation brings it back; DIR-I32 widened by one case, named as such.
+- **DIR-I145** without a ticket a member accuses X only on X's own signed ALIVE of degree 0 that is X's newest record
+  at the accuser, at that incarnation; an ALIVE of degree 1 or more, or of a higher incarnation, voids such an
+  accusation everywhere.
+
+**The measure that chooses:** P44 at seeds 1-6 (read: lone crashes, and for each the seconds until no member on its
+side lists it; split gone-ranked), D-06 at seeds 1-3, SW1 at seed 1 with 20% liar-suspect, a NEW case LN1 (60 members;
+one member returns with every contact offline, stays alone 40 s, crashes: no member holds it listed 120 s after; its
+twin, the member stays up and alone 10 minutes: listed at 99% of the checks). *Marks:* a design passes if no lone
+crash is listed 120 s after it at any seed, LN1 and its twin hold, D-06's mean is not more than 1 below the control,
+and (B only) SW1's `false_dead` stays 0. If both pass, A (nothing a liar can start). *This lane's expectation:* A.
+
+### 5c.23 5c.11, the head's view in two halves: its frames and caps as they would be built (open item G.33 (a); decision 226; round 977, 9 Dec 2026; lane D; text only, nothing built)
+The design is docs\head-view-draft-5c11.md's sections 1 to 7 (round 362; rules (1)-(7), the failure table, the bytes),
+unchanged but for what follows. This section fixes what a build needs to the byte and says what the build is.
+- **Frames** (user 1 of the sealed datagram; `type (u8) | swarm id (8) | body`). The draft's 0x3A is SKIP's since
+  round 894; the numbers below are in no frame range of 5c.16 rule 2's list:
+
+  | Type | Name | Body | Largest |
+  |---|---|---|---|
+  | 0x3D | NEARQ | n (u8, 1-16: how many the asker wants) | 10 B |
+  | 0x3B | NEARA | n (u8 <= 16; 0: busy or no list) \| n x id (40) | 650 B |
+  | 0x3C | WATCH | part (u8: 0 replaces the watched set, 1 adds to it) \| n (u8 <= 24) \| n x key (32) | 779 B |
+  | 0x39 | MPONG | nonce (8) \| busy (u8; a body of 8 is read as busy 0: a node before this) | 18 B |
+
+  `part` is new against the draft (its "two frames for 48" did not say how the second is told from a new set). A
+  NEARQ with n = 0 or n > 16, a NEARA with a length that is not 1 + 40 n, a WATCH with part > 1, n > 24 or a wrong
+  length: dropped, counted, never answered.
+- **Caps:** a member answers at most 2 NEARQs a second over all askers (beyond: NEARA n = 0); a member answers MPING
+  from at most 24 measuring contacts at once (beyond: busy 1); a source watches at most 48 keys a head a block and takes
+  at most one WATCH set a head a minute; a head asks 4 answerers a round, 2 rounds a walk, one walk a block a 30
+  minutes, measures at most 16 named keys a round, and holds at most 512 cards.
+- **The liar near the head:** NEARA names doors only; a named key enters B by the head's own measure, under DIR-I30's
+  caps over A and B together: n colluding networks near the head hold at most 2n of B's 16 (8 networks to fill B), A's
+  share stays the identities' share. An answerer with three bad lists in an hour is not asked for an hour.
+- **DIR-I146** (the draft's "DIR-I65"; that number is another rule's today) at most half of a block's view comes from
+  NEARA names; a named key enters a view only after the head's own measure; DIR-I30's caps count over the whole view.
+- **DIR-I147** (the draft's "DIR-I66") a member's NEARA holds only keys it measured itself in the last 30 minutes, at
+  most 16, at most 2 a network and 1 young key a network.
+- **DIR-I148** a source pushes UPDATEs for at most 48 watched keys a head a block, and nothing else for them (no GOSSIP);
+  a WATCH from a key that is not its observer is dropped.
+- **DIR-I6 as restated** (the draft's section 7; the target is the owner's, decision 226): at 100k members with static
+  loads, one head at a time, (a) the chain chosen from a head's view is within 1% of the best over every member the
+  head measured in 99% of chains; (b) within 5% of the best over all online members in at least 60% of chains and
+  within 15% in 95%; (c) the oracle of the same size reported beside it; (d) every head of a region choosing at once is
+  its own run with its own rule.
+- **Why it is not built in round 977, and what the build is (in this order):** it does not fit behind 5c.19 as an
+  addition: rule (3)'s order key replaces the ranked set's order, which the block layer reads. (1) the step times'
+  file from the block layer (`--dir-speeds`: key, block, ms, when; chain-spec 8) and its reader; (2) a member's near
+  list (rule (6): its own MPINGs, the exchange each 10 minutes) and its NEARA; (3) the head's walk, B, and the ranked
+  set ordered by the key (behind ViewConf's NEW `two_halves`, false by default: with it off the ranked set of today,
+  checked by a digest as RB's (J)); (4) the kept view across the hour; (5) WATCH at a source and the UPDATEs it draws;
+  (6) MPONG's busy byte and the 24 contacts; (7) the selftest HN and dir-emu's HN1-HN4; (8) swarmsim's piece 10.
 
 ## 7. Correlated failures (H3)
 *(Rewritten by 03.8, 18 Nov; D-R6 without trusting the card.)* The failure domain is the head's own observation: the
@@ -8341,6 +9073,24 @@ counted with `--regraft`; a ninth fault found on the way (SC26 kept its result i
 when one of them is on. Pieces 8 (its other half) and 10 stay unbuilt. Found by reading and NOT mended (each needs
 a run to judge): `on_ihave` lists one announcer twice in a want; a head's measure is made again only with
 `--bye-measurers`; a TOP from a node that is not the source is not answered UNOBSERVE.
+
+**Piece 8's two readings (round 977, 9 Dec 2026; lane D; open item G.34 (h)).** 9a.15 said "a share of link ends dropped
+at one end only" and not which event is one-ended. Both readings are in swarmsim behind `--half-open`, whose value is
+the reading (`off` by default: links made and ended at both ends together), with `--half-open-p P` the share (0.1):
+- **`restart`**: a member that comes back is not told to a share P of the neighbours that still hold it (the model
+  told every one at the restart: "no neighbour keeps a dead link"). That neighbour keeps the link end; the returning
+  member, online again, ACKs its PINGs and holds no link: the one-sided link that never ends by itself (DIR-I45's case;
+  round 969's finding by another road).
+- **`make`**: a share P of the links made by a NEIGHBOR's yes is kept at one end only: one end, drawn, drops it at once
+  and says nothing (a lost yes, or a crash between the two ends' records). Named: that end is modelled as taking the
+  link and dropping it in the same instant, so its tickets' renewal is sent once more than a node that never took it.
+- Both draw from a stream apart; with a reading on, the one-sided link ends are sampled each minute as `--relink count`
+  does, and `half_open_made` is counted. Which reading is "today's world" is a measure's to say: SS4 with each reading at
+  P 0.1, `--relink off` against `--relink today`: `link_ends_one_sided` over the run, and SS4's own rules.
+- **Left of piece 8:** 5a.3's start case (600 members arriving in 60 s), a model check of DIR-I45 (no link end
+  one-sided longer than a bound with `--relink today`), a selfcheck. **Piece 10** (`--view 5c11`, `--near-liar`) is not
+  built: 5c.23 says what it models; round 362's scratch model is not in the tree. Written in round 977 and compiled
+  only: no run of the model has taken either reading.
 
 ### 9a.16 Round 558: 5b.4 in the model (28 Nov 2026; 9a.15's first piece; evidence, not a verdict)
 tools\chain-sim\patches\r558-regraft.py: behind `--regraft`, when no other announcer is left the last one is GRAFTed a second
@@ -10723,6 +11473,75 @@ announces stopped, though nothing about its door had changed.
   OWED and not written: a process case (a member whose block becomes held 20 s after its first verdict keeps
   field 14 on its next card: it needs test_dialback's three homes).
 
+### 13.6b The dial-back over IPv6 (mt-node's option `--dir-dialback6`; round 977, 9 Dec 2026; open item B.46 (b); 13.2's "IPv4 only" and 5.1d's point (f); specified before its code; BUILT, NOT RUN, off by default)
+*13.2 proves a member's IPv4 door. Its IPv6 door (the node's IPv6 socket at the address the system sends from) is
+another door behind another firewall, and 5.1e lets a member announce on the IPv6 DHT only when THAT door is proved.
+This section is the same round over IPv6: who asks, whom, on which socket, where the verdict lives, and why a node
+that does not know it reads nothing wrongly.*
+- **The option.** `--dir-dialback6`, no value, off by default. One option gives all three roles (asker, N, M).
+  Without it a node sends nothing of this section, answers nothing of it, and its 13.2 round is byte for byte
+  v9.8y's.
+- **What is asked, of whom.** The asker A sends **DIALBACK_REQ6**: frame type 0x40 (DIALBACK_REQ's) with a body of
+  **19 bytes**: nonce (16) | port (u16) | family (u8) = 6. The port is the IPv6 door's: the mapped port of the
+  node's own STUN request over IPv6 when it has one, else the IPv6 socket's port. It asks only active neighbours of
+  the asking block's swarm whose session with A runs directly over IPv6 (so that N observed A's IPv6 address), three
+  networks as 13.2 counts them, the round's times and limits 13.2's (a round every 30 minutes, 10 s a round, at
+  least 2 of the voters and all that voted agreeing).
+- **N.** A neighbour with the option reads a 19-byte REQ whose last byte is 6 as REQ6: A's observed address is the
+  16 bytes of the session's IPv6 address; it forwards **DIALBACK_FWD** (13.2's frame, unchanged: it has carried
+  family (u8) | address (4 or 16) since its first version) with family 6 to a random active neighbour M with which
+  it has a direct IPv6 session (M then has IPv6), never A; SENT and DONE as 13.2. N's limits are 13.2's, counted
+  apart from its IPv4 ones (a second DialBack object, held by the host, one a block).
+- **M.** M's part is 13.2's own code in its core: it refuses when A is itself, when it holds a ticket of A, when it
+  knows that IPv6 address at all (a partner's, a found one, one that sent to it: wider than "ever sent to", it errs
+  to refusing), or within 10 minutes of a `B` to that address; else it sends **`B`** = "MTD3B" | nonce (21 bytes)
+  **from a fresh IPv6 socket, never its IPv6 door**, to that address and port. M sends a `B` over IPv6 only with
+  the option; without it (and on every older version) its host refuses family 6 and M answers SENT "refused".
+- **On which socket the `B` arrives.** A's IPv6 socket. The receive rule (18a) gains one case, only with the
+  option: a 21-byte packet starting "MTD3B" is handed to A's asking DialBack with "stranger" = A knows no stand-in
+  of the sender's address (13.2's void vote otherwise), at most 50 a second (more: dropped, counted `b6_drop=`),
+  and never passes the door. Without the option it is 18a's `unasked`.
+- **The verdict's place (DB6-I1).** In the host, beside the node's IPv6 socket, never in a core and never in a
+  card: no field of the card says "IPv6 door proved" (5.1d). It is one object for the first held block (13.2's
+  rule for the asker); a core made again does not touch it (13.6a's loss cannot happen to it). It is read by
+  5.1e's announce rule alone. Field 14 and the IPv4 verdict never read it, and it never reads them.
+- **The address (DB6-I2).** The verdict is for the address the system sends from when the round ran. Every 60 s
+  the host reads that address again (a UDP "connect", nothing sent); another address: the verdict and the round's
+  state are dropped at once and a new round starts (said in the log, counted `addr_changes=`).
+- **Why an older node, or a node without the option, reads nothing wrongly.** (1) REQ6 is 19 bytes: 13.2's reader
+  takes a REQ of exactly 18 bytes (mt-dialback.h, `DialBack::frame`: `if (b.size() != NONCE_B + 2 || ...) return;`
+  before any use or count), so REQ6 is dropped there: no answer, no limit touched, and A's round ends with no
+  vote ("no evidence": the verdict does not change). The core of a node WITH the option drops it the same way; only
+  the host's second object reads it. (2) FWD with family 6 is 13.2's own frame: an older M parses it (family 6, 16
+  bytes) and its host's send refuses any family but 4, so it answers SENT "refused" and N tries another M. (3) SENT
+  and DONE carry a nonce the IPv4 object never issued: it ignores them (13.2's rule for an unknown nonce). (4) No
+  new frame type, no new card field, no new item kind.
+- **Failure cases.** No neighbour with an IPv6 session, or none with the option: the round says nothing (no
+  verdict; 5.1e announces nothing on IPv6; IPv4 as before). Fewer than two voters: nothing, as 13.2. A firewall
+  that lets nothing in: three `B`s sent, none arrives: NOT REACHABLE. A firewall that lets in only addresses A
+  sent to: the same (M is a stranger by rule). The `B` lost: that voter says "not arrived"; with the others
+  agreeing on "arrived" the round is not unanimous and says nothing. M's system has no route to A: SENT
+  "refused". The address changes during a round: the round is dropped. The node restarts: no verdict (a start
+  proves nothing). More than 50 `B`s a second at the door: dropped, counted.
+- **Invariants.** **DB6-I1** the IPv6 door's verdict lives in the host and in no card. **DB6-I2** it holds only
+  for the address it was proved for. **DB6-I3** without `--dir-dialback6` no byte sent, read or answered differs
+  from v9.8y. **DB6-I4** a node sends a `B` over IPv6 only from a fresh socket, only to the address N observed,
+  at most one an address in 10 minutes (DIR-I24 on IPv6). **DB6-I5** nothing here asks a router or a firewall for
+  anything.
+- **NOT BUILT, named.** 13.7's strangers' witnesses for the IPv6 door (a stranger's sealed packet on the IPv6
+  socket proves the same thing; not counted). The emulator (dir-emu) does not model IPv6 doors. "M knows the
+  address" is wider than "M sent to it" (the host keeps no table of IPv6 addresses sent to).
+- **Tests.** The selftest's part `r977v_selftest`: REQ6 made and read back; of another family or of 18 bytes not
+  read; a round in memory in four frames (N knows REQ6 or not, M's host sends over IPv6 or not): an open door
+  with three voters that know it is REACHABLE by 3 of 3 with the `B` from M alone and no core's own DialBack
+  counting a request or taking a verdict; with older voters the round says nothing and an older M refuses.
+  Process cases WRITTEN, NOT RUN (tools/mt-dir/test/test_dialback6.py, on fw6net.py): DB6-1 an open IPv6 home:
+  `door=reachable count=3`; DB6-2 a home whose firewall lets in only answers: `door=not`; DB6-3 the voters
+  without the option: no verdict, `silent=` rises, the IPv4 DIRDB line as without the option; DB6-4 the asker
+  without the option: no `DIRV6` line, no REQ of 19 bytes on any neighbour (`req6=0`).
+  **The real trial needs a device with a global IPv6 address, and a second one to vote** (none was at hand):
+  nothing of this section has been run.
+
 ### 13.8 The quiet mode: `--dir-quiet` (mt-node v9.8w; round 969, 9 Dec 2026; open item B.46 (b); plan 03.10's hook for the member's offer; specified before its code; BUILT, NOT RUN, NOT MEASURED)
 A member on a line that is counted (member-offer-spec 16) may want "no swarm duty": it still holds its block and is
 found and used, but it spends as few of the directory's bytes as the swarm's rules let a member spend. Off unless the
@@ -11095,3 +11914,7 @@ it. No code changed in this round.
 | (round 702) SW1: DIR-I2 broken by 20% liars (51.7 kB/s sent a member on dir-emu v34, the busiest 54.8; no false DEAD at all) | 5a's accusations and refutations, flooded (G.34 (m), traced in round 372: about 34 kB/s the accusations and the refutations each draws, about 14 more their EVENTS headers) | the DEAD rules hold (false_dead 0, longest 0 s); the bytes are the protocol's | designed (round 708): 5a.21, a liar flagged by three subjects voided everywhere and a subject raising nothing for an accusation nobody took (modelled: about 6 kB/s a member in SW1's world); built in mt-node v9.7q and dir-emu v38, closed when SW1 at seed 1 holds DIR-I2 there **(round 717)** SW1 on v40 (dir-emu v38b with round 708's mend, then v40 with 5a.22 and its answer), seed 1: DIR-I2 held (v38b 5,524 B/s sent a member, the busiest 6,804; v40 5,791 and 7,312: G.34 (m) answered) but the DEAD rules broken where v34 kept them: v38b 13 false-DEAD episodes an hour, the longest 608 s; v40 41 an hour, the longest 46 s (the rule: 5 an hour, none over 30 s). The cause, read from the counts: 5a.21 (2)'s subject is silent at its voided accuser's own copy, and an honest member that took the accusation before the void reached it holds the subject SUSPECT, then DEAD, until a copy forwarded to the subject or (v40) the holder's try at 20 s brings the subject's ALIVE back (v40: 664 tries, 552 answered): the tries make each death short, not rare. Not closed: the design it points to, owed, spec first: a member that takes an accusation it did not make sends that record to its subject at once (5a.22's try on SUSPECT, within the same per-member cap), so the subject's answer comes back inside the suspicion time and no DEAD follows; its cost in a real crash wave (D-06) to be weighed against the cap. At 50% (round 708's H13, v38b) REPORT: 10,831 B/s, 106 episodes an hour **(round 718)** Designed: 5a.23, the suspicion's try (a member that took another's accusation of a key it holds no ticket of sends the record to its subject 3 s +- 25% later, once a suspicion, inside 5a.22's cap, its tries first; the subject refuting a stale node's copy of a voided accuser's record sends it the void's proof); its crash-wave cost bounded at half the cap and counted by dir-emu v41 in D-06 and SW6; its code: mt-node v9.7t, dir-emu v41 |
 | (round 702) D-06 short of its 99% by a few head-minutes (303 of 310 at seed 1; 303, 307 and 302 at seeds 1-3 on v34) | G.27 (ba), (bq): a head's first minutes with a just-drawn source, a crashed member still in a source's TOP | the range of v23-v24 (round 542): not the renewal fault's; the attribution of SS3's false removals (G.34 (c): a replaced source's lists dropped before the new source answers, 5c.4 (1)) is the same mechanism | not closed: one design question with G.34 (c) (keep a replaced source's list until the new source's first TOP of that salt, judged against 5c.4 (1)'s stale members), owed **(round 717)** Read again over seeds 1-3 (rounds 713-715): v34 303, 307, 302; v37 295, 297, 262; v39b 295, 300, 302; v40 306, 296, 300; v40 with the self-check every 60 s 287, 297, 306. A change that touches neither heads nor sources moves one seed's count by up to 20 head-minutes (G.27 (bm)): a version is judged on the three seeds' mean (v34 304.0, v40 300.7), never on one seed; none reaches 307 at every seed. Not closed: the design question above stands |
 | (round 710) P44: each half's view wrong during the split and after the join (dir-emu v37, seed 1: split 12 of 100 right, joined 0 of 50; v34-v35: 6 and 12) | G.27 (bc)-(be): a head's first split check 30 s after the cut, when it first replaces a source across it; a member whose neighbours all sit across the cut accused by nobody on this side; the halves' cards not back within the minutes checked | round 707's G0 (round 706's view_why): of 88 wrong split checks, 88 lack demanded members of the head's own side in its view (absent p50 2, max 19), 10 hold some unranked, 3 still rank a member of its side gone 5 s; of 50 wrong joined checks, 50 lack members (p50 4, max 13); the other side still ranked p50 1 (max 9) and held ALIVE by a member of a side p50 8 (max 190; 54 on v35 before 5a.20's self-check every 30 s) | not closed: three design questions, each spec first: (bc) when a head may judge a cut (a source silent 30 s is replaced; the first check comes at that instant), (bd) how a member nobody on this side can probe leaves this side's stores, (be) how the halves' records meet (the holder's retry of SW5's row: designed in round 711 as 5a.22, its code owed); the joined 0 of 50 against v34's 12 is one seed on a changed world, named, not judged a regression **(round 717)** Read further (view_why's classes, rounds 713-714: each absent member by what the head's own sources hold): on dir-emu v39c the joined checks lacked the other side's members that the head's sources held ALIVE (231 of 237 absences); on v40, with 5a.22's tries and their answers, none of the other side is absent after the heal, and all 237 absences are the head's own side's members that one of its sources holds ALIVE with their card (none whose card outlived its life): (be) is answered for the swarm's records, and the joined failure now lies between a source and the head (the source's TOP lists or the head's fetch). v40, seed 1: split 18 of 100 (v39b 27), joined 0 of 50. Not closed: (bc), (bd) and that source-to-head gap, each a design round, spec first (the last to start by tracing one absent member through its source's TOP and the head's fetch) **(round 719)** The v40 reading above withdrawn in part: round 714's read had left the other-side count inside a comment (dir-emu v40 and v41 never counted it). Traced at the head (dir-emu v41b, seed 1, 5a.23 off: v40's trace f5b01613): of the 237 joined absences 236 are the other side's, 231 listed to the head by one of its sources now, 232 kept apart by the head's store, and its member table holds 7 of them DEAD or LEFT, 225 not at all (the DEAD records forgotten 600 s on, the store's mark of the kept card not). Designed in round 722 as 5c.14: a key new to an observer's TOPs goes first as its kept ALIVE, and an ALIVE above the incarnation a card was kept apart for ends the apart-keeping, the record held or forgotten. **(round 725)** Built in round 722 (mt-node v9.7u, dir-emu v42): joined 29, 42 and 40 of 50 at seeds 1-3 (was 0), the cards kept apart down to 13, 8 and 9 member-checks, the head holding ALIVE 24 of the 28, 8 of the 8 and 10 of the 13 absent members.Read from the code by the selftest tests owed 263 asked for: an ALIVE not above the kept incarnation takes the key ALIVE with its card apart, and the raise after it, ALIVE to ALIVE, told the store nothing; 5c.14 (4b) tells the store of a raise too (mt-node v9.7v, dir-emu v43). Left: seed 1's joined checks that rank a member gone 5 s, and (bc), (bd), each a design round. **(round 811)** On dir-emu v45 (5a.24) no after check ranks a member gone at seeds 1-3 (round 809); split right 3, 9 and 7, joined right 40, 35 and 37, every miss a member demanded and absent. Node 198 (rounds 728, 801) gave the design 5a.25: a member alone JOINs the members that reached it, its passive view and its fresh cards once its contacts are spent, and its goodbye goes to every session up (DIR-I100, DIR-I101; mt-node v9.8c, dir-emu v47); (bc) and (3) of 5a.25 left. |
+| (round 977) P44's first check after a cut: a head's own side unranked while a silent source is replaced (G.27 (bc)) | 5c.20 | two designs, neither built: A a standby draw at a slot's first miss, B a fresh source covers the missed slot's salts (OBSERVE's salts byte, no new frame) | open: a run chooses (P44 seeds 1-6, D-06 seeds 1-3, both against one binary with both off; 5c.20's marks) |
+| (round 977) a member nobody on this side can probe stays ALIVE and listed through a split (G.27 (bd)) | 5c.21 | two designs, neither built: A a source lists only keys it reached itself (local, never sent: DIR-I142), B three members' signed NOREACH unlist it (DIR-I143) | open: a run chooses (P44, D-06, SW1 at 20% liar-suspect, SP3c; 5c.21's marks); 5c.15 and 5c.16 stay not adopted (decision 282) |
+| (round 977) a member alone that crashes is accused by nobody (G.27 (by)) | 5c.22 | 5a.26's watch dropped (decision 277); two designs, neither built: A the lone ALIVE is a lease (DIR-I144), B the lone ALIVE is an open ticket (DIR-I145) | open: a run chooses (P44, D-06, SW1, the new case LN1 and its twin; 5c.22's marks) |
+| (round 977) 5c.19's B1 and B3 shown to matter by no case (G.27 (ce); decision 289 (3)) | 5c.19, "(ce)" | RB1 passes without B1, RB5 never reaches B3; two worlds designed (RB1w, RB5w), each with a control that must fail and a precondition that voids a run that did not reach the part | the owner's choice: (α) B1 and B3 leave now, or (β) after RB1w and RB5w are run once; this lane reads (β) |
