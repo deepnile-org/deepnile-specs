@@ -1173,8 +1173,8 @@ CANDIDATE --probe: HELLO_OK matches--> VERIFIED --chosen (join)--> FEEDING --log
       measured in this round): an own run that started within that much of the free memory less its keep is refused where v2.234
       started it (HR-I1's refusal, its words unchanged). Nothing of an answer moves; the own run is not head-serve (no card event
       carries it). Owed: the measure on the CPU (the own run's resident memory against C_h) and MT_BLOCK_TEST_BUFS's dry line for
-      this context (it has none: test_bufs' list names the front, the heads, the tail, the whole and MTP). (e) A head under
-      MT_BLOCK_LOCAL (the lab's fallback) makes the same block context at its first stall: not counted (the lab's).
+      this context (it has none: test_bufs' list names the front, the heads, the tail, the whole and MTP). *(Round 975, mt-block v2.241, open item G.20 (h): the dry run says this context's line too, its name `block`, in (30)'s form; the listings at "ready" and at a decoy's end name the five as before: this context is made at the own run's first step, after them.)* (e) A head under
+      MT_BLOCK_LOCAL (the lab's fallback) makes the same block context at its first stall: not counted (the lab's). *(Round 975: read again and LEFT by the stop rule. Counted as the own run's is, this context's card bytes would join D_x under MT_BLOCK_LOCAL, and where the card's room is short 8c's rule would put the head's layers on the CPU: what a lab head computes on would change, and the suite's reference texts are a device's. Its host bytes alone could be counted without that; half a count is not built.)*
       (40) **Invariants, the selftest, the cases, the measure.** HR-I10: a head on the card (NGL above 0, the register open, not 8r's
       all-on-card figure) registers N = D_m + D_x + M from llama.cpp's dry run at that NGL, or the file's figure with its 700 when the
       dry run fails, finds nothing on the card or is not run; its CARD line says which; when 8c keeps the NGL, the dry run whose figures
@@ -2967,6 +2967,12 @@ any state --a failure--> ev end with its code --> CLOSED
   that answers the score: the lab's static Mac build, and the lab's Linux builds today) keeps the fallback, said by the same
   line. NOT COMPILED in round 964: the lane has no Linux build script of mt-block (experiments holds mt-node's alone) and the
   Mac's build is the owner's to start; its first compile and CB4's run on a Linux or Mac build with loadable backends are owed.
+  *(Round 975, mt-block v2.241, open item G.35 (a): the script exists, tools/mt-block/build-linux.sh, with two steps. `check` is
+  g++'s reading of mt-block.cpp alone, nothing linked and no program started: it ran once on v2.241's source in the lab's Linux
+  (g++ 13.3, C++17, -Wall): no error, with the ledger's header and with MT_NO_PAY given; the warnings are -Wall's on the lane's
+  one-line style (indentation, a constructor's order), none read as a fault. So the POSIX branch of this section compiles. `build`
+  (monocypher, blst's portable C, the link against a Linux build of the llama.cpp copy, then the selftest) has NOT run: no Linux
+  library of the copy exists in the lab. The link, the selftest there and CB4's run stay owed.)*
   The numbers are the Windows rule's: the CPU library that computes is the one ggml's own loader would pick (decision 232); MT_BLOCK_RPC with
   MT_BLOCK_CPU_ONLY: `MT_BLOCK_RPC with MT_BLOCK_CPU_ONLY: the RPC device is a card: refused at the start (block-layer-spec 8c)`,
   no model loaded, exit 1 (head-serve: `end` failed `start`).
@@ -6235,6 +6241,18 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   the stop's acknowledgement (at most 100 ms, none when the I/O thread has already seen his op, which his op's own wake makes the
   usual case). The taken slot's last line says the whole ("took <ms> ms in all, <ms> ms after his op"): the end's run reads it
   against the 40 ms, and a figure over it is a finding for HS3.3e2g's measure, not a pass.
+  (viii) **The decoy's end priced (round 975; mt-block v2.241; SL-O5; open item G.36 (ae)).** The estimate a slot at his op is
+  judged by is (1)'s figure plus the decoy's end after the slot: the median of the last 16 yields of this process that were
+  entered while an op of his was queued, each measured from the yield's entry to the end of its wait for the stop's
+  acknowledgement (its end lines, a drawn decoy's next part, and that wait: 100 ms at most, DR-H4). While none is measured the
+  bound itself, 100 ms, stands in its place, so no slot is taken at his op before one such yield was measured; such a yield
+  comes without (a) (a decoy stopped by his op in a pause yields with his op queued), so the measure does not wait for the
+  moment it prices. slot_with_end, pure. The forced estimate of (4) stays the whole figure. The lines of (v) say it: "... (step K:
+  n rows, rb more of a front not parked; its end <E> ms[ (the bound: no yield under his op measured yet)]; measured <M> ms with
+  its end)". Still not priced, named: the end event and the T_ENDCs' queueing between the resolve and the yield (the decoy
+  thread's own work, no wait in it); the taken slot's last line stays the whole, read against the 40 ms at the end's run. What
+  it changes for him: a slot at his op that v2.240 would take is left to his next pause when its end makes it pass 40 ms: his
+  wait, never his words.
   (4) **The test switch MT_BLOCK_TEST_SLOT_EST_MS=E[:W]** (named, in the list; each 0 to 600000): E forces the estimate (the slot
   itself is not shortened: his op waits the real slot); W holds his pause's start up to W ms while a slot waits and nothing of his
   is queued, so a case's next op is in his queue before the pause reads it. A value of another form: one line, not used.
@@ -6272,7 +6290,9 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   words and numbers are those of a run with no decoy (SX25's rule, at one more moment). **SL-O2:** no slot is taken at a moment
   where a context of his holds rows of a step of his in flight. **SL-O3:** while nothing of his is queued, a pause does not give a
   slot up because its driver is busy. **SL-O4:** from his op's taking to the slot's end his op reads as queued to every thread, and
-  at most one op of his waits. (The names are SL-O*: SL-I1 to SL-I6 are the slices'.)
+  at most one op of his waits. **SL-O5 (round 975):** the estimate a slot at his op is judged by holds the decoy's end,
+  measured or at its bound: with no yield under his op measured, no slot is taken at his op. (The names are SL-O*: SL-I1 to
+  SL-I6 are the slices'.)
   (10) **Cases (test_exams.py; written, not run).** SX48a: SX25f's frame (two blocks), MT_BLOCK_TEST_SLOT_EST_MS=5:1500, the
   continue sent at once on turn 2's end: the slot at his op in his pause 2, his events the plain run's. SX48b: the same with 41:
   "not taken ... over 40 ms" at the continue and at T3, the slot in his open pause after T3 by (d). SX49: one block of two

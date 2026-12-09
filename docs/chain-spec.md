@@ -4322,6 +4322,11 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   readable on a disk (privacy-spec P2's rule, the head's side); a spill file left by a process that ended is opened by nobody.
 - **LN-I13 (round 973):** with no spill folder given, or a kept input under its share, a head differs from v2.239 by a
   counter and at most one log line.
+- **LN-I14 (round 975):** a place of the spill file is given to a new record only after the record that held it died; no
+  two live records' places overlap; every record is sealed under a number no other record of the process had, whatever
+  place its bytes rest in.
+- **LN-I15 (round 975):** a pause's let-go is brought forward only for a block whose log still holds a message that failed
+  its read and fails it again at the pause's look; with no spill folder given no pause differs from v2.240's.
 
 ### 27.10 Stage 2: the head keeps each block's input (a member replaced without the whole replay; designed, not built)
 - In the star the head sends every block its input and receives its output, so it can keep each block's input rows (the rows it
@@ -4382,13 +4387,40 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
     |---|---|---|
     | no folder given | the INLOG line above | the rows stay in RAM (v2.239's behaviour) |
     | the folder cannot be written, the disk is full, a write is short, no random bytes | `INLOG: this block's kept input is not spilled (%s): its rows stay in RAM (chain-spec 27.10)`, once a block | nothing leaves RAM; tried again after 60 s |
-    | a sealed read fails (the file changed, cut or removed) | `INLOG: message %d of this block's kept input does not read from the spill (%s): nothing is fed from it (chain-spec 27.10)` | the joiner is told BYE and released without fault (60 s); the block's other members go on; a block with none: its next candidates are released the same way, then 23.3's pause, its let-go and the chain replay (which empties the log). Named: that wait is not cut short |
+    | a sealed read fails (the file changed, cut or removed) | `INLOG: message %d of this block's kept input does not read from the spill (%s): nothing is fed from it (chain-spec 27.10)` | the joiner is told BYE and released without fault (60 s); the block's other members go on; a block with none: its next candidates are released the same way, then 23.3's pause, whose let-go comes at once (round 975, LN-I15, below: not at MT_BLOCK_PAUSE_KEEP_S), and the chain replay (which empties the log). Named: a head of one block has no let-go and no chain replay there: its pause ends at MT_BLOCK_PAUSE_MAX_S |
     | the same at a decoy's evidence | `EXAM EVIDENCE ...: not written: a message's kept rows do not read from the spill` | no record (decision 96: nothing stops) |
     | the same at the local fallback | `step %d: no member left, and the kept input does not read: no local part` | as "no local part" today |
     | the head's restart | nothing (the key is gone) | the resume's replay, as today; the old file removed at the next first spill |
     | the ring (MT_BLOCK_RING=1) | nothing | no spill: its logs are the members' (27.6), and it refuses C above 2,048 |
     | a parked conversation (8q) | nothing | its log's records go with it and come back with it |
-  - **Named limits.** The file only grows while any record of it lives (dead records are not reused). The share is equal a
+  - **Dead records' places used again (round 975; mt-block v2.241; mt-inlog.h's Free; LN-I14).** A record dies with its
+    message (a replay, a cut, a conversation's end, a parked conversation's or a decoy's end). Its place in the file (its
+    offset and its length: the rows and the tag) goes to a list of free places held in RAM: a place is joined with a free
+    neighbour on either side, and one that then ends at the file's end draws the end back instead of being kept. A new
+    record takes the first free place that holds it (the rest of a larger place stays free), else the file's end. It is
+    sealed under a NEW number as every record is: a number, and so a nonce, is never used twice, whatever place the bytes
+    rest in. The tag does not cover the offset and needs not: a live record's place is never in the list (a place enters
+    it at its record's death, once), so no read of a live record meets another record's bytes. A write that fails into a
+    taken place gives the place back (what a short write left there is no record's). The list dies with the file. A record
+    of an earlier file of the process (the file was closed at the process's end while a head still ran, and made again)
+    frees nothing in the new one: each record carries its file's count. Said once a block: `INLOG: a dead record's place in
+    the spill file is used again (a new record under a new number; chain-spec 27.10, LN-I14)`. Reached where one
+    conversation's records die while another's live in the same process (head-serve: a decoy's end, a parked
+    conversation's end): a plain head's log dies whole, and its file with it. The test one-shot `mt-block inlog-check`
+    (named; it needs MT_BLOCK_INLOG_DIR) runs the store on a real file: six records, two places used again, the end drawn
+    back, a changed record refused, the file removed with its last record.
+  - **The pause of a block whose kept input does not read (round 975; mt-block v2.241; LN-I15).** Once a read of this
+    block's kept input failed, no joiner of the block can be fed while that message stays in its log. A pause of that block
+    (23.3) reads the message again at each look, checked; while it still fails, the other blocks' sessions are let go at
+    that look instead of at MT_BLOCK_PAUSE_KEEP_S: `PAUSED: the other blocks' sessions let go at once (S s into the pause):
+    this block's kept input does not read from the spill, so no holder can be fed it: N members told goodbye; a holder
+    found starts the chain replay (chain-spec 23.3, 27.10)`. The chain replay it leads to is the one the pause reached at
+    KEEP_S before, by the same code; nothing else of the pause moves (its END at MAX_S, its last resort, its load-ask). A
+    message that reads again at the look (a passing fault of the disk) cuts nothing. Not cut, named: a block that still has
+    a member (its joiners are released one by one, as before); the cold path's joins before the pause; a head of one block
+    (it has no let-go).
+  - **Named limits.** The file's size on the disk does not shrink while any record of it lives (its end is drawn back in
+    the head's own count, and later records are written there). The share is equal a
     block, whatever each block's width. The counter is counted again when the log's storage moves; after a log emptied and
     filled to the same length between two steps it can be one message off (it decides when to spill, never what is fed).
   **(3) The log made smaller, and the feed cut again: NOT BUILT, by the quality rule.** The second bullet's "refused guesses'
