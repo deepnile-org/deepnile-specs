@@ -3460,7 +3460,7 @@ that run, [lo, hi), for one session. Today's blocks are the degenerate case: no 
   selftest's 18th change): r453-profile.py, the manager's to apply. NOT VERIFIED: on Linux and macOS (the same code; standard output's
   binary mode is Windows' alone).
 
-## 8l. The work count in the block session (open item G.3's head key; economy-protocol-spec 4's kind 1; round 512; designed 28 Nov 2026, its code with the economy's phase)
+## 8l. The work count in the block session (open item G.3's head key; economy-protocol-spec 4's kind 1; round 512; designed 28 Nov 2026, its code with the economy's phase; built in round 968, mt-block v2.237, behind MT_BLOCK_ECONOMY, every trial owed)
 - **Why:** a member serves any head today (a stranger's or its owner's alike, by the same rules); the economy pays a worker by
   the counts its receiver signs (economy-protocol-spec 4, decision 162 (1): WCOUNT, signed by the side that received the work),
   and its section 4.2 leaves kind 1's carriage to this layer ("in the block layer's session (a control message, block-layer-spec
@@ -3472,26 +3472,55 @@ that run, [lo, hi), for one session. Today's blocks are the degenerate case: no 
   (decision 160: after the whole list; decision 176: credits only); a profile row with the code (the program
   session's first). The head sends "ptk", "chn" and T_WCOUNT only to a member whose HELLO_OK said NEW `"wc":1` (an older member
   reads an unknown type as a broken protocol: the same rule as T_NOTICE's "notice":1 and T_PARK's "park":1).
+- **As built (round 968):** one variable, MT_BLOCK_ECONOMY, read by the head and by the member alike (unset or 0: no field, no
+  message, no file, no check: WC-I5); with 1 the program also needs MT_BLOCK_ECONOMY_DIR, the folder of 8l.7 (without it, or in
+  a build without the ledger's header, the switch does nothing and one line on stderr says so). No release profile sets either.
+  **Nothing stops work for lack of the economy (the owner, 9 Dec 2026):** by default a join without a ticket, or with one that
+  fails a check, is SERVED AS TODAY, uncounted, and the member says why in one line; a head with no ticket to show joins as today
+  and says so. The refusals `no ticket` and `the ticket` below are made only by a member whose owner set
+  MT_BLOCK_ECONOMY_REQUIRE=1 (its own device's choice, never the network's). "Counting is on" for a session means: the member's
+  HELLO_OK said `"wc":1`; only then is a count read, the bound kept, or a STEP held.
 - **Own and friends (economy-protocol-spec 4.3's last line):** a session proven the owner's own (DIR-I26: its own device's head,
   member-offer-spec 19's `mine`) or a friend's (economy-protocol-spec 2.2's list, read from the node) carries no ticket and no count
   and has no bound (WC-I3). The member's view of own and friends is the node's (its control port's answer at the join, as 18's
   `public`); unknown: a stranger's.
+  *As built (round 968):* the head's proven key against this device's own key, the file of its owner's other computers' keys
+  and the keys it serves as a friend (the lists the member already holds for member-offer-spec 18 and 19); no question to the
+  node at the join. A ticket shown by such a head is not read (said once).
 
 ### 8l.1 Messages
 - **HELLO (a join), NEW `"ptk":"<230 hex>"`:** the head's PTICKET (economy-protocol-spec 4.4: 115 bytes), and **`"chn":"<32 hex>"`**:
-  the channel's id (16 random bytes the head draws for this session, kind 1). Both signed: hsig2's text (MTB2-HD2, section 4)
-  gains `ptk=..` and `chn=..` after open_n (and after chain-spec 27.3's `ctx` when present) only when present, so a join without them
-  verifies as today.
-- **HELLO_OK, NEW `"wc":1`:** this member reads counts (MT_BLOCK_ECONOMY=1), after "pv" outside the signature.
+  the channel's id (16 random bytes the head draws for this session, kind 1). Both signed (round 968: as built, a signature of
+  their own, so that MTB2-HD1 and MTB2-HD2 and every join without them stay as they are): NEW **`"hsig3":"<128 hex>"`**, Ed25519
+  by the head's key over the bytes `"MTB2-HD3"`, then each with its u32 LE length before it: MTB2-HD1's whole text for this
+  HELLO, the `ptk` string as sent, the `chn` string as sent. A member that counts checks it before the ticket; a member that
+  does not know the three fields ignores them (unknown fields of a HELLO are skipped, as "pow" and "ctx" were).
+- **HELLO_OK, NEW `"wc":1`:** this member counts THIS session (round 968: said only when the join's ticket, channel and
+  signature checked and the member knows its slice's units and their active parameters, 8l.7; else the field is absent and the
+  session is today's), after "wit" outside the signature. A head that showed a ticket and reads no `"wc":1` sends no count and
+  keeps the ticket for another join.
 - **T_WCOUNT (type 30; head -> member; a control payload of exactly 222 or 262 bytes; tagged as every control message, I23):**
   the WCOUNT's bytes as economy-protocol-spec 4.2 gives them (kind 1). The member answers nothing (a count is kept or dropped;
   its effect is the bound below). The head sends one every COUNT_STEPS (16) steps or COUNT_ROWS (256) rows since its last count,
   whichever first, and a final one (flag 1) at the session's end before its BYE and at the epoch's end; it signs at a quarter of
   AHEAD (4.3), so an honest chain never waits.
+  *As built (round 968):* signed by the head's own key (the receiver's, the key the session proved); the head counts a step when
+  it has read the step's ANSWER and that answer passed its own checks (so the amount never passes what the member served); the
+  final count is queued before every BYE the head sends in that session.
+- **T_WCHAN (type 31, NEW in round 968; head -> member; a control payload of exactly 131 bytes; tagged):** a new channel in the
+  same session: channel id (16 random bytes) | PTICKET (115). Sent at the epoch's change (the same ticket while it is valid for
+  the new epoch and under half its limit, else another), and when the channel's price reaches half its ticket's limit (another
+  ticket). Before it goes the old channel's final count when the member's clock rule would still take it. The member checks the
+  ticket as at a join and the channel id as new, and starts the channel's states again; the rows it served and no count covered
+  open the new channel on both sides (the head's first count there holds them, the member's `served` starts at them). A session
+  does not end and re-join at midnight or at a ticket's limit when its head holds another ticket.
 - **ERROR COUNT (code 11, NEW), its text one of:** `no ticket` (a stranger's join without "ptk" or "chn" under MT_BLOCK_ECONOMY=1);
   `the ticket` (4.4's checks failed: its key, its epoch, its head hash against the session's proven head key, the denied list),
   `the ticket is spent`, `no count` (COUNT_WAIT passed in WAITING), `bad counts` (three counts dropped in one session). The join's
   refusals come before a place is taken; the others end the session (the member's BYE after it).
+  *As built (round 968):* `no ticket` and `the ticket` are sent only under MT_BLOCK_ECONOMY_REQUIRE=1 (else the join is served
+  uncounted); `no count`, `the ticket is spent` and `bad counts` end a counted session and nothing else; the member closes the
+  connection after the ERROR (its head replaces it as after any ERROR, I19).
 
 ### 8l.2 The member's states (a stranger's session, kind 1; economy-protocol-spec 4.3 made the member's)
 ```
@@ -3510,24 +3539,36 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   size; kind 1; the epoch (its own +-1 near midnight UTC); the channel the session's "chn"; seq above the last kept; the worker key
   its own; the receiver key the session's proven head key (hkey: WC-I2); the ticket id the session's ptk's; the model and slice
   the session's (its block's identity, first, units); A the release's; the amount not below the last nor above served; tier and m
-  the session's; the time within 10 minutes of its clock; the signature over "DNILE-WCOUNT1".
-- **Where a kept count goes:** to the member's node, through its control port (NEW command `wcount <hex>`, link-spec 11's form: the
-  mt-node lane's half, owed), which seals and stores it and submits it (economy-protocol-spec 4.5, KEY-I3); the member keeps only
-  the newest count's seq and amount in the session's memory, zeroed at the session's end (P1).
+  the session's; the time within 10 minutes of its clock; the signature over the count's domain text (economy-protocol-spec 4.2). *As built
+  (round 968):* the checks are the ledger's pure function's (its order and its fourteen reasons), called with the session's
+  facts; the tier and m are not judged yet (8l.5).
+- **Where a kept count goes (round 968, in place of the control command first written here):** into a file the node reads:
+  `counts/<EPOCH>/<CHANNEL>.wc` in the folder of 8l.7, the channel's newest count alone, written whole beside it and renamed over
+  it. The count, its ticket and the newest beacon round the member saw are SEALED there to the intake's key (economy-protocol-spec
+  4.5, 17.2: the entry a counts file holds); the file's plain fields are those a counts file's row holds. No head's key is
+  readable on the disk (KEY-I3, ECO-I19): this is why the file is not the count's plain bytes. The node puts the entry into
+  its counts file and bundles it (its lane's half, owed); the member keeps the session's channel, its newest seq and amount in
+  memory, dropped at the session's end (P1).
 
 ### 8l.3 Failure cases
 | Case | Seen | Done |
 |---|---|---|
 | MT_BLOCK_ECONOMY=0 (until the economy's phase) | nothing | today's: every head served, no ticket read (decision above) |
-| a stranger's join without ptk or chn (ECONOMY 1) | `JOIN refused: no ticket` | ERROR COUNT "no ticket", no place taken |
-| a ticket of another head (its head hash is not the session's proven key's), an unknown ticket key, its epoch out of `valid`, denied | `JOIN refused: the ticket (%s)` | ERROR COUNT "the ticket", no place taken |
-| a channel id this member already holds this epoch | the same | refused "the ticket" (4.1: a worker refuses a channel it holds) |
-| a count that fails a check | `COUNT dropped: %s` | dropped; three in a session: ERROR COUNT "bad counts", BYE |
-| a head that stops counting | WAITING, then `COUNT: none for 5 s` | ERROR COUNT "no count", BYE; the head's loss of the member (I19) |
-| the ticket's limit reached | `COUNT: the ticket is spent` | ERROR COUNT "the ticket is spent", BYE |
-| a count in a session of own or friends | dropped, said once | nothing more (no count is asked there) |
-| the node's control port refuses `wcount` (down, an old node) | `COUNT: not stored (%s)` | the count is still the bound's (kept in memory); the worker's loss is that count's pay, said |
-| a session that crosses midnight UTC | the final count, then a new channel | the head's new join (4.1); the member's states start again |
+| a stranger's join without ptk or chn (ECONOMY 1) | `COUNT join: not counted (no ticket shown)` | served as today, uncounted (round 968). Under MT_BLOCK_ECONOMY_REQUIRE=1: `COUNT join refused (no ticket)`, ERROR COUNT "no ticket", no place taken |
+| a ticket of another head (its head hash is not the session's proven key's), an unknown ticket key, its epoch out of `valid`, a wrong or missing hsig3, a head that proves no key | `COUNT join: not counted (%s)` | served as today, uncounted (round 968). Under REQUIRE: `COUNT join refused (the ticket)`, ERROR COUNT "the ticket", no place taken. The denied list is the node's and is not read here yet (8l.8) |
+| a channel id this member already holds this epoch (this run's list, and a kept count's file of that channel on the disk) | the same | the same: uncounted, or under REQUIRE refused "the ticket" (4.1: a worker refuses a channel it holds) |
+| a count that fails a check | `COUNT session N: dropped: %s` | dropped; three in a session: ERROR COUNT "bad counts", the session ends |
+| a head that stops counting | `COUNT session N: a STEP held`, then nothing for 5 s | ERROR COUNT "no count", the held STEP not computed, the session ends; the head's loss of the member (I19) |
+| a STEP after the channel's final count with no new channel (round 968) | the same line | ERROR COUNT "no count" at once |
+| while a STEP is held: any message but a count or a new channel (round 968) | nothing | left unread behind the held STEP (its header is looked at, not taken); read in its turn when the STEP goes on |
+| the ticket's limit reached | the count is kept, then the end | ERROR COUNT "the ticket is spent", the session ends. A head that holds another ticket opens a new channel at half the limit (T_WCHAN) and never comes here; one that holds none says so once and goes on to the limit |
+| a count in a session of own or friends, or in any session whose HELLO_OK said no "wc" | `unknown type` | as built (round 968): types 30 and 31 are read only in a counted session; elsewhere they are an unknown message, as to every member before v2.237 (a head never sends one there) |
+| the kept count cannot be written (no intake key in rules.txt, the folder, the disk, no random bytes) | `COUNT session N: not stored (%s)`, once a session | the count is still the bound's (kept in memory); the worker's loss is that count's pay, said |
+| rules.txt unreadable or malformed at a join (round 968) | `COUNT join: not counted (this member's rules.txt: %s)` | uncounted (or refused under REQUIRE); the head, the same on its side: no ticket shown, said |
+| the member's slice is not whole units of the template, or rules.txt names no active parameters for them (round 968) | the same, with its reason | the same: a count names units and their A, and neither side invents them |
+| a head with no valid ticket in tickets.txt, or every one shown already (round 968) | `COUNT none: no ticket shown (%s): this session runs uncounted` | the join goes as today |
+| the head's count cannot be signed, or no random bytes for a channel (round 968) | a line | that answer's rows are not counted; the next count covers what the head did count |
+| a session that crosses midnight UTC | the final count, then a new channel | round 968: T_WCHAN in the same session at the first answer of the new epoch; the member's states start again with the rows not yet counted. A head with no ticket for the new epoch stops counting and says so; its member ends the session at its bound ("no count") |
 
 ### 8l.4 Invariants and tests
 - **WC-I1:** under MT_BLOCK_ECONOMY=1 a member never computes more than AHEAD rows of a stranger's session beyond the newest count
@@ -3536,14 +3577,99 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
 - **WC-I3:** no ticket and no count is asked in a session of the owner's own or a friend's.
 - **WC-I4:** a join refused for its ticket takes no place.
 - **WC-I5:** with MT_BLOCK_ECONOMY=0 the member's bytes and behaviour are today's (no field, no message, no check).
+- **WC-I6 (round 968):** counting observes. No value a member computes, no row a head sends and no word a person reads depends
+  on a count, a ticket or the bound: the head counts the size of an answer it already read and checked; the member counts the
+  size of a step it already answered. The only effects are a STEP that is held and then computed unchanged, a session that
+  ends (and is replaced as after any ERROR), and the pacing of WC-I7.
+- **WC-I7 (round 968):** in a counted session a head queues a STEP only while the rows queued and unanswered plus the rows
+  answered since its last signed count are under 512 (half of AHEAD), or nothing is unanswered. So before any STEP an honest
+  head's member is at most 511 rows ahead of the newest count before that STEP in the stream, and never waits. The STEPs, their
+  rows and their order are the same as without it; only the moment a STEP is queued moves.
+- **WC-I8 (round 968):** a ticket is shown by one session of one head process at a time (the folder `used/<ID>`, made by the
+  head that takes it), and a ticket whose join did not come to a counted session goes back to that process's spares.
 - **Tests (with the code; fake members and the suite's own head):** WC1 a stranger's join with a valid ptk and chn and counts every
   16 steps: 64 steps served, every count kept, no WAITING; WC2 a head that stops counting at step 40 (MT_BLOCK_TEST_NO_COUNT, a test
   switch): WAITING after 1,024 rows, ERROR COUNT "no count" after 5 s; WC3 a count signed by another key: dropped; three: "bad
   counts"; WC4 the ticket of another head (its head hash changed): refused before a place; WC5 the ticket spent (a limit of 300
   rows at a price of one): ended "the ticket is spent"; WC6 an own session (the member's MT_BLOCK_MINE-style own key): no ptk asked,
   no count, no bound; WC7 a join without ptk under ECONOMY 1: "no ticket"; WC8 ECONOMY 0: the run's bytes the same as today's (a
-  regression: the suite's A-cases); WC9 a channel id given twice in one epoch: refused. The selftest's line `(round 5xx: block-layer-
-  spec 8l): WCOUNT's checks (each field's failure, the order; the states' moves at AHEAD; COUNT_WAIT) ok`.
+  regression: the suite's A-cases); WC9 a channel id given twice in one epoch: refused. *As built (round 968):* the cases are
+  written in tools/mt-block/suite/test_wc.py and not run yet (every trial is gathered at the end); WC4, WC7 and WC9 each run
+  twice, with MT_BLOCK_ECONOMY_REQUIRE=1 (refused before a place) and without (served uncounted, the line said); MT_BLOCK_TEST_
+  NO_COUNT=N stops the head's counts after its N-th answered step, MT_BLOCK_TEST_BAD_COUNT=1 makes every count's signature wrong
+  (test switches, named); the lab's tickets come from the one-shot `mt-block wc-ticket` (a test one-shot, named). The selftest's
+  line: `selftest (round 968): the work count (block-layer-spec 8l): ...` (rules.txt's forms, a slice's units and A, MTB2-HD3's
+  text, the pacing's rule; and through the ledger's header with fixed test keys WC1's to WC5's and WC9's shapes in memory, a new
+  channel at half the limit and at the epoch's change, the kept count's file opened with the intake's secret). In a build
+  without the ledger's header the line says so in capitals and checks the first four alone.
+
+### 8l.5 The tier and m (round 968)
+- **How a member learns m: from the counts, and only there.** m is the head's signed word in each count (economy-protocol-spec
+  4.2, 7.2): it is fixed for one answer and may change between answers, so no field of the join can carry it, and the session
+  has no other message that could. What a member can hold before the first count is the band its own node computed
+  (economy-protocol-spec 7.2: its own view of the load, of which a count's m must lie within a quarter).
+- **What is built:** the head writes tier 0 (none) and m 1,000 (1x) in every count, because a block session is told neither
+  the request's tier nor a load view today. The member judges neither field (the ledger's check is called with "any tier" and
+  the band 0 to 65,535).
+- **Why this cannot be settled in this lane, exactly:** (1) the band needs the member's own estimate of the load L and the
+  capacity C, the directory's sums, which no program computes yet (economy-protocol-spec 7.2 names them; open); (2) the two
+  texts disagree on what a member does with a count whose m is out of its band: economy-protocol-spec 4.2 says the count is
+  dropped (which, three times, ends the session mid-answer), 7.2 says the worker serves the request to its end and refuses that
+  head's next join. The second needs a per-head memory across sessions that is the node's; (3) the request's tier reaches the
+  first head from the directory's matching and is not carried to a block session's HELLO.
+- **When (1) to (3) are decided:** the node writes one line `m LO HI` into rules.txt and the tier into the join; the member's
+  call gains them; nothing else of this section moves. Until then a head that writes a false m is caught by the sample of the
+  ledger's side alone.
+
+### 8l.6 The head's side (round 968)
+- **A channel a member session:** at a join (never a probe) of a conversation that is not chained, a head with
+  MT_BLOCK_ECONOMY=1 takes a ticket (below), draws a channel id and shows both, signed. Counting is on for that member when
+  its HELLO_OK says `"wc":1`. A decoy's sessions show tickets as his do (a member must not tell them apart, 8q).
+- **The ticket:** from `tickets.txt` in the folder (8l.7), which the node writes: the first line that is a ticket of this
+  head's key, valid in today's epoch, signed by the ticket key when rules.txt names one, and not shown already by any head
+  process of this device (the head makes the folder `used/<ID>`; who makes it holds the ticket). With none: the session runs
+  uncounted and says so.
+- **The count:** kind 1; the worker key the member's proven key; the receiver key the head's; the model's hash, the slice's
+  first unit and units by the units template; A the sum of those units' active parameters from rules.txt; the amount every row
+  of every step whose answer the head read and checked (a repeated step's answer too: the member counts it the same). Signed
+  every 16 answered steps or 256 rows, and final before a BYE.
+- **The pacing:** WC-I7. Its price is a prompt's or a replay's feeding in pieces of at most 511 unanswered rows to a counted
+  member (a measure owed); a step by step conversation is not touched.
+- **A chained conversation is not counted yet (a leftover, named):** its work goes member to member and the head reads no
+  answer of every member; its count needs the chain's own rule (economy-protocol-spec 5.2's commitment on the final count).
+  A head whose conversation is chained shows no ticket and says so.
+
+### 8l.7 The folder (MT_BLOCK_ECONOMY_DIR; round 968)
+What the node (or the engine) writes for mt-block, and what mt-block writes for the node. Text files are lines ended by LF
+(CR before it is dropped); hex is lower-case.
+- **`rules.txt` (the node writes; read at every join and at every new channel; 256 KB at most):** lines of words separated by
+  spaces; `#` starts a comment line; a line whose first word this build does not know is skipped (so the file can grow).
+  `net CLUSTER POOL` (64 hex each, once, required: the network's two names, which the signatures' domain holds);
+  `tkey EPOCH KEY` (a ticket key, 64 hex, for the tickets whose epoch is EPOCH, sixteen lines at most; **EPOCH 0: of every
+  epoch, THE LAB'S SHORTCUT, named**: the release names each epoch's key); `intake KEY` (64 hex, once: the key kept counts are
+  sealed to; without it a kept count moves the bound and is not stored); `active MODEL A0 A1 ...` (MODEL 32 hex as the units
+  template names it; then one decimal figure a unit in the template's order: the release's active parameters, economy-protocol-
+  spec 3.2). A malformed known line refuses the whole file (nothing is counted, said).
+- **`tickets.txt` (the node writes; the head reads; 1 MB at most):** a ticket a line, 230 hex; other lines are skipped.
+- **`used/<ID>` (the head makes; ID the ticket's id, 32 hex):** an empty folder: this ticket was shown. The node may read it to
+  know what to refill; nothing removes one (a ticket is not shown twice, WC-I8).
+- **`counts/<EPOCH>/<CHANNEL>.wc` (the member writes; EPOCH decimal, CHANNEL 32 hex):** the channel's newest kept count, binary,
+  little-endian: `"DNKC1"` (5) | epoch (u32) | channel (16) | kind (u8) | seq (u32) | amount (u64) | A (u64) | the count's
+  price in millionths of a work unit (u64) | the count's flags (u8; 1: final) | len (u16) | the sealed entry (len bytes: the
+  count, its ticket and the member's newest beacon round, sealed to the intake key as a counts file's entry) | BLAKE2b-256 of
+  every byte before it. Written as `<CHANNEL>.wc.tmp` and renamed. The node reads it when it seals an epoch's counts; a file
+  whose hash fails is a write that did not finish and is read again later.
+
+### 8l.8 Shortcuts and leftovers, named (round 968)
+- `tkey 0`: one ticket key for every epoch (the lab's). The denied list of tickets is not read by the member (the node's).
+- The tier and m: 8l.5. A chained conversation: 8l.6.
+- A ticket's id shown to one member and then, after that member's end, the same head's next join takes ANOTHER ticket: the
+  rest of the first ticket's limit is not used (simple and safe; a refill costs the head nothing but the reservation's wait).
+- The member's list of channels it holds is this run's memory and the kept counts on the disk; a channel whose count was never
+  kept and whose member restarted is not remembered (its head gains nothing by showing it again: no count of it exists).
+- Every trial is owed: WC1 to WC9; the node's reading of the folder (economy-protocol-spec's cases with the node); the pacing's
+  price on a counted prompt; the A-cases with the switch unset against v2.236's bytes.
+
 
 ## 8m. A local card: this computer's members for asking found by its own head (decision 260, ebb37b1e; round 519; specified 28 Nov 2026 before its code)
 - **Why:** a member started only for asking (program-spec 56, LA-E2: its offer `public` true, its door not given, it serves this
