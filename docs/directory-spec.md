@@ -1173,7 +1173,7 @@ owner's own are; the signed check at a session's start comes with the counts.
     v9.8m partner (it answers no tagged PKQ: the code is "not found"); FRC-I5 by a capture on the wire (FC6 reads the
     other side's files and lists).
 
-### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; built in round 957, see "As built and run" at its end)
+### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; built in round 957, see "As built and run" at its end; the wait by the real date since mt-node v9.8q, round 958: "The date")
 - **The need.** An owner's recovery words make the key his OWNREC names (3b.1). New words mean a new OWNREC, signed by
   the owner key. Read in v9.8m's design before this one: (a) a joined computer holds the OWNREC it was given at its
   pairing and nothing ever replaces it, so after new words each computer would check a SUCCEED against another key;
@@ -1188,7 +1188,11 @@ owner's own are; the signed check at a session's start comes with the counts.
   computer counts from when it first held the message; (R2) a no undoing the change on computers that already took it:
   an honest owner who wrote the new words down would get his lost words back as the only valid ones; a late no keeps
   the old key on the computer that said it, and the home's next change brings it level; (R3) giving another computer
-  the power to start a change: it would hold the owner key; a home that is lost is replaced by recovery (SUCCEED).
+  the power to start a change: it would hold the owner key; a home that is lost is replaced by recovery (SUCCEED);
+  (R4) the two days counted as this computer's running time (v9.8o and v9.8p were built so): a computer that is off
+  at night shows a date that slips by every hour it is off; the owner's decision of 9 Dec 2026: the wait is by the
+  real date (v9.8q, "The date" below); (R5) at a start, moving the date down to now + two days when the clock reads
+  earlier than expected: a clock set back and then set right again would end the wait early.
 
 **The messages** (mt-card.h; every signature covers its domain string and every byte before it):
 
@@ -1203,23 +1207,82 @@ owner's own are; the signed check at a session's start comes with the counts.
 - A RECNO **counts** when its owner key is this device's owner's, its hash names the waiting RECNEW, its device key is
   named by a held DEVREC of that owner and by no held REVOKE, and the signature checks.
 
-**The states of one device** (kept in `D\owner\recnew`: the waiting RECNEW in hex and the unix time it was first held;
-`D\owner\recnos`: the RECNOs held, 8 at most, the oldest dropped):
+**The states of one device** (kept in `D\owner\recnew`, one line: the waiting RECNEW in hex, `first` (the unix time
+it was first held), `until` (the date: `first` + 172,800 s, an absolute time), `ran`, `gran`, mine, and the form's
+number 2; `D\owner\recnos`: the RECNOs held, 8 at most, the oldest dropped):
 ```
 NONE --a signed RECNEW--> NONE: the OWNREC replaced at once ("applied")
 NONE --an unsigned RECNEW--> WAITING until first held + 172,800 s ("waiting")
 WAITING --a RECNO that counts--> NONE: the RECNEW dropped, the RECNO kept ("cancelled")
-WAITING --the clock reaches until--> NONE: the OWNREC replaced ("applied")
+WAITING --the date has come--> WAITING and DUE: `left` 0, every own session asked (the return rule below)
+DUE --the return rule holds--> NONE: the OWNREC replaced ("applied")
+DUE --the clock reads before the date again, `ran` below the wait--> WAITING (not due: a wrong clock set right)
 WAITING --a signed RECNEW--> NONE: that one applied, the waiting one dropped
 WAITING --an unsigned RECNEW with a higher made--> WAITING, counted again from now (one an hour at most; others dropped, `o_bad`)
+WAITING --this computer holds a REVOKE of itself--> NONE: the RECNEW dropped ("cancelled"); a removed computer applies nothing
 any --a RECNEW whose hash a held RECNO names, or with made not above the held OWNREC's--> unchanged, dropped
 any --a SUCCEED held for this owner--> NONE: its RECNEW and RECNOs dropped (the new owner's own OWNREC follows, 3b.2)
 ```
-"The OWNREC replaced": a joined computer's node writes `<device key file>.owner` again (its field 13 line unchanged,
-the new OWNREC); the home's node holds it in memory and says so, and its engine writes the two files (it always has).
-The device's clock going back never shortens the wait: the time left is kept, counted down only while the node runs
-forward (a start reads `until`, and takes the larger of it and now + what was left at the last write, written every
-10 minutes).
+DUE is WAITING to every other rule (a RECNO, a signed RECNEW, a SUCCEED, a REVOKE act on it as written), and is
+never kept on the disk: a start judges the date again. "The OWNREC replaced": a joined computer's node writes
+`<device key file>.owner` again (its field 13 line unchanged, the new OWNREC); the home's node holds it in memory and
+says so, and its engine writes the two files (it always has).
+
+**The date** (v9.8q, round 958; the owner's decision of 9 Dec 2026: the wait is by the real date).
+- **The clock** is the one the directory already reads on this computer (the system's wall clock, the cards' clock).
+  `until` is written once, when the RECNEW is first held, and never moved after.
+- **The date has come** when the clock reads `until` or later, **or** when `ran` has reached 172,800 s. `ran` is the
+  seconds this computer has itself run with the RECNEW held, counted by its steady clock and written with the line
+  (every 10 minutes, and at every change; a start that follows a crash loses 10 minutes of it at most). `left`, what a
+  program shows, is the smaller of (`until` less the clock) and (172,800 less `ran`), never below 0: it falls while
+  the node is off, and a node stopped during the wait and started after the date finds it past at its start.
+- **A clock set back** moves nothing. The wait ends when the clock is right again and reaches the date, or at the
+  latest when this computer has run one whole wait with the RECNEW held (`ran`): running time is never more than
+  real time, so that bound cannot end a wait before two real days. A clock set back, alone or set right again later,
+  therefore never shortens the wait, and lengthens it by no more than what this computer still had to run of one
+  whole wait (a computer that is seldom on and whose clock stays wrong waits that much of its running: named).
+- **A clock set forward ends the wait early.** Nothing in the node tells a clock set two days forward from two days
+  spent off or asleep (a steady clock stops in sleep on some systems and not on others; the measure of this clock
+  against the cards' is never a check, m9), so no rule here pretends to. What stands between a wrong forward clock
+  and the change: (1) each computer judges by its own clock, and the clocks of the owner's other computers are not in
+  the hands of whoever holds a stolen home; (2) the date is judged again at every reading and DUE is not kept, so a
+  forward clock set right before the change is applied makes it wait again; (3) the return rule holds the change
+  until the owner's other computers were heard or the listening time has passed, and the computer shows it as
+  waiting meanwhile, where its owner can still say no. A computer whose clock is forward, that reaches every other
+  computer and hears no stop, applies early: named, not mended.
+- **The return rule** (REC-I7). The case: a computer off for longer than the wait starts with the date past, while a
+  RECNO for that RECNEW was said on another computer during the wait. Applying at the start would make its owner's
+  no late for it. So a DUE RECNEW is applied only when one of these holds, read again every half second:
+  - (a) every other computer that has a say (a DEVREC held and no REVOKE of it) was **heard** since the date came in
+    this run of the node (on the home, when none has a say this holds at once; a joined computer always counts its
+    home: with no other computer heard, rule (a) does not hold for it, whatever records it holds);
+  - (b) this computer has **listened** for 3,600 s, and every computer it is in touch with now (an own session that
+    has sent its `recs`) was heard, or 60 s have passed since the date came in this run. Listened: the larger of how
+    long this run has lasted and `gran`, the seconds it has run while DUE, kept in the line (written every minute
+    while DUE) so that short runs add up and the change cannot wait for ever on a computer that never reaches the
+    others; `gran` goes back to 0 when DUE ends without the change applied.
+  - **Heard**: since the date came, an OWNR frame arrived from that computer over an own session, and the `recs` it
+    last sent equals `recs` made of the RECNOs held here with the OWNREC held here or the waiting RECNEW's, and with
+    that RECNEW waiting or not. So it holds exactly the RECNOs held here: a lost frame of an answer of several
+    frames cannot pass for "it holds no RECNO".
+  - **The ask.** When the date comes, and at a new own session while DUE, this computer sends OWNR_ASK over it, and
+    twice more 1.5 s apart while no OWNR came (an ask is answered once a second a session at most, so the second ask
+    is past the answer an earlier ask of the same second took). v9.8q's answer to an OWNR_ASK ends with OWN_RECS (its `recs`; no new
+    frame, no changed byte). A v9.8o or v9.8p computer answers without it and is judged by the `recs` of its last
+    meeting; an older one sends neither and is never heard (it can say no RECNO either).
+  - **Why every computer and not one meeting:** the case to stop is a stolen home asking for new words, and the home
+    is then the one computer that hands no RECNO on; a meeting with it alone proves nothing. **Why 3,600 s:** twelve
+    meetings of 300 s, the time a computer just switched on needs to find the others and one switched on the same
+    morning needs to appear; no computer that stays off may hold the others' change for ever. **Why (b) lets a
+    computer that ran through the date apply on the date:** it was listening, a RECNO of any computer it could reach
+    was pushed to it at once, and the ask at the date closes a lost push. **What it costs:** a computer that comes
+    back after the date while another computer of its owner is off shows the change as waiting for up to one more
+    hour of its running; with every other computer reachable it applies within seconds of its start.
+- **Its own checks come first, at every reading:** a RECNEW that a held RECNO names is not read from the disk at a
+  start; a SUCCEED held drops it; a computer that holds a REVOKE of itself drops it and applies nothing.
+- **A line of v9.8o or v9.8p** (5 words: its fourth was the running time left) is read as `until` = `first` +
+  172,800 and `ran` = 172,800 less that time left. A v9.8o or v9.8p node drops a v9.8q line and says so (it takes
+  the RECNEW again at its next meeting and waits two days from then): a step back of the program lengthens, named.
 
 **The home's rule.** `dir owner recnew` (only a node with `--owner-key`):
 1. refused while a RECNEW waits (`err recnew: one waits`) or its OWNREC does not check;
@@ -1247,8 +1310,10 @@ is sent at once over every open own session, and at each later meeting by the ha
   | `err recnew: <why>`.
 - `dir owner recno` (any paired, unrevoked device): makes a RECNO for the waiting RECNEW with the device key, applies
   it here, sends it on -> `ok` | `err recno: none waits`.
-- `dir owner recstat` -> `REC state=none` | `REC state=waiting left=<seconds> mine=<0|1> hash=<16 hex>` (`mine`: this
-  node made it), then `OWNREC <282 hex>` (the one held now), then `ok`.
+- `dir owner recstat` -> `REC state=none` | `REC state=waiting left=<seconds> mine=<0|1> hash=<16 hex> due=<0|1>
+  hear=<seconds>` (`mine`: this node made it; `left`: the seconds to the date, 0 while DUE; `due` and `hear` since
+  v9.8q: the date has come and the return rule holds the change, and the most this computer still listens before
+  rule (b) applies it, 0 while not DUE), then `OWNREC <282 hex>` (the one held now), then `ok`.
 - `{"ev":"recnew","what":"waiting"|"applied"|"cancelled"}`. No key and no hash in a log line.
 
 **Failure cases.**
@@ -1261,19 +1326,40 @@ is sent at once over every open own session, and at each later meeting by the ha
 | a computer was off for the two days | it first holds the RECNEW when it returns | its own two days start then; a no said there keeps the old key there only (R2) |
 | a RECNO from a removed computer, or of another RECNEW | a held REVOKE; the hash | dropped, counted |
 | a RECNEW comes again after its RECNO | the kept RECNO's hash | dropped |
-| the node is down for part of the wait | `until` on the disk | applied at its next start when due |
+| the node is down for part of the wait | `until` on the disk | still waiting at its start: `left` is what the date leaves |
+| the node is down across the date, no RECNO was said | DUE at its start; every other computer heard, none holds a RECNO it lacks | applied within seconds of the start (rule a) |
+| the node is down across the date, a RECNO waits on another computer | DUE at its start; at the first meeting the `recs` differ, the OWNR brings the RECNO | cancelled, the OWNREC unchanged; never applied before that computer was heard or 3,600 s were listened |
+| the same, and the computer that holds the RECNO is off for the whole hour | DUE, rule (a) never holds | applied after 3,600 s of listening (rule b); the late no then keeps the old key where it was said (R2); named |
+| the node is down across the date, a computer of the owner is off | DUE, that computer never heard | the change shown as waiting for up to 3,600 s of running, then applied |
+| the node runs through the date, a computer of the owner is off | DUE, the computers in touch heard | applied on the date (rule b: it was listening) |
+| a computer in touch never answers level (an older node, a lost answer three times) | DUE for 60 s | applied 60 s after the date (rule b) |
+| the clock is set forward during the wait | the date comes early | the return rule alone holds it; applied early when no stop is heard: named ("The date") |
+| the clock is set forward, then right again before the change is applied | not DUE again | waits for the date; `gran` back to 0 |
+| the clock is set back | `left` would grow past what was left to run | the wait ends when the clock reaches the date again, or when this computer has run one whole wait with it: never earlier than two real days |
+| the computer is removed (a REVOKE of itself held) while one waits | its own REVOKE | the RECNEW dropped, `cancelled`; nothing applied; it follows the owner's SUCCEED |
+| a line of v9.8o or v9.8p on the disk | 5 words | read as the date `first` + 172,800 s |
+| the line does not check (cut, another form) | its words | dropped and said once; the RECNEW comes again at a meeting and waits anew |
 | two homes (a SUCCEED happened) | the SUCCEED held | the old owner's RECNEW dropped |
 | an older node (before v9.8o) in an own session | it drops 0x6E-0x70 | it keeps its OWNREC; the program says which computers have not taken the words (program-spec 135, named) |
 
 **Invariants.**
-- **REC-I1** a device replaces its OWNREC only by a RECNEW signed by the recovery key it holds, or after 172,800 s of
-  its own clock with an unsigned one it held all that time with no RECNO that counts.
+- **REC-I1** a device replaces its OWNREC only by a RECNEW signed by the recovery key it holds, or with an unsigned
+  one whose date has come (172,800 s by its own clock after it first held it, or 172,800 s of its own running with it
+  held), with no RECNO that counts, no SUCCEED and no REVOKE of itself held, and the return rule (REC-I7) holding.
 - **REC-I2** a RECNO never changes a device that is not waiting for the RECNEW it names.
 - **REC-I3** no frame of this section leaves an own session; a friend or a stranger learns nothing of a change.
 - **REC-I4** at most one RECNEW waits on a device.
-- **REC-I5** the wait is never shorter than 172,800 s of running-forward time because a clock was set (back or forth
-  by the wall clock alone: the time left is what is kept).
+- **REC-I5** (v9.8q) the date `until` is written once and never moved. On a clock that is right the change is never
+  applied before it, whatever time the node was off. A clock set back, alone or set right again, never makes the wait
+  shorter than two real days, and never longer than 172,800 s of this computer's own running with the RECNEW held. A
+  clock set forward is the one thing that shortens it; REC-I7 then still holds. (v9.8o, v9.8p: "never shorter than
+  172,800 s of running time"; replaced by the owner's decision of 9 Dec 2026.)
 - **REC-I6** no recovery key, signature or hash is logged.
+- **REC-I7** (v9.8q) a RECNEW whose date has come is applied only after every other computer that has a say was
+  heard since the date came in this run and holds no RECNO this computer lacks, or after this computer has listened
+  3,600 s (this run's length, or its running since the date summed over runs) and the computers it is in touch with
+  were heard or 60 s have passed. So a computer that was off across the date never applies before it has had its
+  hour to learn a stop, and never waits longer than that hour of running on a computer that stays away.
 
 **Tests** (tools\mt-link\test\test_recnew.py, written with the code): **RC1** a signed RECNEW: every computer's OWNREC
 replaced at the next meeting, a SUCCEED by the new key taken, by the old refused; **RC2** unsigned with another
@@ -1283,7 +1369,13 @@ revoked computer's RECNO dropped; **RC6** the home alone: at once; the others re
 node stopped during the wait and started after it: applied; the clock set forward and back: REC-I5; **RC8** a
 computer off for the whole wait: its own wait, its no local; **RC9** a signed RECNEW while one waits; **RC10** forged
 frames (another owner, a wrong signature, a RECNO for another hash, a frame over a friend's session): dropped,
-counted, nothing changed; **RC11** the log holds no key (REC-I6).
+counted, nothing changed; **RC11** the log holds no key (REC-I6). Since v9.8q (round 958) **RC7** is: a computer
+stopped during the wait and started after the date with a computer of its owner off: DUE at its start (`left` 0),
+applied after the listening time and not before (rule b); another stopped and started with the clock forth: DUE,
+held by the return rule; with the clock back: `left` what it still had to run, applied after that much running
+(REC-I5); **RC12** every other computer on, one stopped during the wait and started after the date: applied at its
+start once the others were heard (rule a), long before its listening time; **RC13** the same with a RECNO said while
+it was off: cancelled at its start, never applied (REC-I7).
 - **As built and run (round 957, 8 Dec 2026; mt-node v9.8o, tools\mt-link\out\mt-node-v98o.exe; results\r957\r957-node.py
   and r957-card.py; tools\mt-link\test\test_recnew_node.py):** the selftest's REC line (139 lines, none WRONG); RC1-RC11
   in 14 checks a pass, ten whole passes 14 of 14 each (results/r957/rc); test_owndev 18 of 18, test_owner, PK17-PK23,
@@ -1293,9 +1385,27 @@ counted, nothing changed; **RC11** the log holds no key (REC-I6).
   key's frames (no node read them: found by the first pass); in the second an OWN_SUM sent in the same half second
   as a change swallowed the OWNR's push (the change then came at the next meeting: RC5 failed in two passes of ten);
   both mended, both builds kept aside under results\r957\ and named. What the code does that the text above does not say, or says otherwise:
-  - **The time left counts this computer's running time alone.** The state text (a start takes the larger of `until`
+  - **The wait by the real date: built, not run (round 958, 9 Dec 2026; mt-node v9.8q,
+    tools\mt-link\out\mt-node-v98q.exe; results\r958\r958-node.py, 26 exact-text edits on v9.8p's source).** Built as
+    "The date" above says. Run: the build and the binary's --selftest once (139 lines, none WRONG; its REC line holds
+    the date's pure cases: the seconds to the date after a stop, the clock forth, the clock back and its bound, the
+    return rule's table, the line's two forms; and on the rules themselves with the selftest's own clock: off across
+    the date not applied before a computer was heard, a RECNO that comes meanwhile stops it, applied at the listening
+    time's end, a forward clock set right waits again, a removed computer applies nothing). NOT run: every test that
+    starts a node (test_recnew_node.py with RC7 rewritten and the new chain `date`, RC12 and RC13; the other lists;
+    Linux); so "heard" over a real session, the ask at the date and the line across a real stop are read in the code
+    alone until the end's run. As built, beyond the text above: `until` is a whole second (rounded up when first
+    held); `gran` and `ran` never count above their bounds; the test switch MTL_TEST_REC_HEAR_S (under MTL_TEST
+    alone) gives the listening time in seconds, and without it the 3,600 s, the 60 s (2 s at least) and the minute
+    between writes follow MTL_TEST_REC_WAIT_S's scale; the hour between two unsigned RECNEWs still counts running
+    time since this start; nothing dials at the date. Cannot be emulated as the tests stand: a clock that changes
+    while the node runs (the test clock is read once at a start), a v9.8o or v9.8p computer in the same home (no case
+    mixes binaries), a lost frame of an answer of several frames.
+  - **The time left counts this computer's running time alone (v9.8o and v9.8p; REPLACED in v9.8q, round 958, by
+    "The date" above: the next bullet; this one is the record of what the two binaries do).** The state text of
+    8 Dec (a start takes the larger of `until`
     and now + what was left) and the failure row "applied at its next start when due" with RC7's "started after it:
-    applied" do not agree; built by the state text and REC-I5. At a start: left = the smaller of the whole wait and the
+    applied" did not agree; built by that state text and the REC-I5 of then. At a start: left = the smaller of the whole wait and the
     larger of (`until` less now) and (the seconds left at the last write). So a node stopped during the wait and
     started after it is NOT applied at its start: it goes on waiting what was left when it stopped (RC7: stopped with
     15 of 20 s left, started 25 s after it first waited, still waiting with 15, applied 15 s later). A clock set forth
