@@ -29,6 +29,23 @@
   - BLAKE2b (hash and keyed MAC, RFC 7693);
   - Ed25519 (signatures, for the cards later, RFC 8032).
   - Our code writes no primitive.
+- **The hash and the random source outside the library (round 984; open item G.6):** SHA-256 (FIPS 180-4: the hellos'
+  proof, the DHT names, the block layer's chains and records) is `tools\crypto\dn-sha256.h`'s `dncrypto::Sha256`, and the
+  system's random bytes are `tools\crypto\dn-random.h`'s `dncrypto::os_random`: each written once for mt-node, mt-block,
+  mt-card and every header they share. Before the round SHA-256 was written three times (mt-node.cpp, mt-block.cpp,
+  mt-draw.h) and os_random twice (mt-node.cpp, mt-id.h); the removed texts are kept as files in the lanes' `old`
+  folders, compiled by nothing.
+  - **CR-I2:** a digest is the one the removed copies gave, for every input. Checked in every program's selftest
+    (`dncrypto::sha256_selftest`): FIPS 180-4's examples, then every length from 0 to 300 bytes, whole and in pieces,
+    against one digest folded outside the code (Python's hashlib).
+  - **CR-I3:** the random source is the system's alone and the same call as before the move: on Windows
+    `BCryptGenRandom` with the system's preferred generator, on every other system `getentropy` (256 bytes a call). A
+    refused call is `false` to its caller; there is no fallback to a generator of the program's own. Its form is
+    checked in every program's selftest (`dncrypto::os_random_selftest`: a short and a long draw answer true, fill
+    their buffers and nothing past them, and two draws differ).
+  - Not moved, named: the program's engine keeps its own of both in its system layer (the system's own SHA-256; on
+    Linux `getrandom`, tried again when a signal interrupts it). Its source and its behaviour on a failure differ from
+    the network's copy, so making them one is a decision and not a move of code.
 
 ## 2. Threats and requirements
 - **The attacker:**
@@ -426,6 +443,25 @@
     defined and `-framework Security -framework CoreFoundation` (the program's Mac round, plan 10b's M2, builds and
     tests it): a build without it reads no 'K' file and says so, so the Mac's packages of mt-node and mt-block build
     as before.
+    **The keychain's own interaction off (round 984; open item E.19 (c), program-spec 129.6).** The query's key does
+    not reach the access list of a login keychain item (the legacy form `SecAccessCreate` makes): a reader the list
+    does not name brought macOS's question to the screen (ID16K's step 3). The reader, `kc_find`, therefore turns the
+    keychain's user interaction off for its one call: `SecKeychainGetUserInteractionAllowed` read first,
+    `SecKeychainSetUserInteractionAllowed(false)`, the call, then the state it read set back, whatever the call
+    answered. The query keeps `kSecUseAuthenticationUIFail` beside it (the items of the other form).
+    - The state is the process's, so the reader's calls go one at a time (a lock of its own). Named: another
+      thread's keychain call that falls inside that one call is refused by the keychain where it would have asked;
+      the program's writer reads back on its own thread, after its item is added.
+    - The interaction cannot be turned off (the call's status is not success): the item is NOT asked for, and the
+      answer is "the Keychain said N (DNK1K)" with that status. The reader never asks.
+    - What changes for a reader: nothing while its item's list names it. A reader the list no longer names (an
+      unsigned new build, program-spec 74) and a keychain that is locked answer `errSecInteractionNotAllowed`, which
+      is "this program may not read it (DNK1K)", where a question came before.
+    - **SEC-I10:** on macOS no read of a 'K' item shows the owner a question or a dialog.
+    - WRITTEN, never compiled: the lab's PC has no macOS compiler. Its trial is ID16K once more on the Mac, then
+      the Mac's builds of the node, the block server and the engine. The two calls are the legacy keychain's and
+      marked deprecated by Apple with the rest of it (the item's form is that keychain's own); the compiler's notice
+      of it is silenced at those two lines alone.
   - **Messages** (the program does not start; exit 1 where mt-node's other key messages are exit 1):
 
     | case | message |

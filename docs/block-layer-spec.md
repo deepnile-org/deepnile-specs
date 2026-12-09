@@ -4173,7 +4173,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   `tools\mt-block\suite\draw_verify.py` (on the suite's ed25519.py and hashlib's BLAKE2b and SHA-256), which also holds the
   ledger's check. The two are compared byte for byte (SX2) and case for case (SX3, SX36, SX40). mt-draw.h carries its own SHA-256
   (FIPS 180-4, checked against its vectors in its selftest), a second copy beside mt-block.cpp's: named, the two move to
-  tools\crypto with plan 08's cleanup. Nothing here sends, writes a head's file or reads the node; the messages' and files' bytes,
+  tools\crypto with plan 08's cleanup (round 984: moved; `mtdraw::sha256` is a name for `tools\crypto\dn-sha256.h`'s, the one
+  copy every program uses, link-security-spec's CR-I2; the digests are the same). Nothing here sends, writes a head's file or reads the node; the messages' and files' bytes,
   their checks and every rule of the draw are here, and their use is HS3.1b's (5's T_ENDC, T_WIT, T_WACK; 7z) and HS3.3's.
 - **MT_BLOCK_EXAM_SHARE (its grammar; the profile's `{exam_share}`, release-profile-spec 3.5):** `0`, or exactly
   `E_MAX:E_MIN:N_SMALL:N_BIG:CAL`, each field decimal digits only (no sign, space or leading `+`), with 0 <= E_MIN <= E_MAX <= 999
