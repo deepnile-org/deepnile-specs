@@ -988,6 +988,63 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
   the trial's: test_pay.py **PY-R1** `--only revoke`, with a ledger of round L5 by `--ledger-exe` (a home with a
   payee removes its paired computer: `statements.txt` of the lab's ledger gains one REVOKE line within 200 s,
   `D\pay\revoked` one line; after a restart and a question no second one is sent).
+- **The ledger's answers at the node (round 969, 9 Dec 2026; mt-node v9.8w; the node points economy-protocol-spec
+  16.9 (2) to (6) and 17.10 named; specified before its code; BUILT, NOT RUN).** Nothing of the ledger's own code
+  changes; the node reads what rounds L5 and L6 of the ledger made.
+  - **Removed.** An answer is checked with the header's `paya_check5`, which takes status 3. The header's check is
+    not given this computer's keys, so the node then checks itself: this node is not the home, and part 12's REVOKE
+    names the owner key of this computer's own field 13 and this computer's own device key. Only then: the state is
+    kept as removed (`D\pay\state`: the fifth word `3`, no leaf, the tenth word the REVOKE's 141 bytes in hex), the
+    event `pay` with `what` `removed` is given once, the log says it once, and no question is sent again while this
+    computer has this owner and this device key (a computer paired again under a new device key asks again; a new
+    owner empties the state as before). `dir pay status` then says `registered=0 ... removed=1`; `dir pay ask` and
+    `dir pay history` answer `err pay ask: removed` and `err pay history: removed`. A status 3 that fails either
+    check is refused as any stale answer (counted, the event `stale`), and what was held stays. **PAYR-I1** a
+    computer is "removed" only by a REVOKE that checks, of its own owner key, for its own device key. **PAYR-I2** a
+    removed computer asks the ledger nothing more.
+  - **The owner's record now (PAYA's part 11).** Kept beside part 7, never in its place: the address is made from
+    part 7's birth record (economy-protocol-spec 14.1) and must not move. `D\pay\state` gains an eleventh word, the
+    part's 141 bytes in hex, only when the ledger gave one (with none the line is the ten words of v9.8v); it is read
+    back only if it is an OWNREC of the leaf's own owner key and recovery key. `record=current|birth|none` on the
+    `PAY` line.
+  - **The home tells its own record.** After an answer that proves a payee whose leaf names the home's owner key,
+    the home sends its own OWNREC as a statement (16.1; the queue's kind 6, sealed and answered as a REVOKE is, its
+    refusal read with `back_check5`) when the leaf's recovery key is that record's and the record the ledger holds
+    for the key (part 11, else part 7 while it is this key's) is missing or was made earlier; once an hour at most.
+    This is what brings a new owner's record to the ledger after a SUCCEED. **PAYR-I3** the home sends its OWNREC
+    only when it is newer than the ledger's for the same owner key and names the leaf's recovery key; a joined
+    computer sends none.
+  - **The floor (part 10).** The first entry the ledger still keeps is held in memory (the ledger's word until a page
+    reaches it, 16.5; proven by the header's check where a page does). The `HIST` line gains `floor=N` at its end (0:
+    none said) and its `next=` is 0 at the floor; `dir pay history BEFORE LIMIT` with BEFORE at or below the floor
+    answers `err pay history: older activity is no longer kept` and sends no question; a question that brings the
+    floor and no page gives the event `pay` with `what` `floor`. Not kept across a restart (the next history
+    question brings it again).
+  - **The rows and the reservation (leaf formats 3 and later).** The `PAY` line gains, at its end and in this order,
+    `removed=0|1 reserved=MICRO conf-rows=N record=...`; `sendable=` already leaves the reservation out (the
+    header's). NEW `dir pay confirming`: one line a row, `CONF day=EPOCHDAY until=UNIXSECONDS amount=MICRO` (until:
+    the day x 86400), then, when `confirming` is more than the rows' sum, `CONF day=- until=- amount=REST`, then
+    `ok`; no line when no payee is proven. A change of a row or of the reservation alone now gives the event
+    `balance` (v9.8v compared the leaves in format 2 and missed it).
+  - **Earned and spent (history kinds 3 and 4).** The `E` line says `kind=earned` and `kind=spent` (v9.8v: `3`,
+    `4`), `other=- id=-`, and adds after `id=`: earned `until=DAY wepoch=EPOCH channel=32HEX wu=MICROWU tier=N m=N`;
+    spent `wepoch=EPOCH ticket=32HEX channel=32HEX wu=MICROWU` (17.7's tails). Every other kind's line is as it was;
+    a kind the node does not know is still its number (6 to 9, the penalties' kinds of the ledger's round L7, are
+    numbers: their words come with `dir pay penalties`, NOT built).
+  - **Failure cases.** A status 3 whose REVOKE is another owner's or another device's: stale, nothing changes. A
+    status 3 at the home: stale. A state line of eleven words whose last is not the leaf's record: the whole line is
+    dropped (asked again). A node of v9.8v or older that finds a line of eleven words or a fifth word 3 drops it and
+    asks again (named, not mended: a step back is rare). An OWNREC statement refused: again in an hour while still
+    due. The floor forgotten at a restart: one question below it more.
+  - **Named, not built.** `dir pay penalties` and part 13; the confirmation by exams (round L7's rows); a removed
+    computer's page (the program's); the floor across a restart; no emulation of any of this has run.
+  - **Tests (written, not run).** The selftest's PAY line (pure parts: a removal is this computer's only by both
+    keys; the removed state's line and the eleven-word line made and read back, each wrong form refused; when the
+    home's record is due; a work entry's fields; the rows' lines; next= at the floor). tools\mt-link\test\test_pay.py
+    **PY14** `--only removed` (with a ledger of round L5 or later by `--ledger-exe`: a home removes its paired
+    computer; within 200 s that computer's `dir pay status` says `removed=1`, its event file holds one `removed`,
+    its `ask` answers `err pay ask: removed`, and its count of questions stops rising) and **PY15** `--only rows`
+    (the lab's dated line gives the payee two rows: `dir pay confirming` lists both and `conf-rows=2`).
 
 ### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; built in round 956, see "As built and run" at its end)
 - **The need.** The program's place Friends (design spec 9b2; program-spec 10.7): invite a friend by a code, see him in a
@@ -8772,6 +8829,32 @@ port 45452 where an echo listens, W listening: W's `dir want` 0-9 puts P's card 
 four tokens through W's partner session, an echo through it whole; then `drop lab` on W: `.route.gone` within 2 s) and M7b (W's
 `seek` exposing instead: no `.route` in 10 s, its log saying once "only exposes").
 
+### 10.16 A key's age for the block layer (mt-node v9.8w; round 969, 9 Dec 2026; open item G.20 (a); 16's row "a directory record of a key's age"; specified before its code; BUILT, NOT RUN)
+The block layer's A9 (capacity-spec: a head's key that is new is served after the known ones) needs a key's age that
+outlives a member's run. Decided in 16: it reads this node's own record of days seen (3a.3, D\weights), never an age
+another device vouches for. This is the node's half: the file. The block layer's reading is its own round; A9 stays
+off until both exist.
+- **The file** `D\ages`, text, written by a rename as every file of D: the first line `DNAG1 DAY` (DAY: the UTC day
+  number, unix seconds / 86400, the lines are as of), then one line a key: `KEYHEX FIRSTDAY LASTDAY DAYS`: 64
+  lower-case hex; the day the key's card was first seen checked; the last such day; how many of the last 60 days it
+  was seen (1 to 60). Rising by key. A key not seen in the last 60 days has no line (its weight is gone too, 3a.3);
+  a key known only by a kept TWICE has none.
+- **When:** with D\weights and never oftener (every 60 s, only when the record changed). The reader takes the file
+  whole or not at all (the rename).
+- **A reader's rule:** a key with no line is new. LASTDAY older than DAY by more than a day says the node has not
+  seen the key lately; what A9 makes of FIRSTDAY, LASTDAY and DAYS is capacity-spec's.
+- **AGE-I1** the file says only what this node's own checks saw (DIR-I10: no weight and no age is ever taken from
+  another device). **AGE-I2** writing it changes nothing of the record (the text is made without moving the masks).
+- **Failure cases:** the file cannot be written: the last one stays, nothing is said (D\weights' own line says the
+  folder's fault); the clock set back: DAY is the record's own newest day, never earlier; a first second later than
+  the last day seen (a clock that moved): FIRSTDAY is given as LASTDAY; 100,000 keys (the record's cap): about 9 MB
+  a writing, as D\weights' own.
+- **Tests (written, not run but the selftest's):** mt-weights.h `ages_selftest` in the selftest's line M969 (three
+  days and one day said so; read five days later, nothing moved and the record untouched; nothing after 60 days;
+  no line for a TWICE alone; an empty record). tools\mt-dir\test\test_dirlocal.py **L11** (a head whose D\weights is of yesterday,
+  a key of three days and a key of one: D\ages appears within 75 s, its first line `DNAG1` and today's day, the
+  first key's line its first day, yesterday and 3, the second's yesterday, yesterday and 1, no other line).
+
 ## 11. The directory's tests (plan 03's round 03.4; specified and built 17 Nov 2026, its runs gathered for the end)
 The fixed rule (14 Nov): an automatic suite of every case and invariant. Six hundred mt-node processes do not fit beside
 the timing tests, so the directory's protocol is written sans-IO and run in an emulator of hundreds or thousands of
@@ -9721,7 +9804,7 @@ either kind deciding, so a router that closes is still caught by the next dial-b
   round 965, 13.2's last paragraph]; `--dir-quiet` (03.10's hook for plan 05's offer: its bytes are 03.1's SS5 first;
   **read in round 965 and left whole:** the quiet mode is the swarm's own (an active view of 2, every period ten times
   longer, no observer service, no announce): its rules live in mt-swarm.h and mt-view.h, which that round did not
-  touch, and its figures need SS5 measured first); a verdict lost when the asking core is made again.
+  touch, and its figures need SS5 measured first; **built in round 969: 13.8**, its bytes still not measured); a verdict lost when the asking core is made again.
 
 ### 13.7 A stranger's packet as a witness (mt-node v9.7c; open item B.56 (b); round 530, 28 Nov 2026; specified before its code)
 *Why: 13.5's finding. A 'B' proves the asker reachable only from a device that never exchanged a packet with it, and where
@@ -9782,6 +9865,54 @@ never noted, the cap); NEW test_dialback.py --wit (DB7: a lone asker, full-cone 
 round can ask, and two registering members of two networks: `wit=2 reach=yes by=strangers` within 15 s of the second
 registration, field 14 in its card file; then a port-restricted home (`--home pr`): no witness, `reach=no`). The emulator
 does not model the witnesses (it has no registrations nor stranger handshakes: RL1 unchanged, named).
+
+### 13.8 The quiet mode: `--dir-quiet` (mt-node v9.8w; round 969, 9 Dec 2026; open item B.46 (b); plan 03.10's hook for the member's offer; specified before its code; BUILT, NOT RUN, NOT MEASURED)
+A member on a line that is counted (member-offer-spec 16) may want "no swarm duty": it still holds its block and is
+found and used, but it spends as few of the directory's bytes as the swarm's rules let a member spend. Off unless the
+owner's program asks for it; nothing changes for a member that does not.
+- **What changes, and only on the quiet member (mt-swarm.h `quiet_conf`, mt-view.h `quiet_conf`):**
+  1. its active view is 2 (5 by default); the passive view, the guard's caps and the walks are as they are;
+  2. four of its own periods are ten times longer: the probe's period T (0.5 s to 5 s), the shuffle (10 s to 100 s),
+     the self-check (30 s to 300 s), the ask for its own card to a neighbour that relayed nothing (10 s to 100 s);
+  3. it serves no observer: every OBSERVE is refused by 5c.12's own path (the pool full at 0, the longest hint), so
+     a head draws another source;
+  4. it announces nothing at the meeting points (5.1's announce rule reads it as not reachable), whatever its door.
+- **What does NOT change, because another member's rule waits on it (DQ-I1):** the ticket's renewal every 60 s (the
+  others hold a ticket 180 s); the answer to every PING and its own probe's timeout; the KEEP; the fill of a missing
+  neighbour (2 s: with a view of 2 a hole is half the view); the join's wait; the silent-neighbour rule and what a
+  neighbour is owed in its minute (5a.9: it relays every item as any member, to its 2 neighbours); every suspicion
+  bound; the card's re-issue; the dial-back's answers to others. Its card is as any member's: nothing in a card says
+  "quiet" (a head learns nothing it could choose by).
+- **What it costs the others, said plainly, none of it measured:** its two neighbours each hold a neighbour of
+  degree 2, whose DEAD rests on one accuser's timer (5a's K = 1) and not on confirmations: a quiet member that
+  crashes is taken DEAD later than a full one (Lifeguard's Tmin at the least; 5a.16's and 5a.27's quicker paths need
+  degree 3 and 4). Its own view of the swarm's records is slower (events ride its probes, one every 5 s, to 2
+  neighbours); its own suspicion of a neighbour ends later, never sooner (Tmin grows with T: 55.6 s at 600 members
+  against 5.56 s). A head that asks it for a TOP is refused and loses one draw. A swarm where most members are quiet
+  is NOT designed for: the mode is for a minority, and nothing here bounds the share (named).
+- **The node:** `--dir-quiet` makes every core of the node quiet (held blocks and observed ones alike: a head's own
+  asking, its OBSERVEs and their renewals, is unchanged: the view's periods are held by its sources' rules). The
+  `DIR` status line gains `quiet=0|1` at its end. With `--relay-offer` as well the node still offers, but its field
+  14 needs a dial-back and a quiet node still asks one (13.2); a quiet relay is a contradiction the program's
+  profile should not make (named, not refused).
+- **Invariants.** **DQ-I1** the quiet mode changes no value another member's rule waits on (the selftest holds the
+  list). **DQ-I2** a quiet member never takes a neighbour DEAD sooner than a full member would. **DQ-I3** a quiet
+  member serves no observer and announces at no meeting point.
+- **Failure cases.** Both neighbours of a quiet member leave at once: it is alone, and 5a.7's lone fan JOINs as for
+  any member (not slowed). A quiet member's only neighbours are mutes: 5a.12's ask for its own card finds them ten
+  times later (100 s a round, three misses: about five minutes); its card still goes to both. A head whose every
+  drawn source is quiet: each refuses with 5c.12's hint and the head draws again (its bound is 5c.12's pace). An
+  older node beside it: sees a member of degree 2, nothing new on the wire.
+- **Not measured, and owed before any device runs it:** the bytes a quiet member sends and receives (the model's
+  SS5 with an active view of 2 and these periods: plan 03's M4), the time to DEAD of a quiet member that crashes
+  (dir-emu: a share of quiet members in D-03's world), and what a share of quiet members does to DIR-I1's arrival.
+  dir-emu has no switch for a share of quiet members yet (named: its code with the measure's own round).
+- **Tests (written, not run but the selftest's):** mt-swarm.h `quiet_selftest` and the view's part in the
+  selftest's line M969 (the figures; DQ-I1's list unchanged; the ticket renewed twice inside its validity; DQ-I2 at
+  600 members; no observer; off unless asked). tools\mt-dir\test\test_dirnet.py **N3q** `--only N3q` (N1-N3's frame
+  of eight nodes, node 6 with `--dir-quiet`: its `DIR` line says `quiet=1` and no other's does, its `DIRSWARM` line
+  an active view of 1 or 2 over ten seconds, and within 120 s every other node holds its card and route and it
+  holds the seven others'; that it announces at no meeting point is NOT judged by this case: named).
 
 ## 14. The directory by unit (plan 09's round 09.2; decision 140; units-spec 2, 3 and 8; specified 19 Nov 2026 before its code)
 *Units-spec 1-3 say what a unit, a run and a slice are and that the directory keeps a swarm a unit. This section is the
