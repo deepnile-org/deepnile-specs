@@ -5617,7 +5617,7 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   |---|---|---|
   | HS3.3e1 | D_PROMPT at his op for a decoy's first prompt: (a) nothing of it sent: ended as JOINING's end; (b) every prompt message to the last block written whole: the abandon on D_FINISHING's frame without the front's rollback, the catch-up at its next pause; (c) a forward due: a stall at once; `card`'s more_mb | SX41a-SX41f |
   | HS3.3e2 | the slot's moments (design 3.7 (a)-(d)); the abandon's T_ENDC and T_PARK on the I/O thread at the last answer after the votes' wait; a later turn's prompt (decision 256 (2)) through (a)-(c); D_PROMPT read at the gate's closing; the room for the kept rows at the abandon (SX18's third part); G.36 (w) | SX41's slot rows, SX18c, SX13's catch-up row (its six parts: "HS3.3e2's parts" below, round 849) |
-  | HS3.3e3 | a stall's project and opening retired, every decoy carrying either CLOSED (decision 256 (5)) | SX21's frame-F rows |
+  | HS3.3e3 | a stall's project and opening retired, every decoy carrying either CLOSED (decision 256 (5)); (round 976) specified and built before HS3.3e2g, out of this table's order: "HS3.3e3, as specified and as built" below | SX21's frame-F rows: SX21f, SX21g |
   | HS3.3e4 | a lost member's replacement under the stall fit in a pause (I19's feed) | SX41's member-lost rows with a spare |
   | HS3.3e5 | one stranger block and the lab's candidates (design 3.5) | SX13, SX20 (frame R, night) |
 
@@ -6334,6 +6334,156 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   pins (1)'s reading; v2.235 passes it too). SX41r: the same with MT_BLOCK_TEST_DFIN_REFUSE=1: "D_FINISHING refused", the HOLD
   line, the step waited for whole with no member lost, the decoy's answer stopped at its yield, his events the plain run's (v2.235
   would hold the message to its deadline).
+
+- **HS3.3e3, as specified and as built (round 976; open item G.36; mt-block v2.242; BUILT, NOT RUN).** Built before HS3.3e2g
+  (which waits for its measure) because nothing of it depends on the head part's pieces.
+  (1) **What existed, and what did not.** mt-figures.h holds since round 613 the registry of the decoys' projects and
+  openings (an id of 8 bytes, a seed of 16, a target count, its uses, its weight, retired or not), the one marking rule
+  (`mark_all`) and the figures file's `p` and `g` lines. No session used them: until this round no decoy carried a project
+  or an opening (c3b2a: "wait for their marks"), so no mark had anything to retire.
+  (2) **The carrying, behind a lab switch.** NEW `MT_BLOCK_EXAM_PROJECTS=1` (read by head-serve's decoys from the draw; any
+  other value or unset: off; **a lab switch, named: it stays off in every release until HS3.4's close for the host and
+  HS3.5's second readings and FAILs give their marks too, SX-I45; it is no row of the release profile**). With it on, when
+  a pending entry's plan is drawn (c3b2a (3)): the registry is first brought to his active clusters (`sync` for both kinds:
+  as many active decoy projects and openings as he has active real clusters of each kind, at most 64, none while he has
+  none); then four uniform numbers are drawn, always four, from a generator of the projects' own, seeded from the system's
+  random bytes at the process's first draw (the decoys' generator is seeded with a fixed number, c3b2a's named shortcut,
+  and is never touched by this part: a registry's ids and seeds drawn from it would be guessable; with no random bytes
+  from the system the plan carries no project and no opening): with the chance of his share of
+  conversations with a system text (the figures' `s system`) the plan takes one active project, drawn by weight; with the
+  chance of the **repeat share** of his first turns it takes one active opening. *The repeat share, the lane's reading:*
+  the figures keep no such share, so it is the active `open` tags' decayed counts over every `open` tag's (a first turn
+  that falls in an active cluster). **A project is a system text**: two to four of one language's context sentences of
+  the release's seed file, their slots filled. **An opening is the plan's turn 1**: a template, one to three context
+  sentences and a tail, as every decoy turn. Each text is **made again from its 16-byte seed at every use and never
+  written for a project** (round 613's (6); an opening is a turn and lies in the decoy's record as every turn does): one
+  generator a (seed, kind), the language drawn by the seed file's own weights (a function of the seed alone, so a
+  project's text never changes when his figures do), never a line of the seed (E3: drawn again up to eight times, else no
+  text and the plan carries none). The first prompt's positions are measured with the system text (c3b2a (3)'s reader),
+  so the plan's turn 1 is shaped to its target less the project. The decoy's start gives the project as its
+  conversation's system text (`hs_sys`, the conversation's own state: HS-I19's path, as a real conversation with a
+  system text); its plan line names the ids ("its project <16 hex>", "its opening <16 hex>"), never a text.
+  (3) **A use.** At a drawn decoy's end (its retire, on his thread), when a row of a prompt of its was handed over to a
+  member (it joined and its first prompt was not ended as JOINING's end): each of its two ids counts one use; an id that
+  reaches its target count is retired **unmarked** (3.6: plans that carry it run on).
+  (4) **The mark.** At the same place the decoy's end is read by one pure function (`mtproj::mark_of`):
+
+  | The decoy's end | Mark |
+  |---|---|
+  | no row of a prompt reached a member (a JOINING end; "its prompt not sent") | none (3.6: "sent no row and marks nothing") |
+  | "PENDING: ...", "D_DONE ...", "CLOSED: a planned process break ..." | none |
+  | "CLOSED: a stall ..." (at his op or at the gate's closing: every stall of HS3.3d1, HS3.3e1 (c), HS3.3e2c, HS3.3e2d) | **a stall** |
+  | "CLOSED: his close" at its yield, or while it waited between its turns | none (a close between turns, as a real conversation's) |
+  | a later turn's prompt never handed over ("no row of it written to any member", "nothing of the turn sent") | none |
+  | "CLOSED: its catch-up's rows not kept ..." (closed at its prompt's END, HS3.3e2c) | none |
+  | any other "CLOSED: his close ..." (in a prompt's abandon; his `close`, the input's end, AS-I2's and the engine's 600 s close all end as his close) | **its prompt cut by a close** |
+  | any other "CLOSED: ..." of a decoy that sent rows (a member lost, a local refusal) | **a mark all the same** (named: wider than 3.6's list; the safe side) |
+
+  The rows that mark nothing are named one by one and every other closed end marks, so an end whose words a later round
+  changes or adds can only widen the marks. A second reading, a FAIL and a close for the host are marks their own callers
+  give (HS3.5, HS3.4): `M_READING`, `M_FAIL`, `M_HOST` exist and nothing calls them yet.
+  (5) **At a mark**, before any later decoy is planned (the retire runs on his thread, which alone starts decoys): the
+  decoy's project and its opening are retired by the one marking rule (`mtfig::mark_all`) and never drawn again (`g`
+  lines in the figures file once their `p` line is gone); **every plan of this process that carries either and has sent
+  nothing is drawn again without it**: the id leaves the plan, a dropped opening's turn 1 is made again as a shaped turn
+  of the plan's language, and its turn 1 is measured again (the plan's numbers, its turns, stops and gaps, carry no
+  project and stay). The decoy's log: "MARK (<which>): its project <id> and its opening <id> retired; <n> plans of this
+  process drawn again without them (design 3.6, SX-I45; block-layer-spec 8q, HS3.3e3)". The next `sync` replaces a retired
+  one while his active count holds.
+  (6) **"Every other decoy carrying either is CLOSED", today.** One decoy runs at a time and no decoy is parked across
+  another's start or resumed by its record before HS3.4, so at a mark there is no second live decoy that could carry the
+  id: the marked decoy itself has ended. The rule's call is in place for HS3.4: its carriers in states 1 to 3 (parked,
+  resume-pending, running) go to `mark_all` beside the plans, and each id it returns in `closed` is ended "CLOSED: its
+  project or opening marked". A pending entry carried into a **later process** is drawn again there from the registry
+  as the figures file gives it, so a retired id is not drawn (the `g` lines).
+  (7) **Failure cases.** The figures file not written at the process's end (c3b1's line): the registry's changes of this
+  process are lost, so a project marked here is active again in the next process: named, the file's own failure; a mark
+  is also in the decoy's log. The seed file changed between two processes: a project's text changes with it (its id and
+  seed stay): named. A project whose language has fewer than two context sentences: no text, the plan carries no project.
+  A text the prompt reader refuses: the plan is dropped for the process as c3b2a (13). The switch on with no figures file
+  (FIG-I10's "off"): no decoy from the draw at all, as before.
+  (8) **Invariants.** **PRJ-I1 (round 976):** with MT_BLOCK_EXAM_PROJECTS unset, a head draws the same numbers from the
+  decoys' generator in the same order, gives every decoy an empty system text and its shaped turn 1, and writes the
+  registry's lines as it read them: v2.242's decoys are v2.241's. **PRJ-I2:** a project's text is written to no file and
+  no log (its id alone). **PRJ-I3 (SX-I45's part built here):** after a mark no plan of the process carries the marked id
+  and the registry never draws it again. **PRJ-I4:** nothing here reads or changes a conversation of the person's: a
+  decoy's texts alone.
+  (9) **Named limits.** The language of a project or an opening comes from the seed file's weights, not from his counts
+  of languages (the `p` line carries no language; a plan's own language, c3b2a (3), is his): a project may be in another
+  language than its decoy's turns. The fillers' draws are the C++ library's own, so one head's project reads the same in
+  every process on one system and not across two systems. The mark by an end's words (4) holds only while every end
+  passes through the decoy's retire, which it does (dk_retire, dk_close). The use is counted at the decoy's end, not at
+  the hand-over. SX16b's measure with projects on is owed before the switch is ever on outside the lab.
+  (10) **Cases (written, not run).** SX21f: a drawn decoy with a project forced by figures of one active `sys` cluster and
+  a system share of 1, two blocks, his turn 2 while block 1 works on its prompt (SX41b's frame): "CLOSED: a stall", the
+  MARK line with its project's id, the figures file's `p` line of that id ending 1, and a second pending entry's plan
+  line naming no project of that id. SX21g: the same with one block and his close during the prompt's abandon (SX41d's
+  frame): the MARK line says "its prompt cut by a close". Both read his events against the run with the switch unset.
+- **HS3.4's parts, and HS3.4a (round 976; specified here, HS3.4a's pure part built, NOTHING WIRED).** The table's HS3.4 row
+  is four parts, each its own spec round before its code, in this order:
+
+  | Part | What it builds | Its cases |
+  |---|---|---|
+  | HS3.4a | the two exclusion sets of a process and their rules, as pure functions (`mtproj::XSets`); then their keeping: every HELLO_OK of a session of his adds its key (and a stranger's NET) to X_host for good; every session of a decoy adds its key to X_decoy and its end takes it out | SX14's pure half (the selftest) |
+  | HS3.4b | the decoy's chooser: a drawn decoy's members from head-serve's cards (HS-O1's `choose`, 7z) in place of his given ones, `decoy_may` refusing each candidate of X_host or of its strangers' networks; an own- or friend-class block with no such device outside X_host: back to PENDING, counted by class | SX14, SX33's rows |
+  | HS3.4c | the host's chooser: every choice of his (the first, a replacement, a re-plan, 23.6's rejoin, a cut's new sessions, a spare) skips by `host_skip`; with no other candidate at once `host_takes` names the decoys to close (BYE to all their members, the mark M_HOST of HS3.3e3 (4)), then the device is his | SX23, SX29 |
+  | HS3.4d | the chain-class vectors counted in the figures (a NEW line kind, one a model) and drawn for a decoy; several decoys pending and one resumed by its record (RESUME_PREP, RESUMING's three ways: HS3.3e2d (7)) | SX11's mid-RESUMING (frame R), SX14's vectors |
+
+  **HS3.4a's pure part, as built** (mt-proj.h, namespace mtproj): `XSets` holds X_host (keys, and the networks of its
+  strangers), which only grows, and X_decoy (key to its network when it is a stranger's), which a session's end shrinks.
+  `decoy_may(key, net)`: 0 allowed, 1 a device of X_host, 2 a network of a stranger of X_host. `host_skip(key, net)`: 0
+  take, 1 a device of X_decoy, 2 a network of a stranger of X_decoy. `host_takes(key, net, stranger)`: the keys of X_decoy
+  to close at once (the device itself and every stranger of X_decoy on its network), taken out of X_decoy, the device put
+  in X_host. A network that is not known ("") matches nothing. **XS-I1 (round 976):** no key is ever taken out of X_host.
+  **XS-I2:** after `host_takes` the taken key is in X_host and no key it returned is in X_decoy. **Why nothing is wired:**
+  the decoy's members are still his given ones (HS3.3c1's named shortcut (9)), so X_decoy would be a subset of X_host by
+  construction and every decoy would be refused; the sets become true only with HS3.4b's chooser, which is head-serve's
+  `choose` path given a second conversation: a round of its own.
+- **HS3.5's parts, and HS3.5a (round 976; specified here, HS3.5a's pure part built, NOTHING WIRED).** The table's HS3.5 row
+  is four parts:
+
+  | Part | What it builds | Its cases |
+  |---|---|---|
+  | HS3.5a | the verdict on counts and the outcome part as pure functions; then, at a decoy's end, the head's count for each stranger block's examinee of the messages it answered, those a member of its kind from another network compared and those that differed; the outcome part appended to the draw's record; the head's claim called (8l.9) | SX19's verdict rows |
+  | HS3.5b | I21's real checker share in a decoy with the lead's prompt (every stranger block by its class vector: HS3.4d's) | SX19 |
+  | HS3.5c | a second reading: the block's input rows kept as sent, its reader chosen off X_host, the examinee's and the decoy's members' networks, the recorded steps fed at the recorded pace, its own checker; the mark M_READING | SX21, SX33 |
+  | HS3.5d | the third reading in one of four; DNEX3 (an EXEV of two conversations' votes), or DNEX4 (8l.10) in its place, the integrity spec's to say; the mark M_FAIL; G.8 (c)'s idle verification on this evidence path | SX21's third rows |
+
+  **HS3.5a's pure part, as built** (mt-proj.h): **the verdict** `verdict_of(answered, compared, mismatched, outvoted)`:
+  FAIL when its kind outvoted it (E6's clear majority); PASS only when it answered one message at least and **every**
+  message it answered was compared and matched; else VOID (nothing answered; one against one with no third; a message
+  left uncompared, which a second reading settles). It is stricter than the one-shot exam's rule (integrity-spec 9.6,
+  `exam_verdict`: PASS on one compared answer), as design 3.7 words it; a member lost or closed is judged on what it
+  answered. **The outcome part** `outcome_make`: 2.8's DNXO3 fields from the draw's c, the decoy's id, the round of its
+  first join, its turns and processes, its end, each block's class (2 own, 3 a friend's, 4 a stranger's: head-serve's
+  reach classes) and how it was judged (0 not, 1 a live checker, 2 a second reading, 3 both), and one verdict a judged
+  member; its PASS, FAIL and VOID counts are those verdicts' counts, so the claim maker's check (8l.9: "its verdicts
+  are not its outcome part's counts") cannot fail on a record made here. *The outcome byte, the lane's reading (2.8 gives
+  it no values):* 1 its plan's turns done or its planned process break, 2 closed at a mark, 3 closed otherwise. Refused
+  with its reason: a c or an id of a wrong size, turns over 65,535, processes outside 1 to 255, an end outside 1 to 3, no
+  block or more than 255, a class outside 2 to 4, a judgement outside 0 to 3, a verdict outside 1 to 3, more than 255 of
+  one kind, a PASS or a FAIL with no block judged. `mtdraw::out_seal` signs it. The selftest makes a draw's record, makes
+  and seals an outcome part of three verdicts (one of each), reads the whole record back by the draw's own reader with
+  the signature checked, and in the form that has the pay path carries it through 8l.9's claim maker. **VD-I1 (round
+  976):** a PASS is never given to a member with an answered message nobody of its kind from another network compared.
+  **VD-I2:** an outcome part's three counts are the counts of the verdicts it was made from. **Why nothing is wired, as
+  read in the code:** the head keeps for a member its matches, its confirmed answers and its mismatches, not the count of
+  the messages it answered, so "every answered message compared" cannot be told at a decoy's end; a block's class is
+  HS3.4d's vector (a forced or drawn decoy's members are his given ones); "how judged" beyond a live checker is HS3.5c's.
+  A verdict written without them would be an invented record, and the ledger pays and withholds on it. So the head's
+  claim (8l.9) is still called by the test one-shot alone.
+- **The Mac's package of mt-block (round 976; open items G.6 and G.35 (a); WRITTEN, NEVER RUN ON A MAC).**
+  tools/mt-block/mac/pack-block-mac.ps1 named nine files and was stale since round 615. It now follows mt-block.cpp's own
+  include closure (every quoted include that resolves beside the including file, through tools/mt-dir, tools/crypto and,
+  when the pay path is asked for with -Pay, tools/ledger's one header), takes Monocypher's C file and blst's sources with
+  their licence, and its NEW `-List` prints the closure and writes nothing. tools/mt-block/mac/build-block-mac.sh
+  compiles Monocypher and blst as C (blst from its portable C, __BLST_NO_ASM__, as build-linux.sh: the vendored folder
+  holds the Windows assembly alone; blst's assembly for the Mac, build/assembly.S with build/mach-o/ and build/elf/ of
+  the same blst v0.3.17, is a download that was not made: the draw's check is slower without it, nothing else), then
+  mt-block.cpp with MT_BLOCK_WITH_FAKE and MT_DRAW_BLST, and with MT_NO_PAY when the package holds no ledger header; it stops when the selftest does not say the
+  package's version or holds a WRONG line. Neither script has run on a Mac: its first build there is owed, through the
+  lab's control port or a command the owner pastes, with his word. tools/mt-block/mac/build-mac.sh (round 169) stays
+  where it is, stale, until that build passes (decision 248 (g)).
 
 ## 8r. The own run in one context (tests owed 309 and 312; decision 264 (4); round 835: specified and its code written; round 837: amended before its build, built and its cases run); the experts on the card (decision 268, tests owed 314; round 846)
 
