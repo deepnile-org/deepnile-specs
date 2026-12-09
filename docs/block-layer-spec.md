@@ -3806,6 +3806,10 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   whole, and the head says `XC claim: N bytes: over the 1,756 a bundle carries today; it waits in its file for the larger
   carriage (economy-protocol-spec 17.2)`. What the node does with it until that carriage exists is the node's. An item above
   65,535 bytes (a record of more than 180 full witnesses) has no place in an exams' part at all and is not written, said.
+- **(round 979) Which channels a head's claim names, and a count's time against its record's.** The ledger's round L10
+  gives back a decoy's paid channels by the ids its claim names (economy-protocol-spec 21.3): the head names every
+  channel of the decoy's sessions on which it signed a count, and never changes a count's time for a decoy: 8q, "What
+  the ledger's round L10 asks of the head".
 - **What is NOT built, and why (found in the reading, round 972): the head's own call.** A head of today makes an exam's
   record as its draw part alone (8p: sealed when the draw is known, kept as a `.exd` for a "yes"). Nothing makes the outcome
   part (8n gives its bytes; no code calls its maker) and nothing gives a decoy's members a verdict: a decoy's end says "the
@@ -3973,6 +3977,19 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   that cannot be read would let a damaged file stop a member's work; the next readable list decides). The file changed
   back (the ticket no longer listed) after the end: the session is over; a new join shows a ticket again. A member with two
   sessions under one ticket: each ends at its own next count.
+  **(round 979) The list not readable after the channel opened, case by case** (the behaviour is round 978's; the text
+  is completed). (a) Over 1 MB, or a read that fails while the file is there (another program holds it; the disk's
+  error): the look after a kept count answers "not known", **the channel goes on** and one look is made again after
+  the next kept count; the member says nothing a count (no line: a damaged file would write one a count). (b) The
+  file gone after the channel opened (the node writes it beside and renames: a reader never sees none between two
+  lists; gone means removed): as no list: nothing is denied. (c) A list read whole whose lines are not ids: those
+  lines are skipped (8l.12); the rest decides. (d) The list readable again and naming the ticket: the channel ends
+  at that count (WC-I11 from that count on). Why (a) is not "end the channel": the member's own node's folder is
+  trusted as rules.txt is, but a file that cannot be read says nothing about THIS ticket, and ending every live
+  channel of a member on a file's damage would let one bad write stop its work; what the member may have served on
+  a ticket that was denied meanwhile is bounded by its bound (8l.2) and judged by the ledger, which holds the list.
+  At a JOIN the same file takes no ticket (8l.12): there nothing was served yet and refusing costs nothing. **WC-I12
+  (round 979):** a list that cannot be read ends no channel and opens none.
 - **WC-I11 (round 978):** a member serves no step on a channel after the count at which its folder's list named the
   channel's ticket. **Not changed:** what a member computes, a head's side (it reads no list), a session with no channel.
 - **Test (written, not run):** WC13 and WC13n (suite/test_inlog.py's second part): a member with a counted session; the ticket's id
@@ -6372,8 +6389,10 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   a pending entry's plan is drawn (c3b2a (3)): the registry is first brought to his active clusters (`sync` for both kinds:
   as many active decoy projects and openings as he has active real clusters of each kind, at most 64, none while he has
   none); then four uniform numbers are drawn, always four, from a generator of the projects' own, seeded from the system's
-  random bytes at the process's first draw (the decoys' generator is seeded with a fixed number, c3b2a's named shortcut,
-  and is never touched by this part: a registry's ids and seeds drawn from it would be guessable; with no random bytes
+  random bytes at the process's first draw (the decoys' generator is never touched by this part. **(round 979)** Round
+  976 wrote here that it "is seeded with a fixed number": a misreading. The number 786 is its constructor's value
+  alone; c3b2a (1) seeds it again at the process's first pause, before its first draw, from the system's random
+  device, or from MT_BLOCK_EXAM_SEED in a test: "The decoys' generator and the number 786" below; with no random bytes
   from the system the plan carries no project and no opening): with the chance of his share of
   conversations with a system text (the figures' `s system`) the plan takes one active project, drawn by weight; with the
   chance of the **repeat share** of his first turns it takes one active opening. *The repeat share, the lane's reading:*
@@ -6471,7 +6490,7 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   |---|---|---|
   | HS3.5a | the verdict on counts and the outcome part as pure functions; then, at a decoy's end, the head's count for each stranger block's examinee of the messages it answered, those a member of its kind from another network compared and those that differed; the outcome part appended to the draw's record; the head's claim called (8l.9) | SX19's verdict rows |
   | HS3.5b | I21's real checker share in a decoy with the lead's prompt (every stranger block by its class vector: HS3.4d's) | SX19 |
-  | HS3.5c | a second reading: the block's input rows kept as sent, its reader chosen off X_host, the examinee's and the decoy's members' networks, the recorded steps fed at the recorded pace, its own checker; the mark M_READING | SX21, SX33 |
+  | HS3.5c | a second reading: the block's input rows kept as sent, its reader chosen off X_host, the examinee's and the decoy's members' networks, the recorded steps fed at the recorded pace, its own checker; the mark M_READING; (round 979) the reading NOT BUILT; the states its outcome passes through are: "The outcome's resume states" below | SX21, SX33; SX19d to SX19g |
   | HS3.5d | the third reading in one of four; DNEX3 (an EXEV of two conversations' votes), or DNEX4 (8l.10) in its place, the integrity spec's to say; the mark M_FAIL; G.8 (c)'s idle verification on this evidence path | SX21's third rows |
 
   **HS3.5a's pure part, as built** (mt-proj.h): **the verdict** `verdict_of(answered, compared, mismatched, outvoted)`:
@@ -6517,7 +6536,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   which alone does the file work and the signatures; his thread writes one line in the decoy's log and goes on. At
   "CLOSED: a planned process break" nothing is written: the outcome part is the decoy's end's, and a decoy that is to be
   resumed has not ended (the resume is HS3.4d's; until it is built such a decoy's record gets no outcome part and its
-  claim is never made: named, the head's own cost). A decoy that never joined, or whose prompt was not handed over
+  claim is never made: named, the head's own cost; **(round 979)** its counts are kept now, in the state OPEN, and judged
+  at its life's end: "The outcome's resume states" below). A decoy that never joined, or whose prompt was not handed over
   ("PENDING: ..."), has no end to record. A forced test decoy (MT_BLOCK_TEST_DECOY) has no draw and no record: nothing.
   (3) **The judgement** (pure: `xo_judge`, proved by the selftest's line "(round 978)"). *A session's class* by the rule
   the commitment uses for its strangers (8p; endc_send): own (2) when the open marks its address own or its card's reach
@@ -6541,7 +6561,9 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   (the session's number and port, its counts, its verdict: no key, no text), the blocks' classes and judgements, the
   record's path and size, the claim's line.
   (5) **The claim.** Only when the record was written, the form has the pay path and MT_BLOCK_ECONOMY is on with its
-  folder (8l.7): `mtxc::claim_make` from the new record, the head's key, the judged members' channels (16 at most) and
+  folder (8l.7): `mtxc::claim_make` from the new record, the head's key, the judged members' channels (16 at most;
+  **(round 979)** every channel of the decoy's sessions that a count was signed on, whoever its member: "What the
+  ledger's round L10 asks of the head" below) and
   the verdicts by key; then `mtxc::hand_claim` writes `claims/<EPOCH>/<ID>.xc` (8l.9). Every refusal of the claim maker is
   a line ("OUTCOME: no claim: <why>") and no file: more than 16 channels or members, a claim the ledger's reader would
   refuse. With the economy off: "no claim: MT_BLOCK_ECONOMY is off"; in the form without the pay path: "no claim: this
@@ -6562,7 +6584,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   part's counts hold (the claim maker's own check). **OUT-I5:** his thread does no file work and no signature for an
   outcome part.
   (8) **Named limits.** The trust file's count of exams passed is not raised by a decoy's PASS here (the one-shot exam
-  raises it: it would move the head's later choices; with HS3.5b's review). A FAIL's evidence (EXEV, EXRW) is the
+  raises it: it would move the head's later choices; with HS3.5b's review; **(round 979)** read again and left so:
+  "Round 978's three small points" below). A FAIL's evidence (EXEV, EXRW) is the
   outvote's own, as before. The exams.log of design 3.8 is the decoy folder's outcome.txt here. A session's earlier
   channels are kept only from the switch's on. Verdicts wait for no vote (above).
   (9) **Cases (written, not run).** SX19a: a drawn decoy of one block with two members given as plain addresses (a
@@ -6648,13 +6671,225 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   disk, the owner's rights), a conversation of one block that feeds them at the recorded pace, its reader chosen off
   X_host and the decoy's members' networks (HS3.4b's rule serves it), and the marks M_READING; not built: a round of its
   own (it adds a kind of conversation to head-serve). Until it is built "how judged" is 0 or 1 and an uncompared message
-  is a VOID. **HS3.5d:** the third reading comes after HS3.5c; **its evidence's form is a decision** (DNEX3 as design
+  is a VOID. **(round 979)** The reading is still not built; what its outcome needs to wait for it is ("The outcome's
+  resume states" below). **HS3.5d:** the third reading comes after HS3.5c; **its evidence's form is a decision** (DNEX3 as design
   3.8 names it, or DNEX4 of 8l.10 in its place): the integrity spec's owner decides, nothing is built on either.
   **HS3.3e4, a lost member's replacement under the stall fit:** the fit must hold "for its join and feed" (design 4);
   the feed's time is the line's (the rows of the whole decoy so far over the head's uplink), and the fits read the line
   only with c3b2b and HS3.3d2 (`uplink_net_kbit` on a real line: a measure of the link's lane). **Stopped at that
   measure.** Until then a member lost ends the decoy as today. **HS3.3e5:** "the lab's candidates" are HS3.4b's pick
   when the open gives no cards (3); "one stranger block" needs each block's class (HS3.4d's vector).
+- **What the ledger's round L10 asks of the head (round 979; economy-protocol-spec 21.3, 21.5; open item G.30 (i); mt-block
+  v2.244; BUILT, NOT RUN).** Read in the ledger's header (never edited from this lane): a claim of type 1 that is taken
+  with its draw verified is kept with **the decoy's channel ids**; at each close a paid channel is given back to the head
+  by the pool when (i) a kept claim names its id, (ii) its receiver is the claim's head and (iii) **its count's time is
+  at or after the record's time** (the count's seconds against the record's t in whole seconds; the count is the
+  channel's highest sequence). All of it behind `MT_BLOCK_EXAM_OUTCOME=1` (round 978's lab switch) and, for the claim,
+  MT_BLOCK_ECONOMY.
+  (1) **Which channels the claim names.** Round 978 named the channels of the JUDGED members alone (stranger-class
+  sessions that showed a key). The ledger's rule is every channel the decoy cost its head: a channel at an own or a
+  friend's device that held a ticket is paid as any (8l.2) and stayed the head's cost for good. Now: **every channel of
+  every session of the decoy on which the head signed a count**, whatever the session's class (`XoOut::all`; the ids
+  rising, each once). A channel a session opened and no count was signed on is left out and counted in a line (nothing
+  was paid on it: a member can submit no count its head did not sign). More than 16 such channels: the claim maker
+  refuses as before ("more than 16 channels": no claim, the record's outcome part stands; named: a decoy across many
+  midnights or many half-used tickets).
+  (2) **A count's time and the record's time.** A decoy's sessions are opened after its draw was made, and the draw is
+  made after the record's time (the commitment's, 2.8), so with one clock that does not go back every count of a
+  decoy's channel is timed after the record's t. It fails only when the head's clock went back between the commitment
+  and a count (a correction of the system's clock, the owner's hand; in the lab MT_BLOCK_TEST_CLOCK_MS, which moves the
+  commitment's clock and not the counts'). **The head never writes a count's time otherwise than its clock** (DCT-I1): a
+  decoy's count timed "the later of the clock and the record" would stand still while the clock catches up, and a member
+  that sees a count's time stand still knows a decoy (E8) and the second of its draw's commitment. Instead the head
+  **keeps**, on a decoy's session alone, the time of the last count it signed on each channel (`xo_ct`: written where a
+  T_WCOUNT is queued, a roll's final count and the BYE's final count too; read by nothing that is sent), and the helper
+  compares each with floor(t / 1000) of the record: a channel whose last count is before it gets one line, `OUTCOME:
+  the channel HHHHHHHH.. of member N: its last count is timed S s before its record's time: the ledger gives nothing
+  back for it (the head's clock went back; economy-protocol-spec 21.3)`. The channel **stays in the claim** (it is the
+  decoy's; the ledger's own rule then leaves it the head's cost and its commitment an answer).
+  (3) **Failure cases.** No channel with a signed count (no ticket held; the economy off at the members): the claim
+  names none; the ledger takes it as an exam and gives nothing back. A session whose channel is known and whose counts
+  hold no time (none was signed): left out, counted. The claim written after its epoch's bundle went (a decoy that
+  ends days after its draw: the claim's epoch is its record's day): the file is written into that epoch's folder all
+  the same; whether the node sends a late item, and whether the ledger's late epochs still take it, are the node
+  lane's and the ledger's (named, not solved here). The public form: no channel is known (the stub), no claim is made.
+  (4) **Invariants.** **DCT-I1 (round 979):** no count's time is changed for a decoy: every count carries the head's
+  clock at its signing, in every conversation. **DCT-I2:** a claim names only channels of its decoy's own sessions on
+  which this head signed a count. **DCT-I3:** `xo_ct` is written on a decoy's session only, and only with the switch
+  on; nothing sent reads it.
+  (5) **Cases.** The pure rule is in the selftest's line "(round 979)" (an own-class session's channel named; a channel
+  with no signed count left out; a count one second before the record's second said, one at it not). **NOT WRITTEN,
+  owed and named:** SX19h, a drawn decoy whose member holds a ticket (its claim's file names the member's kept count's
+  channel) and SX19i, the same with MT_BLOCK_TEST_CLOCK_MS an hour ahead at the head (the line, the channel still
+  named): they need test_wc.py's tickets inside test_exams.py's served conversation, a frame no case has yet.
+- **The outcome's resume states (round 979; open items G.36 and G.30 (i); mt-block v2.244; BUILT, NOT RUN; behind
+  `MT_BLOCK_EXAM_OUTCOME=1` as all of the outcome).** *What this is and is not:* the table's HS3.5c, the second reading
+  ITSELF, is not built (the paragraph above). What is built is what an outcome needs to live past the process that
+  judged it: round 978's helper held a decoy's counts in memory alone, so a process that ended between the judgement
+  and the record, or between the record and the claim, lost the outcome (a record without its part, or a part without
+  its claim, for good), and a decoy closed at a planned process break lost its counts. A record gets one outcome part
+  (OUT-I3), so the part must also be able to WAIT (for a resume today; for its last reading when HS3.5c is built): the
+  states below are that wait's.
+  (1) **The state file.** `outcome.keep` in the decoy's folder (the evidence folder's rights), text, written whole under
+  a name of its own process and renamed over: line 1 `DNXK1 STATE ID C16 JROUND TURNS BLOCKS END DRAWN_AT PROC WROTE`
+  (the state, 1 to 4; the decoy's id, 16 hex; its draw's c16, 32 hex; the round of its first join; its turns; its
+  blocks; its end, 1 to 3; its pending entry's drawn-at in ms; the writing process's mark, 16 hex, random a process;
+  the writing time, unix s); one line a session `s BLOCK ID PORT CLASS KEY|- OUTVOTED CHECKER ANSWERED COMPARED
+  DIFFERING CHANNELS` (the three sets as numbers joined by commas, or `-`; the channels as `32 hex:the last signed
+  count's time`, 0 for none, joined by commas, or `-`); in state 4 one line `w WHY`; the last line `end HEX`,
+  BLAKE2b-256 of every byte before it. It holds members' public keys and channel ids, as the draw's record does; no
+  text, no row, no key of the head.
+  (2) **The states.** **KEPT (1):** a decoy's end, its counts on disk, nothing signed. **OPEN (2):** a planned process
+  break: its counts on disk; the decoy has not ended. **RECORDED (3):** the record holds the outcome part. **DONE (4):**
+  its claim's file is written, or nothing more will be (why, in its `w` line). Moves: none to KEPT or OPEN at the
+  retire; OPEN to KEPT when its decoy's life is over (7 days from its entry's drawn-at: design 2.8) and nothing resumed
+  it; KEPT to RECORDED when the record with its part is renamed over the old one; RECORDED to DONE at the claim's file,
+  or at a "no claim" whose reason will not change in this state (the form has no pay path; the economy is off; the
+  claim maker refuses); KEPT to DONE when no outcome part can be made (no record, another head's, a "no", a block with
+  no session, another outcome part there). No state goes back.
+  (3) **The helper's order** (one function, `xo_run`, for a fresh end and for a resume). The state file first (KEPT or
+  OPEN), then the judgement (pure, from the file's counts: the same verdicts in any process), then the record (round
+  978's steps; its temporary file under the process's own name), then the state RECORDED, then the claim, then DONE.
+  Each step is the same function of the state file, the record and the head's key, and an Ed25519 signature of the same
+  bytes by the same key is the same bytes: a step done twice gives the same file.
+  (4) **A later process.** At head-serve's first pause, where the decoys from the draw are made ready (c3b2a (1); never
+  before his first answer), with the switch on: his thread starts ONE helper thread; it lists the folders of
+  `{evidence}/decoys` (4,096 at most), reads each `outcome.keep` and takes up every state 1, 2 or 3 that this process
+  did not write and that was written more than 120 s ago (another live process's helper may be on a younger one). From
+  KEPT: the judgement and the record; **a record that already holds the part this state would make** (its c16, this
+  decoy's id, the three counts, the blocks' number) holds the part a process wrote before it ended: taken as RECORDED,
+  not written again; one that holds another part: DONE, "another outcome part", no claim (OUT-I3). From RECORDED: the
+  claim (its file's name is its content's hash: written again it is the same file). From OPEN before its life's end:
+  nothing (no line; it waits for the resume, HS3.4d's, which will read this file and add its processes' counts); after
+  it: "OPEN past its decoy's life and not resumed: judged on what was answered", then as KEPT, its end 1 (round 976's
+  reading: a planned process break ends as "done"), its processes 1.
+  (5) **Failure cases.** The state file cannot be written at the retire: said in outcome.txt; a decoy's end goes on in
+  this process as round 978's (nothing to resume); a process break's counts are then lost as before round 979, said. A
+  state file that does not read (cut, changed, its last line's hash wrong, its id not its folder's name): left as it
+  is, counted, never judged from. The record's rename fails: the state stays KEPT and a later process tries again. The
+  claim's file cannot be written (the folder gone, a full disk): the state stays RECORDED and a later process tries
+  again. The economy off at the moment of the claim: DONE with "no claim: MT_BLOCK_ECONOMY is off"; **turning the
+  economy on later makes no claim for an old DONE** (named: else every start would read every old state again). The
+  record moved away by hand: DONE, "no record of its draw" (pruned it cannot be: 30 days against an OPEN's 7). Two head
+  processes on one evidence folder: each skips the other's young files; if both work one state, both write the same
+  bytes under temporary names of their own. The process ends while the resume works: its scan stops between two
+  folders (run_head joins its helpers); a step in work ends as (3) says. More than 4,096 decoy folders: the rest are
+  not read in this process (named; the folder's own cleaning is not built: design 3.8's "kept until its last reading
+  is judged").
+  (6) **Why the person's answer and wait cannot move.** With the switch unset: no file, no thread (OUT-I1 as before).
+  With it on: his thread's part is round 978's copy under the lock and one thread's start at his first PAUSE (he is
+  reading); every file, hash and signature is a helper thread's (OUT-I5 as before). No engine, socket or context is
+  touched by a helper; nothing a helper writes is read by a send.
+  (7) **Invariants.** OUT-I1 to OUT-I5 as round 978's. **OUT-I6 (round 979):** an outcome's state never goes back, and a
+  DONE is never worked again. **OUT-I7:** a record's outcome part and its claim are the same bytes whichever process
+  makes them (the state file's counts, the record, the head's key: nothing of a clock or of chance enters). **OUT-I8:**
+  nothing is judged from a state file whose last line does not hold. **OUT-I9:** an OPEN outcome is never judged before
+  its decoy's life is over.
+  (8) **Named limits.** OPEN waits its whole 7 days because no resume is built: its claim then comes at or past the
+  ledger's late epochs and may be dropped whole (the verdicts with it): the wait ends with HS3.4d's resume, not before
+  (judging it earlier would judge a decoy that may still be resumed once the resume exists; left as the design has
+  it). A "no claim" is final. The state file is never removed by the head (the decoy's folder's life is its own). On a
+  resume from RECORDED the verdicts' lines are not written to outcome.txt a second time; from KEPT they are.
+  (9) **Cases (written, not run; test_exams.py).** SX19d: SX19a's run: the decoy's folder holds outcome.keep in state 4
+  with two session lines and its `w` line. SX19e: the same, then the file set back to KEPT as another process would have
+  left it (its mark and time changed, its last line made again) and a later process of one turn: outcome.txt says "taken
+  up by a later process from its state KEPT" and "holds this outcome part already", the state is 4, the record's bytes
+  are those before (OUT-I3). SX19f: SX19c's run, the file set back to RECORDED, a later process with the economy on:
+  "from its state RECORDED", the claim's line a second time, its file there. SX19g: the file set to OPEN with a drawn-at
+  of now: a later process writes nothing and the state stays 2; then with a drawn-at 8 days back: "OPEN past its
+  decoy's life", the state 4.
+- **Round 978's three small points, settled in the text (round 979; no code).**
+  (1) **A stranger session that showed no key** is counted and not named (the judgement, HS3.5a's wiring (3)): its
+  block's class is a stranger's, it gives its block no "live checker" mark, it gets no verdict and no place in the
+  claim, and outcome.txt says how many there were. Kept so: a verdict names a device by its key (the claim's key hash,
+  8l.9), and a session that showed no key holds no channel (WC-I10), so nothing is paid or withheld on it. **OUT-I10
+  (round 979):** no verdict and no claim entry is ever written for a session that proved no key. (Named: a block whose
+  only strangers showed no key is "not judged"; in a release every member shows its key to a head that names itself.)
+  (2) **The trust file's count of exams passed is not raised by a decoy's PASS.** Read again: design 3.8 lists the
+  trust file among the records head-serve keeps and says nowhere that a decoy's PASS adds to it; the one-shot exam's
+  rule (integrity-spec 9.6) is the one-shot's. The count is read by the head's later choices of members (I22's order),
+  so raising it from decoys would make which member serves a person depend on his head's decoys: a decision of the
+  design's owner, with HS3.5b's review, and under the stop rule nothing to build without his word. **No code.**
+  (3) **denied.txt not readable after a channel opened:** 8l.13's failure cases, completed there (WC-I12): the channel
+  goes on; the behaviour is round 978's.
+- **The decoys' generator and the number 786 (round 979; no code but a comment).** Round 976 reported the decoys'
+  generator "seeded with the fixed number 786". Read line by line: `dk_g(786)` is the object's construction (786 is the
+  number of the round that wrote it); c3b2a (1) seeds it AGAIN at the process's first pause, at the moment the decoys
+  are made ready, from MT_BLOCK_EXAM_SEED when a test gives one, else from 64 bits of the system's random device; the
+  generator's users (a plan's draw, a decoy's language and its turns' texts, the continue drawn at a cut) are reached
+  only from a candidate's listing or a drawn decoy's answer, both after that moment (a process that is not ready lists
+  nothing and starts no drawn decoy). So no draw ever comes from 786, no suite case can rest on it, and there is
+  nothing to replace. **Named, as it is:** the seed is 64 bits of the system's random device (the projects' generator
+  takes 256 bits of the system's random bytes); a decoy's texts are its head's own conversation, made from the seed
+  file, so what a longer seed would add is that a member which saw many decoys of one head in one process could not
+  search the seed; widening it changes no person's answer and no test (the test seed stays): left for the design's
+  owner to ask for.
+- **The idle exam: its design (round 979; economy-protocol-spec 5.2, 5.4, 21.5; decision 167 (4); DESIGNED HERE, NO
+  CODE).** The ledger's round L10 takes a claim of type 2 when its verifier says the record's idle draw holds (its
+  facts' last field); mt-block's verifier has no such word because mt-block has no idle exam: design 2.4 and 2.7 keep
+  d's bytes 16 to 23 "for d_idle" and say no more. This is its design for the block layer. Nothing of it is built, and
+  four points of it are other lanes' or the owner's to settle first ((9)).
+  (1) **Who draws, and when.** Only the head of a served conversation, from the ONE draw it already makes at the end
+  of answer 1 of a real process (2.7): no new commitment, no new message, no new beacon round. With d that draw's
+  value, **an idle exam follows when u64le(d[16..24]) < T_idle**, T_idle = floor(p_idle x 2^64 / 10,000), p_idle in
+  ten-thousandths from the ledger's parameters of the epoch the record names (the rules' `exams.idle_draw_bp`, META's
+  p_idle; a record that names no epoch, or parameters that give none: no idle draw). Bytes 16 to 23 are independent of
+  bytes 0 to 7 (the decoy's) under the hash, and no member can foresee either (2.1). So only heads with real users
+  examine (economy-protocol-spec 5.4: a device that only examines does not exist), and an idle exam is never started
+  by a timer, by a head's wish or because a device looks idle.
+  (2) **One exam a draw.** The ledger knows an exam by (head, conv, c): one record, one outcome part (OUT-I3), one
+  claim. When the decoy's draw says yes, the record is the decoy's and no idle exam follows, whatever bytes 16 to 23
+  say; when it says no and the idle draw says yes, the record is kept as a "yes" with **result 2** (today: 1, a decoy;
+  a "no" keeps nothing) and its exam is the idle one; its claim's type is 2. The record's bytes are otherwise 2.8's.
+  (3) **What an idle exam is.** A decoy as every other (8q whole: PENDING, his pauses, the slots, parked at his op,
+  judged on what was answered: nothing of it runs while he is answered, by the same code), with one difference, in the
+  choice of ONE member: the lead of one stranger block, drawn by the head's own random among that block's candidates
+  that are **idle** and that this head has not examined in the last hour (the head's own memory of its exams by key;
+  lost at a restart: named). Every other member (the other blocks, I21's checker of another network, a replacement)
+  is chosen as for any decoy (HS3.4b's rule: off X_host and its strangers' networks). The examinee cannot tell it from
+  real work (E1, E8).
+  (4) **When a device is idle.** By its own signed card, as the head's view holds it at the decoy's start: every place
+  free (the card's free places equal its places: 8's "free") and the card not ended. It is the member's own word, a
+  card's age late; the head cannot prove it and does not need to: what a device gains by saying "idle" falsely, or by
+  staying idle to collect exams, is bounded by the ledger's cap for a device and a day (IDLE_EXAM_CAP, ECO-I25), and a
+  head gains nothing by calling a busy device idle (the pool gives back the same cost under the same cap). A candidate
+  whose card shows no free count: not idle.
+  (5) **What the verifier says** (`mt-block draw-verify`'s computation, and the ledger's idle word from it). Idle is
+  true only when ALL hold: the record verifies as today (exit 0, or 7 as the ledger takes it); its result byte is 2;
+  the parameters of the record's epoch give p_idle; u64le(d[16..24]) < T_idle with d computed again from the record;
+  u64le(d[0..8]) >= T_p (the decoy's draw said no: else the record is a decoy's and its type is 1). Nothing of "the
+  examinee was idle" is verified: it cannot be ((4)), and the cap is its guard. A verifier built before this computes
+  the result as "decoy or not" and finds a result of 2 different (exit 4): the ledger drops such a claim, so no older
+  build takes an idle exam by mistake.
+  (6) **The outcome and the claim.** The outcome part as any decoy's (HS3.5a's wiring, the resume states); the claim
+  of type 2 names the decoy's channels as "What the ledger's round L10 asks of the head" (1) says; the ledger gives
+  back under IDLE_EXAM_CAP for the examinee device and the epoch, the excess the head's cost (21.5, as built there).
+  (7) **Failure cases.** No idle candidate of any stranger block at the decoy's start: the exam is not run as an idle
+  one and not run at all (never another member under an idle exam's name): its entry is PENDING again and ends with
+  its 7 days, counted "no idle candidate". The chosen device refuses the join (BUSY, NO_ROOM: it was not idle): no
+  fault, the entry PENDING again, that device not drawn again for the hour. The examinee takes real work during the
+  exam: nothing (it is judged on what it answered). No p_idle held by the head at the draw: no idle draw in that
+  process (counted), never drawn later (SX-I2: never a second chance). Both draws yes: the decoy alone ((2)). A head
+  that claims type 2 for a record of result 1, or type 1 for a result of 2: the verifier's word does not fit the
+  claim's type and the ledger drops it. A head that examines one device again and again: its hour rule is its own and
+  not provable; the cap by device and day bounds the pay (named for the economy: a bound by head and examinee, if it
+  is wanted).
+  (8) **Invariants (for its build).** **IDLE-I1:** an idle exam exists only from a real answer's draw of a real
+  process; no other path starts one. **IDLE-I2:** its draw reads d's bytes 16 to 23 and p_idle of the record's epoch,
+  and nothing a head can choose after its commitment. **IDLE-I3:** one draw gives at most one exam; a record's result
+  is 1 or 2, never both. **IDLE-I4:** an idle exam obeys every rule of a decoy: nothing of it runs while the person
+  is answered, and his op parks or closes it as any decoy (CO-I, SL-O). **IDLE-I5:** the verifier says idle only from
+  the record's own bytes and the epoch's parameters, never from a head's word. **IDLE-I6:** with no p_idle given
+  (today: null in the rules) no head makes a record of result 2 and no claim of type 2.
+  (9) **What must be settled before a line of code (why this stops at the text).** (a) The record's result value 2 and
+  the verifier's word for it: the draw's format (8n) and suite/draw_verify.py, with the ledger's lane, which reads the
+  verifier's facts. (b) p_idle's path to a head: today the share's figures reach a head by the release's table
+  (MT_BLOCK_EXAM_SHARE) and the record names an epoch or 0; p_idle needs its place in one of them. (c) The card's free
+  count read as "idle", and its age: the directory's field. (d) The owner's: IDLE_EXAM_CAP and p_idle are null in the
+  rules; while they are, IDLE-I6 makes all of this unreachable. **Cases named for its build:** SX50a (a draw whose
+  bytes 16 to 23 are under T_idle and whose bytes 0 to 7 are not: a record of result 2, draw-verify says idle), SX50b
+  (both under: result 1, no idle exam), SX50c (no idle candidate: PENDING again, counted), SX50d (the examinee busy at
+  the join: no fault), SX50e (a verifier of before: exit 4), SX50f (his op during an idle exam: SX11's rows).
 - **The Mac's package of mt-block (round 976; open items G.6 and G.35 (a); WRITTEN, NEVER RUN ON A MAC).**
   tools/mt-block/mac/pack-block-mac.ps1 named nine files and was stale since round 615. It now follows mt-block.cpp's own
   include closure (every quoted include that resolves beside the including file, through tools/mt-dir, tools/crypto and,
