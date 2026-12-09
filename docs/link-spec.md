@@ -656,6 +656,24 @@ a door, or its port. This is part 2: the holder's card says it, and a dialer nam
   path without a space quoted and unquoted the same answer, and the four refusals. OWED and not written: a dial
   that goes through to a holder from a quoted path (it needs OP11's owed pair).
 
+### 15d. The lines of round 983: a look for a model's holders, the counting's two lines (round 983) (mt-node v9.8zd; round 983, 9 Dec 2026; directory-spec 10.17.5 and 3b.13e; BUILT, NOT RUN but the self checks)
+*The link's part is small: one option, three forms of control lines, all the program's token. Their rules are the
+directory's; they are listed here because 15b and 15c are where a program reads how a holder is dialed.*
+
+- **`--dir-look`** (no argument; with `--dir D`; OFF by default). It allows `dir holders MODELHEX FIRST LAST`
+  (directory-spec 10.17.5): the holders of a block of a model that nothing on this computer wants, found by a look
+  that ends by itself after 600 s. Without the option that form answers `bad: the look is not on (--dir-look)`; a
+  node before v9.8zd answers it `bad: dir holders MODELHEX`. A row's `card=holders/NAME.card` is a path under `D`
+  with a forward slash on every system; the program dials `dial "D/holders/NAME.card" store` (15b; quoted by 15c
+  when `D` holds a space). A look never puts a card in `--dir-cards` and never dials: the session exists only when
+  the program dials a row.
+- **`dir pay kinds relay`** and **`dir pay kinds directory`** (with `--pay-kinds`; directory-spec 3b.13e): the sums
+  of relayed bytes by relay and direction, and of directory answers by neighbour. Counting only: no count of these
+  kinds is signed or sent. `dir pay kinds` (three words) is round 980's line, unchanged (CTL-I7).
+- **Invariant. CTL-I7** every control line of v9.8zc that is not `dir holders` with five words answers in v9.8zd as
+  it did, with or without the two options; the two new four-word `dir pay kinds` forms answered the pay usage line
+  before.
+
 ## 16. Small mends of the status, the control port and a stream's count (mt-node v9.6r; open items G.28 (a), B.52 (c), (f), G.27 (bu); round 430, 27 Nov 2026; specified before its code)
 - **(a) The status's version.** Read in v9.6q: the status's block of the node's own figures says `VERSION v6.4` whatever the
   binary (v6's label, never changed since; the START line, EV1's `start` and the selftest say the right one). Now that line is

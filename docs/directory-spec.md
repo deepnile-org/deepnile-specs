@@ -3318,6 +3318,143 @@ of v9.8zb keeps its form and its answer; the one line whose TEXT changes is name
   OWED and not written: a ticket denied by a real ledger read back as a row and kept across a restart; an entry
   of the kinds 10 to 14 from a real ledger (its rules' pool on) read by its word.
 
+### 3b.13e Round 983: the counting for kinds 4 and 2, directory and relay work (round 983) (mt-node v9.8zd; round 983, 9 Dec 2026; open item G.30; 3b.13c's two designs; link-path-spec 8d; specified before its code; THE COUNTING BUILT, NOT RUN but the self checks; the signed counts' exchange NOT BUILT, and exactly what it waits for)
+*3b.13c built kind 3 and left kinds 2 and 4 as designs, because the node measured neither. This round builds the two
+MEASURES and nothing else: sums in memory, behind the same option `--pay-kinds` (OFF by default; its needs as 3b.13c
+(B)). No count is signed, sent or kept for these two kinds, no datagram is added, no number of the economy is decided
+(no rate, no cap, no worth). With the option off a node of v9.8zd counts nothing and is v9.8zc's (WK-I28).*
+
+**(A) Kind 2, relay work: the sums by relay and by direction.**
+- **What a relayed packet is, on the wire (link-path-spec 8d):** the sender gives its relay `MTR3F | to (16) | from
+  (16) | packet`; the relay sends the receiver `MTR3D | from (16) | packet`. The receiver's datagram is 16 bytes
+  shorter than the sender's. ONE unit is used for every sum here: **the bytes of the `MTR3D` datagram** (its UDP
+  payload), which the receiver sees, the relay sends, and the sender can compute (its `MTR3F` less 16).
+- **At an endpoint, by relay.** `in`: the `MTR3D` bytes that came from that relay for a session of ours, and their
+  number, added where the packet is taken (the relay's entry is the one the packet's source was already matched to).
+  `out`: for each relayed route (a partner through a relay), the `MTR3F` bytes given to that relay less 16 a packet,
+  and their number, added on the route's own entry where the packet is wrapped; a relay's `out` is the sum over its
+  routes, made only when the line is asked. Relays without keys (the lab's `MTR1`) are not counted.
+- **At a relay, by pair and by direction.** A pair's place (8d's `RmPair`) gains two sums and two numbers: the
+  `MTR3D` bytes it sent TOWARD each of the two ids. They are added inside the pass (`rm_pass`) at the one place a
+  packet is charged, for a packet sent at once and for one that waited in the pair's queue alike; the direction is
+  read from the packet's own `from` id (16 bytes compared with the pair's first id). A pair's place is given back 10
+  s after its last packet (8d); with the option its sums are then folded into a table by the pair's two ids (256
+  pairs; the one silent longest leaves), so a pair that comes back goes on from its sums.
+- **Nothing is put in the path of relayed data (speed first).** With the option ON a relayed packet costs: at the
+  endpoint two integer additions on an entry already in hand; at the relay one comparison of 16 bytes and two
+  integer additions on the pair's place the pass already holds. No byte of the packet is copied or read beyond its
+  header's id, nothing is allocated, no table is searched, no lock, no system call, no timer, and no packet waits
+  for a count: the pass's answer (send now, queue, drop) is computed before and is not read by the counting. The
+  fold happens in the sweep that already runs four times a second, outside any packet. With the option OFF: one test
+  of a flag a packet (WK-I29).
+- **What is said.** `dir pay kinds relay` (the program's token; `err pay kinds: not on` without the option; `dir
+  pay`'s own refusals first):
+  `KRELAY side=endpoint relay=KEY8|- in=BYTES in-n=N out=BYTES out-n=N` a relay this node sent or received through
+  (KEY8: the first 4 bytes of the relay's relay key in hex, `-` when it gave none; 16 rows at most, in the node's
+  table's order);
+  `KRELAY side=relay pair=ID8-ID8 to-second=BYTES to-second-n=N to-first=BYTES to-first-n=N` a pair this node
+  relays or relayed (the two ids' first 4 bytes, the smaller id first; `to-second`: sent toward the second id; 16
+  rows at most); then `ok`. No address is ever said.
+- **NOT BUILT: the tie to a device key and the count's exchange; what each waits for.**
+  1. **No signed object ties a relay key to a device key.** A count's worker is a device key (economy-protocol-spec
+     17.1). An endpoint knows its relay by address and RELAY key; a member's card names its relays so too (link-path
+     -spec 19a: address, port, relay key); a relay's own card says its offer in field 14's four bytes and no relay
+     key. 3b.13c's line "a relay taken from a member's card has a device key" does not hold in the code: it has the
+     MEMBER's. The tie needs one of: (a) a new card field, the relay key, signed with the card by the device key;
+     (b) a statement over the relay's door, signed by the device key, that names the relay key. Either is a new wire
+     object: a DECISION, not made here.
+  2. **No session between an endpoint and its relay.** 3b.13c's design (a short contact by the relay's card, 0x78 on
+     it) needs (1) first: without the tie the session proves a device key that nothing binds to the relay the bytes
+     went through.
+  3. **Whose sum bounds whose.** With (1) and (2): the endpoint signs `in` of one relay; the relay checks it against
+     `to-X` of the pairs whose X is the endpoint's id. An endpoint's id is its link key's id: one for all its
+     sessions, so the relay's sum toward that id over ALL pairs is the bound. Both sides lose their sums at a restart
+     (kind 3's named limit (2), and its retire rule, apply as they are).
+  4. The header's clock for a relay count (every 16 MiB or 60 s) is the ledger's; nothing here uses it.
+
+**(B) Kind 4, directory work: the sums by neighbour, inside the directory's core.**
+- **Where.** `tools\mt-dir\dir-proto.h`, class DirNode: every frame a core sends leaves through one function and
+  every frame it takes enters through one. With the counting on (the host's `set_kcount`; mt-node sets it on every
+  core with `--pay-kinds`) each frame of the core's own swarm is looked at once at those two places. The emulator
+  never turns it on.
+- **An ask and its answer** (five classes; the frame types of 5.1, 5b, 5c):
+
+  | class | the ask | its answer |
+  |---|---|---|
+  | 1 | WHO 0x36 | WHO_CARD 0x37 |
+  | 2 | SAMPLE 0x34 | SAMPLE_REPLY 0x35 |
+  | 3 | OBSERVE 0x30 (until UNOBSERVE 0x33) | TOP 0x31, UPDATE 0x32 |
+  | 4 | SYNC_HASH 0x25 | SYNC 0x24 |
+  | 5 | GRAFT 0x22 | GOSSIP 0x20 |
+
+- **The answerer's rule (what it SERVED).** A frame of an answer's type sent to key K is ASKED when: classes 1, 2,
+  4, 5: it is sent inside the call that took K's ask of that class (the core makes these four answers there, by its
+  code: `who_in`, the SAMPLE's reply, the digest on a SYNC_HASH, the GOSSIP on a GRAFT); class 3: K's OBSERVE came
+  and its UNOBSERVE did not. Otherwise it is PUSHED (a GOSSIP by the eager push, a goodbye sent as an UPDATE to a
+  key that does not observe).
+- **The asker's rule (what it RECEIVED).** A frame of an answer's type from key K is ASKED when: class 1: its nonce
+  is one this core sent K in a WHO; class 2: a SAMPLE went to K and no reply was counted for it yet (one reply a
+  SAMPLE); class 3: this core sent K an OBSERVE and no UNOBSERVE since; class 4: this core sent K a SYNC_HASH within
+  the spread's own `sync_ask_s` (5 s: the very window in which the spread takes a SYNC); class 5: its id (40 bytes)
+  is one this core GRAFTed from K. Otherwise PUSHED.
+- **The sums, a neighbour:** `asked-in` (asks heard from it), `ans-out` and `ans-out-n` (ASKED bytes and frames
+  sent to it), `pushed-out` (bytes); `asked-out`, `ans-in`, `ans-in-n`, `pushed-in` the same the other way. A
+  frame's bytes are the frame as the core holds it (type 1, swarm id 8, body; mt-node: a card's real bytes; the
+  sealed datagram's overhead is the link's and not counted). Frames of another swarm id are not counted. NOT
+  counted, by choice: the swarm's own frames (JOIN, PING, SHUFFLE, EVENTS: membership is each member's own upkeep),
+  MPING and MPONG (the asker's own measure, 8 bytes echoed), the dial-back, a Q and its answer (raw datagrams: no
+  key).
+- **Bounds (memory, not economy).** 256 neighbours a core (the one heard longest ago leaves); the marks an asker
+  keeps are forgotten WHOLE when full (1,024 nonces, keys or sync marks; 4,096 graft ids), the house's way for such
+  marks: what was asked before then counts as pushed (it undercounts, never overcounts). mt-node folds a core's
+  sums into a table by neighbour (1,024 keys) before the core is made again (a new day's key, a block that becomes
+  held), so the sums outlive the core; they do not outlive the node.
+- **What is said.** `dir pay kinds directory` (the program's token; `err pay kinds: not on` without the option):
+  `KDIRSUM neighbours=N asked-in=N ans-out=BYTES ans-out-n=N pushed-out=BYTES asked-out=N ans-in=BYTES ans-in-n=N
+  pushed-in=BYTES`, then for the first 32 neighbours in key order `KDIR key=KEY8` and the same eight words (KEY8:
+  the first 4 bytes of the neighbour's directory key in hex), then `ok`.
+- **NOT BUILT: the count's exchange; what it waits for (each a decision 3b.13c's three lines do not make).**
+  1. **Which key is the worker and which the receiver.** A head observes under its DAY key (3a.1), a member answers
+     under its device key: the asker a member sees is a day key, which no ledger account knows. The receiver's
+     signature must be its device key's: either the head signs counts with the device key over a session that shows
+     it (which undoes what the day key is for), or the day card's proof is taken as the tie. A privacy decision.
+  2. **The amount's unit.** Bytes of frames as here, or of datagrams, or a number of answers; and whether PUSHED
+     bytes are ever worth anything (they are what keeps a swarm's cards fresh, asked by nobody).
+  3. **The two sides do not hold equal sums.** A datagram lost after the answerer counted it; an asker's marks
+     forgotten when full; a GOSSIP pushed to a key that also GRAFTed its id (ASKED at the asker, PUSHED at the
+     answerer). The first two keep the asker at or below the answerer; the third can put it above, and kind 3's
+     check (amount not above what was served) would then refuse an honest count: the check needs a tolerance or the
+     answerer must mark the id too. Not decided.
+  4. **The clock and the channel.** When a count is signed (kind 3 has the program's "a piece passed"; the
+     directory has no such event), for which unit of work (kind 3's channel is a model's part; a swarm is a
+     block's), and what a member with thirty neighbours signs each minute.
+- **Invariants.** **WK-I28** without `--pay-kinds` a node sums nothing of kinds 2 and 4, and its bytes on every
+  wire, its files and its older lines are v9.8zc's. **WK-I29** the counting of relayed packets adds no copy, no
+  allocation, no search, no wait and no drop to a packet's path; the pass's answer does not depend on it. **WK-I30**
+  with the counting on a core sends, takes, draws and times what it does with it off (**KC4-I1** in the core's own
+  words): the sums are read from frames, never written into one. **WK-I31** no line of this section says an
+  address; a key or an id is said by its first 4 bytes. **WK-I32** no count of kind 2 or 4 is signed, sent or kept:
+  `counts\` holds what 3b.13 and 3b.13c put there.
+- **Failure cases.** A relay that leaves the node's table (a card's relay unused for a minute, a relay forgotten):
+  its `in` sums leave with it (named). A route made again to the same partner: its `out` starts at zero (named). A
+  pair whose two ids are not 16 bytes (only the node's own selftest makes one): not counted. More than 256 pairs or
+  256 neighbours: the one silent longest leaves. A core turned from counting to not counting: its sums are dropped.
+  A node that starts again: every sum starts at zero.
+- **Tests (written, not run but the self checks).** The selftest's NEW line M983 (its counting part): the flag off
+  by default; a pair's two sums by the sender's id, from either end first, and none for an id that is not 16 bytes;
+  a pair's sums folded by its two ids in order, a second place of the same pair begun from the other end added the
+  right way round, the 257th pair takes the place of the one silent longest; the two lines' rows as text;
+  `dir::kcount_selftest` (**KC**): off and empty by default, a twin without the counting sends the same frames (a
+  WHO's answer, an observer's TOPs), a WHO's answer ASKED byte for byte, a WHO_CARD with a nonce never sent PUSHED,
+  the TOPs to an observer ASKED, at the asker a TOP from a key it observes ASKED and from another PUSHED, a frame of
+  another swarm not counted, turned off the sums gone. dir-emu's `--dir-selftest`: the line **KC**.
+  tools\mt-link\test\test_pay.py `--only kinds`: **PY35** (a home without the option: both lines `not on`; a home
+  with it: `KDIRSUM neighbours=0 ...` and `ok`, `dir pay kinds relay` `ok` alone, `dir pay kinds` as round 980's).
+  OWED and not written: two homes through an emulated relay with the option on (the endpoint's `in` equal to the
+  relay's `to-` sum for its id, the sender's `out` not below it); a head and a member in test_dirnet's frame (the
+  head's `ans-in` not above the member's `ans-out`); the relay's speed with the option on against off (8d's
+  measure, ten runs: WK-I29 is by reading until then).
+
 ## 4. Cards
 - **The fields:**
   - the device id and its public keys;
@@ -10786,6 +10923,8 @@ meeting points (who may announce it, its cap, its poisoning) and is NOT proposed
 holds the answer, and a want already reaches it.
 
 **10.17.3 The design, NOT BUILT: a look, a want with no head behind it (round 982).**
+*(round 983) BUILT since, behind `--dir-look`, as 10.17.5 says it exactly; where the two differ, 10.17.5 is the code.
+The text below is kept as round 982 wrote it.*
 - **The line.** `dir holders MODELHEX FIRST LAST` (today: `bad: dir holders MODELHEX`, which is how a program
   knows the form is absent). FIRST and LAST are a unit's layers from the program's manifest. The first asking
   starts a LOOK for that block and answers `ok 0 looking`; a later one answers 10.17.1's rows for that block
@@ -10830,6 +10969,126 @@ by `dir status`'s `DIRMODEL` lines; a line repeating them adds a third reader of
 that is NOT wanted the node holds no card (10.17.2), so (a) has nothing to read: its answer would be empty for
 exactly the models it was asked for. The need is 10.17.3's: a look gives the claimed holders of one block of a
 model, which is what (a) asked ("claimed" states). No `dir models` line is added, and none is planned.
+
+**10.17.5 The look, made exact and BUILT behind `--dir-look` (round 983) (mt-node v9.8zd; round 983, 9 Dec 2026; 10.17.3's design; specified before its code; BUILT, NOT RUN but the self checks; where this text and 10.17.3 differ, this text is the code).**
+*10.17.3 is the design as round 982 left it; this is what was built from it. Four things of the design changed in the
+making, each said where it stands: a core that passes between a look and a want is MADE AGAIN (10.17.3 said "the same
+object"); a look's file always carries the model in its name; a row's `card=` is written with a forward slash on every
+system; a block that is wanted already answers from the view with the word `wanted`.*
+
+- **The option.** `--dir-look` (no argument; with `--dir D`). OFF by default. Without it no look exists, no core is
+  ever a look's, the folder `D\holders` is never made, and every wire, file and line of the node is v9.8zc's, but for
+  ONE answer: `dir holders MODELHEX FIRST LAST` says `bad: the look is not on (--dir-look)` where v9.8zc said `bad:
+  dir holders MODELHEX` (so a program tells a node that has the form from one that lacks it: DIR-I155).
+- **The line.** `dir holders MODELHEX FIRST LAST` (the program's token). MODELHEX as 10.17.1; FIRST and LAST a unit's
+  (or a run's) layers, as `dir want` takes them. In this order:
+  1. `bad: the look is not on (--dir-look)`; `bad: the model hash is 32 lower-case hex characters`; `bad: FIRST LAST,
+     0 <= FIRST <= LAST <= 65535`.
+  2. **The block is wanted here** (`dir want` holds exactly that block): no look starts and none is renewed. The rows
+     are 10.17.1's, read from the head's view, of the cards that name THAT block: field 6 is it, or an entry of field
+     20 is it. Then `ok N wanted`. `card=` is 10.17.1's bare name in `--dir-cards`.
+  3. **A look holds the block:** its clock is set again (600 s from now); the rows are the look's set's cards with a
+     store door, 64 at most, in the set's order (by key, then the card's block); then `ok N found` (N above 0), `ok 0
+     none` (every core of the look is its own and each said, by 12.10's rule, that a fresh search found none and none
+     came since) or `ok 0 looking`.
+  4. **Else a look starts.** The block's cores by 14.4's rule for a head (`units::cores_of`; none: `bad: ` and 14.4's
+     own reason). `bad: 2 blocks are looked at already`; `bad: a look is at most 4 cores in all` (the cores of all
+     looks together, a core two looks share counted once). Started: `ok 0 looking`.
+  A row: `HOLDER key=64HEX block=FIRST-LAST|- disk=F-L[,F-L...]|- door=PORT card=holders/NAME.card|-` (10.17.1's
+  fields; `card` relative to `D`, a forward slash on every system; `-` until the file is written, or for a card
+  beyond the 16 files). The program dials `dial "D/holders/NAME.card" store` (link-spec 15b, 15c).
+- **A look's own core.** Each core of the look that is neither wanted nor held when the look takes it is MADE AGAIN
+  as the look's own: a head's core under the head's key (3a.1: the day key once its card exists, the same wait of 30
+  s at a start), its key cap the LOOKS' own count (3a.5b's count of a key's runs in the device's views is the wants'
+  and the held blocks': a look's cards are not in it), then `want` as `dir want`'s core: the same search (5.1), the
+  same OBSERVE, SAMPLE, TOP and MPING (5c), no new datagram kind, no new field. A core that IS wanted or held stays
+  what it is: the look reads its store and marks nothing on it.
+- **A core changes sides only by being made again (DIR-I154).** A look's own core that a want asks for, or that the
+  device starts to hold: its UNOBSERVE goes out, the core is made again as any new core (the device's key cap, an
+  empty store), then wanted or held: the want's trace is a new want's. A wanted or held core that stops being so
+  while a look holds it (`dir drop`, the block let go): after its own goodbye it is made again as the look's own.
+- **The set.** Every 0.5 s, for each look: the cards of its cores' stores that are that core's block's (the core's
+  own label: a run holding the unit too), not gone, not a hand-over card, not this device's own, not past their time,
+  32 at most in the cores' order; each is checked again by the five steps (as a view card is; one whose proof waits
+  its turn is left for the next turn; one kept with the same bytes is not checked twice). The set is the look's
+  alone: it is never given to `dir_take`, so no card of it enters the head's view, a file of `--dir-cards`, a route,
+  or a dial (DIR-I151).
+- **The files.** A set's card with a store door is written as `D\holders\KEYHEX-FIRST-LAST-MODELHEX.card` (the
+  published bytes; NAME.tmp, then renamed; the name ALWAYS with the model, so two looks never share one), the first
+  16 a look in the set's order. A card that left the set, or whose look ended: `.card.gone` by a rename, within 2 s
+  (the half second's turn and the file's). The node deletes nothing (DIR-I156).
+- **What a look's core is kept out of.** The four places that walk EVERY core's store: the models' `on_disk` index
+  (12.4, 15.4), the candidates of `dir load-ask` (15.2), `dir relays` (13), the go-between's candidates (10.13). A
+  look's own core is skipped by each. The models' states are counted from WANTED cores (12), the view is fed from
+  WANTED cores (10.3), `dir_card_wanted` and the view's "still held" ask for WANTED: a look's own core is none of
+  them. `DIRSWARM` lists it as it lists a dropped want's core (held=0 wanted=0).
+- **The meeting points.** A look's own core searches as a want's core does, by 5.1's own budget; its DHT requests go
+  through the node's ONE queue (one new lookup a second, 8 in flight, 256 waiting), so the node's load on the DHT has
+  the bound it had. With `--dir-look` a request of any other core is put BEFORE the look's requests that wait: a
+  want's or a held block's lookup never waits behind a look's (DIR-I153). Without the option the queue is first in,
+  first out, as before.
+- **The end.** A look ends 600 s after the line was last asked for it; or when its block becomes wanted (`dir want`
+  of exactly that block); or when the node stops (nothing of a look is kept: the files stay as they are and are not
+  read at the next start). Its cores no other look holds are let go: UNOBSERVE to their sources, as `dir drop`'s.
+  The session a `dial` opened is the link's own and stays.
+- **States.** A block: not looked at | looked at (`looking` | `found` | `none`) | wanted (no look). A core: idle |
+  wanted and/or held (the device's) | a look's own (waiting for the day card | observing). The moves are the five
+  above: a look starts; a look is asked again; a look ends; a look's own core is claimed; a claimed core falls back
+  to a look.
+- **Failure cases.** No template of the model in `D\units.txt`, or the block off the units' edges: `bad: ` with
+  14.4's reason, no look. The search finds nobody: `none` after 12.10's time, a search again only at 12.10's pace.
+  A holder's card with no store door: in the set, no row, no file. The folder cannot be made or a file cannot be
+  written: the row says `card=-`, said once in the log, tried again each turn. `units.txt` changes during a look: the
+  look keeps the cores of its asking until it ends (a want is resolved again, a look is not: named). The day's key
+  changes: the look's own cores are made again under the new key with their look kept (as a want's). A third look, a
+  fifth core: refused, nothing started. The line asked with the option on and no `--dir`: `bad: this node runs
+  without --dir`. A look's block held by this device: its core is the device's, the rows are its swarm's other
+  members, the word stays `looking` until one has a door. The clock steps back: a look's end is by the node's own
+  running time, not the wall clock.
+- **Invariants.** **DIR-I151** a look never adds a card to the head's view, a file to `--dir-cards`, a route or a
+  dial; a look's own core's store is read by the look alone. **DIR-I152** a look never changes a model's state:
+  `models.status` and the `DIRMODEL` lines are the wanted models', and a look's own core feeds no `on_disk` count.
+  **DIR-I153** at most 2 looks and 4 cores of looks at once whatever is asked; a look ends by itself 600 s after its
+  last asking and its own cores are let go within 2 s; a lookup of another core never waits behind a look's.
+  **DIR-I154** a look is never a want: it is outside the 16 wants and the 32 cores, `dir drop` does not end it, no
+  head is served from it; a core is the device's (wanted or held) or a look's own, never both, and changes sides only
+  by being made again. **DIR-I155** without `--dir-look` no look exists and the node is v9.8zc's on every wire, in
+  every file and line, but for the one refusal above (and, of 3b.13e, the two four-word `dir pay kinds` forms, which
+  said the pay usage line and now say `err pay kinds: not on`). **DIR-I156** a file of `D\holders` is a set's card with a store
+  door, written whole and renamed; it leaves by a rename; at most 16 a look.
+- **Named, not hidden.** (1) The device's weights (3a.3) learn the keys a look's core met, as from any core: a key
+  met is met. A key first met through a look is older, by those days, if it later shows in a wanted block; nothing
+  else of a look reaches the view's order. (2) A look opens short contacts to its sources as a want does, and the
+  members of the looked swarm see this device's head card. (3) The set takes the first 32 cards of the stores in key
+  order, not the 32 best by the look's own measure: a fetch tries each row and takes the next (program-spec 161.6).
+  (4) A wanted block's answer (`wanted`) lists what the view holds: 32 a block by the head's measure. (5) Evidence
+  items heard in a looked swarm are written to `--dir-evidence` as from any swarm (5b).
+  (6) What the node says in every core it says in a look's own too: the release log's head (update-trust-spec 4d:
+  its item is signed by the device key, so a looked swarm can learn that key as a wanted one can), a removal's item
+  (3b.9), the items it carries from swarm to swarm. Nothing of the look itself is said. (7) Round 977's lane D
+  switches (off by default) tell this node's other head cores that a key was heard: a look's own core is a head
+  core there, in both directions. (8) A look's own core takes part in the node's raw datagrams as every core does (a
+  Q, the dial-back's witness): it is a core.
+- **Tests (written, not run but the self checks).** The selftest's NEW line M983 (its look part): the option off by
+  default; the table's bounds and clock (`dirlook::selftest`: a look with no core refused, two cores started, asked
+  again the same look with its clock set again, a fifth core and a third look refused, due exactly 600 s after the
+  last asking, an ended look frees only the cores no other look holds, a core named twice is one); the line off:
+  the refusal; a file's name always with the model; the row of a look's card. dir-emu's `--dir-selftest`: the line
+  **LK** (the same table). dir-emu's cases, WRITTEN in `tools\mt-dir\dir-emu.cpp` and in `--case all`'s list (v50i):
+  **HF1** a look's core, started through the table, joins and holds a member's card as the want's head beside it
+  does, and sends no frame type the want's head does not; **HF2** two looks and a third refused: the third block's
+  node sends nothing; **HF3** a look asked once ends at 600 s: no OBSERVE, SAMPLE or MPING from its core after 602
+  s, as a dropped want's; one asked again at 300 s lives to 900 s; **HF4** a block wanted during a look (the look
+  ends, the want's core starts new) and dropped after it: the table empty from the want on, the want's core holds
+  cards, both silent after the drop; **HF5** a swarm of none: the look's core says "searched, none" within 150 s and
+  fails at most 8 searches in 600 s; **HF6** sixty-four wanted cores on one device and two looks beside them: no key
+  of a looked swarm in a wanted core's store, the device's key cap holds no card of a look's core, every wanted core
+  joined. tools\mt-dir\test\test_dirlocal.py **L14**: a node with `--dir-look` and one without: the refusal; a look
+  started (`ok 0 looking`), asked again, a second, a third refused; `dir status`'s `wanted=` and `models.status`
+  without the model; no file in `--dir-cards`; a wanted block answers `wanted`. NOT VERIFIED before a run: HF1 to HF6
+  were compiled, never run (their figures are first guesses: 150 s, 8 searches); the emulator's one random stream
+  moves when a node is added, so HF6 checks what a look may not touch and not "the same trace"; L14 has no swarm to
+  find, so it sees no `HOLDER` row from a look (owed: a look that finds a holder, in test_dirnet's frame).
 
 ## 11. The directory's tests (plan 03's round 03.4; specified and built 17 Nov 2026, its runs gathered for the end)
 The fixed rule (14 Nov): an automatic suite of every case and invariant. Six hundred mt-node processes do not fit beside

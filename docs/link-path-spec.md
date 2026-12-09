@@ -690,6 +690,18 @@ No method connects every pair directly; WebRTC and Zoom relay a share of calls t
   to anyone); v9.3e's front door (above) makes it true. Up to v9.3e the address announced when the router opened a
   port was the STUN-mapped one, and a node kept 6 relay candidates; the two blocks above replace both.
 
+- **(round 983) The relay's sums by pair and by direction, and an endpoint's by relay (mt-node v9.8zd; behind
+  `--pay-kinds`, OFF by default; directory-spec 3b.13e (A); COUNTING ONLY; BUILT, NOT RUN but the self check).** A
+  pair's place gains the `MTR3D` bytes sent toward each of its two ids and their numbers, added inside the pass at
+  the one place a packet is charged (sent at once or after its wait in the pair's queue alike), the direction read
+  from the packet's own `from` id; an endpoint adds what came from each relay on that relay's entry and what it gave
+  each relayed route on the route's entry. **RM10:** the counting is never in a packet's path: one comparison of 16
+  bytes and two integer additions on a place the pass already holds; no copy, no allocation, no search, no wait, no
+  drop; the pass's answer is computed before it and does not read it; with the option off, one test of a flag. A
+  pair's sums are folded by its two ids when its place is given back (the sweep, four times a second, outside any
+  packet). Said by `dir pay kinds relay`. No count is signed: the tie from a relay key to a device key does not
+  exist yet (3b.13e (A)'s point 1). OWED: 8d's speed measure with the option on against off, ten runs.
+
 ## 9. The router matrix (the emulation: every change runs it)
 - **mt-node's emulated router (MTL_ROUTER) gains the standard behaviours (RFC 4787):**
   - mapping: endpoint-independent (EIM), address-dependent (ADM), address-and-port-dependent (APDM, "symmetric");
