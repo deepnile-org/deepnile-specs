@@ -99,6 +99,11 @@
   PRESSURE's refusals from the last 60 s among them); R0: a request never waits while any candidate that can serve T
   has room. (6) R0 in the order (round 340, decision 180 (12)): a candidate that said it has no free place comes after
   every one with room, whatever its group, each part in its order (it would refuse, and the request would wait for it).
+  (4b) R8 (round 498, open item G.20 (b); mt-block v2.178; named R8 in round 963, mt-block v2.234: R6 is the receipt's rule): within
+  each group, a candidate whose route is a relay's (its card's `.route` through a relay, directory-spec 10.7: a hop's last resort)
+  comes after the group's direct ones, each part drawn by (4)'s rule; (6) still puts every candidate with room before every one
+  without. **TIER-I10:** a relayed candidate is ordered before a direct one of its group only when that direct one has no free
+  place (R0). Tests: the selftest's line `(round 498)`.
 - **Failure cases:** no candidate can serve T (the wait with the head's log line `no member of tier %s can serve`, A3's
   estimate when 05.4's queue exists; never a lower tier: R5); a candidate's measure drifts below T's bar mid-answer
   (I4: dropped as slow today; replaced from T's group); a tier table missing a tier (that tier refused at the start,

@@ -795,14 +795,16 @@ networks (its 03.7: a gossip kind of its own).
 - **As specified for the code (plan 06's round 06.8; 17 Nov; built 17 Nov, its tests owed: "as built" below):**
   - *The bait record:* for every decoy, at its end and before its members are told goodbye, one line appended to
     `<MT_BLOCK_EVIDENCE>.bait`: `{"t": unix ms, "head": the head's key, "decoy": SHA-256 of the decoy's user turn (hex),
-    "values": [the turn's numbers of 5 or more digits and its name-slot values, each as SHA-256 hex], "members":
+    "values": [the turn's numbers of 5 or more digits, its name-slot values and its codes (decoy.h's {code:N}, round 514: a rare
+    marker of 6-12 of Crockford's letters and digits), each as SHA-256 hex], "members":
     [{"key": a member key, "msgs": [[pos0, rows, "<16 hex: the first 8 bytes of SHA-256 of each row's first 64
     bytes>", ...], ...]}]}`. Hashes only: no row and no text. The head keeps its decoys' texts in its own
     `<...>.bait.text`, readable only by its owner: the line's time and hash are the commitment, the text shows it later.
   - *Finding:* `mt-block bait-find <dump> <bait file>` hashes every 4-byte-aligned 64-byte window of the dump (the first
     8 bytes of its SHA-256) and looks it up among the rows' fingerprints; each hit prints the member keys that got that
     row and the decoy's time. `mt-block bait-find --text <text> <bait file>` hashes every run of 5 or more digits and
-    every word pair and looks them up among "values". Both print hashes and keys only.
+    every word pair, and (round 514) every run of 6 or more letters and digits inside a word that holds both, upper-cased, and looks
+    them up among "values". Both print hashes and keys only.
   - *What it catches (named limits):* rows leaked as float32 bytes, verbatim; another format (fp16, quantized, a model
     trained on them) is not found by the rows' bait; the values find text only if the leaker turned rows back into
     words well enough (A-C3's measure, round 06.12). The fork (one member a bait) needs a second user turn, which the

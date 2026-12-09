@@ -1776,9 +1776,14 @@ any state --a failure--> ev end with its code --> CLOSED
       - The figures (HS-O3) count it as the process's first answer: the resume's and the system text's shares as any first turn,
         no positions, language or tag of a new user text (there is none), and the words before the stop counted again in this
         process's total. No decoy line is written at this wait.
-      - Left open: a record made on the text path by a conversation of one turn does not check at the next open ("a cut's
-        units": the units' check wants two turns), so that open reads the text again (D6). It was so before this round for any
-        cut record of one turn; docs\network-open-items.md names it.
+      - A cut record of one turn (round 963, mt-block v2.234; mt-serve.h's pure `units1`): until v2.233 a record made on the
+        text path by a conversation of one turn did not check at the next open ("a cut's units": the units' check wanted two
+        turns), so that open read the text again (D6); so did any record of a first answer cut from its start by chain-spec
+        23.5. Such a record's words hold two "<|im_start|>" (the user's, the assistant's): its units are the first user message
+        (F, to the assistant's header) and one unit from there whose answer starts after the header, the same figures the
+        process that wrote it held. The next open now says its records check and replays it (HS-O2 (2a)), as for any resume
+        whose records check; a turn after it is computed from the record's words, not from the text read again. Its checks
+        are in the selftest's `(round 378)` line; HP18's last piece judges "its records check" (written, not run).
       - Its tests as they ran (round 954): HP17 three passes of three and HP18 three of three; HP17b (a whole turn before the
         stopped one) and HP17f (three guesses a step, a fake member) once each; HS19's refusals (a mark on the first of two, a
         mark "yes", a continue after an unmarked resume, a continue after a turn closed the marked answer); the selftest's line,
@@ -4494,6 +4499,27 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   swaps. **Cases:** SX28b reads the decoy's own EX-I4 line (no "BYE sent at once (EX-I4)" after its last answer: a member logs nothing
   when its head says BYE to a parked session, so round 774's check of the member's log was blind) and checks that every loss line in the
   decoy's log names a member that joined in it; SX28b, SX28a, SX15e, SX15f and SX15g again.
+- **A member's line for a BYE to a parked session (round 963, mt-block v2.234; open item G.36 (p)).** A member whose head says BYE
+  to a session parked in RAM wrote nothing on its standard output but that session's BYTES line (its reason went to the error stream
+  alone, and only as its end line), so a case could not read the member's log for it (round 774's blind check). It now writes
+  `BYE session N: its head said goodbye while it was parked in RAM (decision 143; block-layer-spec 8q, round 963)` before the
+  session ends, N the place it held when it parked. A BYE to a session that is not parked writes no such line (as before).
+  **Cases (written, not run):** test_child_contract.py's BP1 (a session parked, then BYE: the line once; a second session, not
+  parked, then BYE: none); SX28b reads the member's log for it (none wanted there: no BYE reaches a parked session).
+- **Round 963's other small mends, as built (mt-block v2.234; each a line of the selftest or a case written, none run):**
+  (1) the own test's words name what failed when the zeroing returns false (docs\zero-backends-design.md 8, R9, designed in round
+  405): "the zeroing refused: this member's memory is of a kind the zeroing ... does not know" only when a sequence was refused;
+  "a backend's wipe failed (llama's log says which; zero-backends-design 4, OWN-I3)" when a backend's wipe failed; "a fake member's
+  states not zeroed (N nonzero bytes)" for a fake member; the effect unchanged (the member takes no session, OWN-I3). (2) The
+  `ZERO backends` line of MT_BLOCK_ZERO_AUDIT=2 (a test switch) gave the card's figure by asking the backends named "CUDA"; it now
+  gives what every backend that is not the CPU's holds (the audit of all, less the CPU's own: pure `zb_card_of`), so a Metal or a
+  Vulkan card is read too; the line's shape is unchanged, and beside a llama.dll without the zero calls it counts one limited
+  backend where it counted two. (3) One list of the program's test switches at the top of mt-block.cpp (77 names: every
+  MT_BLOCK_TEST_* and MT_BLOCK_CHEAT), each read named a test switch in a comment; tools\mt-block\suite\lint_switches.py checks
+  the list against the sources both ways (no model, no binary). (4) serve_check.cpp's stand-in takes a `continue` in READY after a
+  resume whose last answer is marked stopped as its turn 1, its words counted on from its own count of that answer's text (7z,
+  HS-O5: the head's way). (5) The tier's rule of round 498 is named R8 in the code and the selftest's line (tiers-fairness-spec 8
+  (4b); R6 there is the receipt's rule).
 - **The head's BYE marked on every session, and the cases owed of HS3.3c2 (round 777, mt-block v2.202; specified before its code,
   decided under decision 246).** Writing the case tests owed 272 asks for (a member's late answer reaching a parked session) read the
   code: round 773's rule ("after the head's BYE: no fault") tests `bye_sent`, which only EX-I4's BYE to a member owing nothing sets

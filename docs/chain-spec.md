@@ -2897,6 +2897,11 @@ head's count, its filter and its courtesy (the planned TAKE), never a rule over 
   unmetered third; the lead killed at step 30): the TAKE names the third, no "LINE b2 ... leads" line after it, the text the
   reference's, I3; on v2.160 the TAKE named the metered follower and (1c) moved the lead after it (written down). Named: no case
   gives a TAKE a member under notice (a notice and a lost lead in the same step).
+  NEW BY7 (round 963, open item G.15 (g); written, not run): BY6's three members of block 2 with the lead alive, and LF2's delay
+  (80 ms on the hop into block 2's lead from step 30), so the block's lead moves while the old one is still in the ring and the
+  step's used answer is another member's than the CHAIN's lead (ring_lead_check's case without a lost lead): the text the
+  reference's, a move after step 30, and no TAKE and no "leads this block" line naming the metered follower; whom the pick names
+  is written down. Its premise (the used answer comes before the slow rule's own TAKE) is read in the code, not seen.
 - **04.8's rest:** the chooser's graph reads no line (named: (1c) corrects its leads at step 0); a warm TAKE takes I8's pick
   and (1c) corrects it between steps *(built in round 417: "The warm TAKE's pick" above)*; est_kb in the join HELLO stays 05.3's star estimate (a role's E is not sent) *(round 421, open
   item G.15 (d): not a fault. A member's role is not known at its join and changes inside the conversation (I7's promotion, a
@@ -3298,6 +3303,10 @@ default; section 12's "until he answers, the head ends the answer as today" no l
       connection at step 40 and takes new ones at once: one waived join, RESUMED within 5 s of PAUSED, no END, I1,
       REF_FAKE_C3) and PW2 (the relay kept down: one waived join and no second, the END 10-11 s after PAUSED, no RESUMED);
       NA1, NA1r, NA2 (each killed member tried once, refused; NA1's new member and NA2's END as before).
+      NEW PW3 (round 963, open item G.29 (v); written, not run): one key behind two addresses. Block 2's only member is reached
+      through two lab relays; the head starts with the first, the second is a candidate of the block (MT_BLOCK_WANT 1). The first
+      drops every connection at step 40 and stays down: one waived join naming the second address, RESUMED within 5 s of PAUSED,
+      no END, I1, REF_FAKE_C3. Before v2.179 the second address carried the key's bar and no loss's end: the END at MAX_S.
 - **I18 in a chain:** MT_BLOCK_LOCAL stays the one-block lab switch it is (refused in a chain: 16); a chain never computes a
   member's block on the head; PAUSED is its answer (block-layer-spec I18's line).
 - **Failure cases:** the holder lost during its feed (the pause goes on, its clock not restarted; the next candidate at the next
