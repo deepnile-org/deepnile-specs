@@ -880,6 +880,14 @@ computer says it holds is another than the one it said before, 3b.11; never for 
 - **ODV-I12** (round 962, mt-node v9.8u) a device that holds a SUCCEED of its owner that checks holds no DEVREC and
   no GONE of the replaced owner key and takes none, from the moment the SUCCEED is held and at every start after;
   a line of `D\owner\succeeds` that checks against no OWNREC this device holds or kept is trusted for nothing.
+- **(round 974, mt-node v9.8y; open item B.52 (h5); program-spec 144.3) The word on an empty list.** While
+  ODV-I12's state holds (a SUCCEED of this device's owner that checks is held) the answers of `dir owner devices`
+  and `dir friend list` end with `ok 0 replaced` in place of `ok 0`: one word that says WHY the list is empty,
+  on the answer itself, so that a reader need not wait for the PAY line's `key=replaced` or for a cancelled change
+  (a node with no path to the ledger says neither). The word is said only with the count 0 and only in that state;
+  it leaves when the new owner pairs this computer (the lists then name it again). A reader that takes the number
+  after `ok ` reads 0 as before; a node before v9.8y says `ok 0` alone, which keeps its older meaning ("not the
+  list yet"). No key and no name is in the word.
 
 **What a stranger and the DHT see** (10.11's FR-I3 and its named residue, unchanged in kind): a public member with another
 computer of its owner now writes and reads sealed records as a head does, so its address shows the eight storing nodes of
@@ -1943,6 +1951,7 @@ asked anything on either side: the inviting owner consented when he made it, the
 - **What does not limit it:** nothing shows the inviting owner who took it (3b.10's R4). A friend's code read aloud
   has the same hole for whoever overhears it; a link in a message is as private as that message.
 - **The stronger form (named, not built):** an invite made for one owner key, which the invited person sends first.
+  (round 974: designed as 3b.12a, the binding kept at the inviting home alone; not built.)
 
 **Replay.** A first message recorded and sent again brings only the key that sent it first, and is refused by its
 time (link-pairing-spec 6, step 3); after the pairing the invite is spent. An FR_OFFER is bound to its session's
@@ -2224,13 +2233,246 @@ the DHT, as every first contact.
     on the inviting home's disk only until its end and 120 s; a taken invite's on the taking side only while its
     run lives; neither is in a log, a status line or an event (FRI-I6 holds for the two files as for
     `D\owner\invite`). FRI-I4 stands: a spent or cancelled invite pairs nothing after a restart.
-  - *Still named, not built.* An invite for one owner key; several living invites of one home; `deepnile://pair/`.
+  - *Still named, not built.* An invite for one owner key (round 974: designed, 3b.12a); several living invites of
+    one home; `deepnile://pair/`.
   - *Tests (test_frinvite.py, written, not run):* **FI9** turned (the home stopped right after PAIRED and started:
     B ends "used" or "no answer", never "expired"; A's `invite.used` holds one line, its peers file no `i` line;
     `used_out` at least 1 when B was still looking); **FI17** `usedrs` (FI4's third home takes the text after A's
     restart: "used"); **FI18** `takers` (B stopped while `looking`, A started later than B's stop, B started
     again without a new take: both done; `invite.take` gone on B); **FI19** `lines` (after FI1: neither peers
     file holds a line of the invite's role; a home B knew before under its own role keeps its line).
+
+### 3b.12a An invite for one owner key: the inviting home names who may take it (round 974, 9 Dec 2026; open item B.52 (h4); 3b.12's R4 and its "stronger form"; specified before its code; BUILT, NOT RUN (mt-node v9.8y))
+- **The need.** 3b.12's invite is the whole right to become its owner's friend once: whoever holds the text first is
+  the friend, and nothing shows the inviting owner who took it. An owner who already knows the owner key of the person
+  he means (that person sent it first: R4's round trip) can ask for more: **the invite completes only for that owner
+  key**, and a text that was copied on its way is then worth no friendship to anybody else.
+- **Read in v9.8x before the design** (tools\mt-link\mt-node.cpp, by function):
+  - (a) *The text has no room and no second form.* `inv_text_make` writes the 75 bytes of 3b.12 (form 0x01, the home's
+    link key, the secret, the end, the check); `inv_text_read` refuses every other length and every other form byte,
+    so a text of a new form is `err the invite's text does not check` on every node from v9.8r to v9.8x.
+  - (b) *An invite has no PAKE.* Its two homes pair by link-pairing-spec 6 (`inv_link_start`, `pair_inv_first`): the
+    first message carries the taker's link key and its proof of the secret. No owner key is in it, and nothing of
+    link-pake-spec's transcript is used by an invite at all.
+  - (c) *The owner key first appears in FR_OFFER* (3b.10 rule 1), and it is judged in one place: `fs_on_offer` calls
+    `fs_offer_why`, which returns the word the step fails with, or nothing. Only after it returns nothing does this
+    side make the FRIEND's first signature (`friend_sign1`, in `fs_on_offer`) or take an FR_SIGN (`fr_frame1`, which
+    passes every frame by while `fs_peer` is empty). So a check added in `fs_offer_why` stands before every signature.
+  - (d) *Each side sends its offer without waiting for the other's:* `fs_tick` moves to the offer state when the
+    session is up and `fs_send` says the offer once a second, ten times. A side that holds its own offer back until
+    it has read the other's loses nothing: the other's offer comes all the same.
+  - (e) *A refusal's reason this version does not know is dropped:* `fs_no_read` answers -1 for any reason outside
+    1 to 3, and `fr_frame1` then counts the frame bad and goes on (v9.8u to v9.8x); a node of v9.8n to v9.8t reads an
+    FRMSG over the step's session by its own code (3b.10 rule 4, "An older node"). Either ends "no answer".
+  - (f) *The invite's file is read by a four-word scan* (`inv_restore`: the tag, the secret, the end, the name). A
+    fifth word on the line would be passed by unread: an older node would take a bound invite up as an unbound one.
+  - (g) *The invite is spent at the pairing* (`fs_sync` removes `D\owner\invite` when the link pairing says done),
+    before any offer is read.
+- **The choice.** The binding lives **wholly at the inviting home**: the owner key is given with `invite-new`, kept
+  beside the living invite, and checked against the taker's FR_OFFER, after the link pairing and before anything is
+  signed. The text, its 121 characters, the DHT names, the beacon, the home network's query, "used", the relay's
+  meeting key, the link pairing's seven steps and the three frames of 3b.10's step are byte for byte 3b.12's. The
+  taking side needs no new version to take a bound invite with the right key. One value is new on the wire: reason 4
+  of the step's refusal (FRMSG kind 5), sent only by a home that made a bound invite, to a taker whose key is not the
+  one named.
+- **Rejected, with what each costs:**
+  - **(B1) The owner key inside the text** (a form 0x02 of 107 bytes, 172 characters): every taker older than the
+    round that builds it refuses the text; the taker has no use for the key (it knows its own); and the link would
+    then tell whoever reads the message which owner key was invited.
+  - **(B2) The owner key bound into the proof or the DHT names** (the taker proving it in the link pairing's first
+    message): link-pairing-spec 6's first message changes for every pairing of every kind, and a pairing knows no
+    owner key (3b.10 (c): the step reads nothing of the pairing).
+  - **(B3) The check after the first signature** (the home signs, then looks): a signed half of a FRIEND for the wrong
+    key would exist, against FRC-I1's spirit; the offer is the first moment the key is known and the right one.
+  - **(B4) Silence to the wrong key** (as "bad offer"): the person meant, on a computer of another owner key (a
+    second identity, or a key replaced since he sent it), would wait ten seconds and read "no answer". He is told.
+  - **(B5) The invite armed again after a wrong key:** PA2 gives an invite one key, the peers file holds that key
+    before the first sealed byte (PA4) and the invite's file is gone at the pairing ((g) above); an invite that
+    pairs again is another design of link-pairing-spec 6's one-key rule. Named below as the limit it leaves.
+  - **(B6) Following a SUCCEED** (the named key was replaced, the taker shows the new one): the inviting home would
+    have to hold a stranger's SUCCEED and its record; it does not. The person sends his new key; a new invite.
+- **The line.** `dir friend invite-new NAME for OWNERKEY` -> `invite <the 121 characters> life <seconds>`, as 3b.12's
+  answer. OWNERKEY is the invited owner's key, 64 hex characters (upper case taken as lower). Refusals added to
+  3b.12's: `err the owner key: 64 hex characters` (another length, another character); `err your own owner key` (it
+  is this home's own). A line of four words (`dir friend invite-new NAME`) is 3b.12's unbound invite, unchanged.
+  The key is not judged further: a key nobody holds gives an invite nobody completes.
+  **Where the key comes from is the program's:** the invited person reads his own owner key in his program and sends
+  it to the inviting owner by the same road the link will take back; that screen, and the rule that a bound invite is
+  never shown beside an unbound friend's code of the same card (the program's invite card makes both today), are
+  program-spec's to write. Nothing of it is designed here.
+- **What the home keeps.** In the made slot's memory, the named key (32 bytes), from `invite-new` to the run's end.
+  On disk, the living invite's one line of `D\owner\invite` in a form of its own:
+  `DNFI1B <secret, 64 hex> <its end> <the run's name> <the named owner key, 64 hex>` (an unbound invite's line stays
+  `DNFI1 <secret> <its end> <the run's name>`). The tag is new and not a fifth word on the old line because of (f):
+  a node that does not know `DNFI1B` says "its line does not read" and removes the file, so after a step back to an
+  older version a bound invite dies and is never taken up unbound. Written whole and renamed, as private as the owner
+  key beside it. At a start the home takes a bound invite up bound. `D\owner\invite.used` and the taking side's
+  `D\owner\invite.take` do not change: a spent invite needs no owner key, and the taking side never knows it was bound.
+- **The rule** (the made side of a bound invite; 3b.10 rule 1, three points added; everything else of the step as it
+  stands):
+  1. *The home's own offer waits.* It sends no FR_OFFER until it has read the taker's offer and that offer passed
+     every check of this rule. The taker says its offer once a second from the moment its step begins ((d)), so the
+     wait is one datagram's trip; an offer that came before the home's step began is read first, as an early offer is.
+     With no offer in ten seconds the home ends "no answer", as today.
+  2. *The order of the judging.* "bad offer" first (the OWNREC, the signature, this session's hash: silence, as
+     today); then "your own invite"; then **the named key: an offered owner key that is not the one named fails "not
+     the invited owner"**; only then "old owner" and "too many friends". So a holder of the text with another key
+     learns nothing of the home's list or of the records it holds.
+  3. *What the wrong key is sent.* The refusal alone: FRMSG kind 5, `kind 5 | reason 4`, twice, and again under
+     FRC-I13's rule (to each further offer in the 2 s the session stays: at most once in 0.5 s, 3 times at most).
+     **Never the home's FR_OFFER**, neither at the failure nor in those 2 s (FRC-I13's "its own offer again" is not
+     said for this word). The session ends 2 s after the failure, as any failure at the other side's offer.
+  4. *The right key.* The home sends its offer at once and the step goes on by rules 1 to 6, unchanged.
+- **Reason 4, "not the invited owner".** One more value of 3b.10 rule 4's reason byte; the frame, its length rule
+  (2 to 17 bytes) and its place (the step's own keys-only session) are unchanged. It is read **only by the taking
+  side of an invite** whose step has not ended: that side ends `failed` "not the invited owner", with `said=other`
+  (`f_said=other`, `"said":"other"`). Read by the made side of an invite, or in a friend's code's step, it is a
+  reason not known there: dropped and counted, as any unknown reason. The word is new on purpose: "another owner"
+  is already what an own computer's pairing says (3b.8).
+- **The states.** None is new. Made: `waiting` -> `signing` -> `done` | `failed`; taken: `looking` -> `signing` ->
+  `done` | `failed`. The hold of point 1 is inside `signing`. The made side's status line gains one last word,
+  `bound=1`, **only when its invite is bound** (an unbound invite's line is v9.8x's to the byte); never the key.
+  The events are 3b.12's; `"why":"not the invited owner"` on a failed one. NOT VERIFIED: that the program's reader of
+  the `INVITE` line passes a word it does not know (program-spec's side; to be read before the build).
+- **Why's words.** 3b.12's, and "not the invited owner" (the made side by its own check; the taking side told).
+- **An older node, each pairing of versions** (N: the version that builds this; "old": v9.8r to v9.8x):
+
+  | the inviting home | the taking side | what happens |
+  |---|---|---|
+  | N, a bound invite | N, the named key | both `done`; the home's offer leaves one trip later than 3b.12's |
+  | N, a bound invite | N, another key | both `failed` "not the invited owner" (the taker's `said=other`); nothing kept on either |
+  | N, a bound invite | old, the named key | both `done`: the taker sends its offer first as it always did and reads the home's when it comes |
+  | N, a bound invite | old (v9.8u to v9.8x), another key | the home "not the invited owner"; the taker drops reason 4 as unknown (`f_bad` and `bad` rise by one a copy) and ends "no answer" at the home's goodbye |
+  | N, a bound invite | old (v9.8r to v9.8t), another key | the home the same; the taker passes the frame by (3b.10 rule 4's older node) and ends "no answer" |
+  | N, an unbound invite | any | 3b.12, byte for byte (FRI-I15) |
+  | old | any | the six-word line is not known: the usage line is answered and no invite is made; **the program must not then make an unbound one in its place** (the program's rule, named) |
+  | N stepped back to old while a bound invite lives | any | the older node removes the file ("its line does not read"); the taker ends "expired" |
+
+- **Failure cases** (added to 3b.12's):
+
+  | case | what happens |
+  |---|---|
+  | OWNERKEY of another length or with another character | `err the owner key: 64 hex characters`; nothing made |
+  | OWNERKEY is the home's own owner key | `err your own owner key`; nothing made |
+  | a holder of the text with another owner key takes it first | he pairs (PA2), reads the refusal and is no friend; the invite is spent; the person meant is told "used"; the owner's run says `failed` "not the invited owner": he makes a new invite and sends it by a safer road |
+  | the person meant takes it on a computer of another owner key | "not the invited owner" on both; a new invite for the key he now shows |
+  | the named key was replaced (a SUCCEED) before the take | his new key is another key: "not the invited owner"; no SUCCEED is followed (B6) |
+  | the named key is one a held SUCCEED replaced, or its device a held REVOKE names | the key matches, then rule 1's "old owner", as today |
+  | the taker's offer does not check for this session | "bad offer", silence; the home's offer was never sent |
+  | the taker sends no offer | the home `failed` "no answer" after ten seconds; its offer was never sent |
+  | the refusal lost (both copies and FRC-I13's three) | the taker "no answer"; the home's word stands |
+  | a taker sends reason 4 to the home, or reason 4 comes in a friend's code's step | dropped, counted; nothing changes (FRC-I11) |
+  | the home restarted while a bound invite lives | taken up bound: the same key, the same `left` |
+  | the home restarted after the pairing with a wrong key | the invite is spent and kept as used (3b.12, round 965); nothing of the binding is needed again |
+  | `D\owner\invite` with a `DNFI1B` line whose key does not read | "its line does not read": removed, said once; no invite lives |
+  | the already-friend named again (a new step between friends) | the key matches; rule 6 as today |
+
+- **Invariants.**
+  - **FRI-I13** a bound invite brings a friendship with the named owner key or none: its home makes and takes no
+    signature of a FRIEND, half or whole, and keeps no FRIEND and no FRDEV, for any other owner key.
+  - **FRI-I14** until an FR_OFFER of the named owner key has checked for the invite's session, the made side of a
+    bound invite sends nothing of the step but the refusal: not its OWNREC, its owner key, its device's part of the
+    offer or a device list. A holder of the text with another key learns of the home what the text already held
+    (its link key) and that he was refused.
+  - **FRI-I15** the binding is the inviting home's alone: no byte of the text, the DHT names, the beacon, the query,
+    "used", the relay's registrations, the link pairing or FR_OFFER, FR_SIGN and FR_DONE differs between a bound
+    invite and an unbound one; an unbound invite is 3b.12's to the byte, its status line too; a node that never made
+    a bound invite never sends reason 4.
+  - **FRI-I16** the named key is in no log, no status line, no event and no answer (FRI-I6 holds for it as for the
+    secret); on disk it is in `D\owner\invite` alone, while the invite lives; and a node that does not know the
+    bound line's tag never takes that invite up.
+  - **FRC-I11** stands with one more reason: reason 4 is read only by the taking side of an invite, and, as the
+    other three, is never the reason a step fails that would have ended well on an honest partner.
+  - FRI-I1 and FRI-I4 stand as written: a bound invite too is spent by the first key that pairs, whatever its owner.
+- **Named limits (what the binding does not give).**
+  - *A holder of the text can still spend the invite* (he pairs first, is refused, and the person meant reads
+    "used"): the theft of a friendship becomes the loss of one invite. The inviting owner now sees it (`failed` "not
+    the invited owner", where 3b.12 showed him nothing) and sends another. An invite that stays armed after a wrong
+    key is B5: not designed.
+  - The wrong taker's link key lies in `D\owner\invite.used` until the invite's end, as any taker's; his peers line
+    leaves by FRI-I11.
+  - A wrong taker on this version learns that the invite was bound (the word); on an older one he reads "no answer".
+  - The friend's code (nine digits, 3b.10) is not bound and cannot be by this design: its PAKE's run knows no owner
+    key either, and its step could take the same check, which is a round of its own, named.
+  - One key an invite; no list of keys.
+- **Tests** (tools\mt-link\test\test_frinvite.py; written with the code, none run in round 974; each timing check
+  ten passes):
+  - **FI20** `bound`: A makes an invite for B's owner key, B takes it: both `done`, mutual, as FI1; A's status line
+    ended `bound=1` while it lived; B's outputs as FI1's;
+  - **FI21** `boundno`: A makes it for B's key, C (another owner) takes it: both `failed` "not the invited owner",
+    C's `f_said=other`; neither lists a friend, no FRIEND and no FRDEV kept on either; C's outputs, events and files
+    hold no byte of A's owner key or of its OWNREC (FRI-I14: A's `f_out` counts refusals only); A's `invite.used`
+    one line; B's later take of the text: "used";
+  - **FI22** `boundold` (`--old-x`, a v9.8x taker; not in the default list): the named key: both `done`; another
+    key: A "not the invited owner", the taker "no answer" with `f_bad` 2;
+  - **FI23** `boundrs`: A stopped while its bound invite lives and started: `waiting`, `bound=1`; C takes it: refused
+    as FI21 (the binding outlived the stop); a second run: B takes it after the restart: `done`;
+  - **FI24** `boundback` (`--old-x`): a `DNFI1B` file under a v9.8x home: removed at its start, "its line does not
+    read", no invite lives;
+  - **FI25** `boundline`: the line's refusals (63 and 65 characters, a `g`, the home's own key); upper case taken;
+    `invite-status` and every log line without the key (FRI-I16); an unbound invite's status line without `bound=`;
+  - **FI26** `boundearly` (3b.10's early-offer switch on A): the taker's offer comes before A's step begins: A reads
+    it first and its own offer leaves only for the named key;
+  - **FI27** `boundfull`: A's list full (FC23's 256 friends) and a wrong key: "not the invited owner", never "too
+    many friends" (the order of point 2);
+  - **FI28** `boundlost` (MTL_TEST_FR_DROP_OFFER on A, a wrong key): the refusal goes again to the taker's next
+    offers, A's offer never (FRC-I13 without the offer);
+  - `--selftest` INV gains: the bound line made and read back, a line of each tag refused under the other's rule, a
+    key that does not read; reason 4 and its word both ways, read on a taking invite's slot and unknown on the three
+    others; the judging's order with a full list; the line's two new refusals.
+- **Can it be built so that no byte an older node reads changes its meaning: yes, with one thing said.** The
+  evidence is (a) to (g): the text is not touched (`inv_text_make`, `inv_text_read`); the link pairing is not
+  touched (`inv_link_start`, `pair_inv_first`); FR_OFFER, FR_SIGN and FR_DONE keep their bytes (`fs_offer`,
+  `fs_send`); nothing of link-pake-spec's transcript is in an invite's path. The one new value, reason 4, falls in
+  the range that every node since v9.8u already reads as "a reason this version does not know: dropped, counted"
+  (`fs_no_read`) and that v9.8r to v9.8t pass by: no older node gives it a meaning, and none changes its word, its
+  state or what it keeps for it (the count `f_bad` rises, as rule 4 already says of an unknown reason). The other
+  difference an older taker can see is the order of two datagrams: the home's offer after its own, which its code
+  takes in either order ((d)). **The places, if it is built:** `control_inv` (the six-word form; NAME is then the
+  fourth word, not the last); the slot's state beside `inv_sec` and `inv_key` (the named key, wiped at `finish`);
+  `inv_file_save` and `inv_restore` (the `DNFI1B` line); `fs_offer_why` (the check, after "your own code" and before
+  "old owner"); `fs_send` (no FR_OFFER while the named key is set and `fs_peer` is empty); `fs_on_offer` and
+  `fr_frame1`'s FRC-I13 branch (no own offer for this word); `fs_no_code`, `fs_no_word` and `fr_frame1`'s reading
+  (reason 4, only on a taking invite's slot); `inv_status1` (`bound=1`); `inv_selftest` and the selftest's FRC-I11
+  loop (three words become four).
+
+**As built (mt-node v9.8y, round 974; BUILT, NOT RUN).** The code follows the design above; three things differ, and
+this paragraph is the rule where it and the text above disagree.
+
+1. *The named key is judged before "your own invite".* The order at the taker's FR_OFFER is: "bad offer", the named
+   key ("not the invited owner"), "your own invite", "old owner", "too many friends". With the design's order a
+   second home of the inviting owner that took a bound invite would have been refused with a word that has no reason
+   on the wire, and, the home's own offer being held (FRI-I14), would have ended "no answer"; now it reads "not the
+   invited owner" as any other key.
+2. *The named key is kept by the made side until its next run*, not wiped when the run ends: the status line of a
+   finished bound invite still ends `bound=1`. The key is a public key; it stays in memory only, in no log, event or
+   status line (FRI-I16), and `D\owner\invite` is removed at the run's end as for every invite.
+3. *The usage line names the bound form*: a wrong line is answered `err dir friend invite-new NAME [for OWNERKEY] |
+   dir friend invite-take TEXT NAME | dir friend invite-cancel made|taken | dir friend invite-status` (its first 30
+   characters are v9.8x's). A program tells a node that has the bound form from one that has not by this: an older
+   node answers the six-word line with its own usage; it must not then make an unbound invite in its place without
+   the person's word.
+
+What the code holds, exactly: the line `dir friend invite-new NAME for OWNERKEY`; the refusals `err the owner key: 64
+hex characters` and `err your own owner key`, both before anything is made; the file's line `DNFI1B <secret> <end>
+<name> <owner key>` (an unbound invite's stays `DNFI1 <secret> <end> <name>`, to the byte; a DNFI1 line with a fifth
+word no longer reads); the made side's status line ending ` bound=1` for a bound invite and unchanged for an unbound
+one; the log line "INVITE: this invite is for one owner key: ..." without the key; reason 4 of the refusal (FRMSG
+kind 5), sent by the made side of a bound invite alone and read by the taking side of an invite alone (anywhere else
+it is a reason not known: dropped and counted); the home's own FR_OFFER held, in its every-second step, at the
+failure and in the two seconds after it, until an offer of the named key has checked for this session.
+
+`--selftest` has no new line: the INV line holds the pure parts (the line's two forms made and read back, each tag
+refused under the other's rule, a key that does not read, v9.8x's own scan refusing a bound line, the hold in the
+made slot alone, the two refusals of the control line and the usage for a wrong bound line), and the FRC-I11 loop
+holds the four words and their reasons. A syntax-only compile passed in both forms (with and without the path to the
+ledger of credits); nothing was linked or run.
+
+The tests are WRITTEN, NOT RUN: `test_frinvite.py` FI20 to FI28 under `--only bound` (FI25, FI20, FI21), `boundrs`
+(FI23), and, outside the default list, `boundold` and `boundback` (FI22 and FI24, with `--old-bin`, a v9.8x binary),
+`boundearly` (FI26), `boundfull` (FI27) and `boundlost` (FI28). FRI-I14 is shown there by counts (the refused taker
+read one frame, the refusal); no case captures the bytes on the wire. NOT VERIFIED before a run: every count's exact
+value, and that a wrong taker's offer reaches the home inside the home's ten seconds.
 
 ### 3b.13 The node's half of earning: tickets, kept counts, bundles, the penalties' view (mt-node v9.8x; round 971, 9 Dec 2026; economy-protocol-spec 4, 15, 17, 18; block-layer-spec 8l.7; program-spec 148.5; specified before its code; BUILT, NOT RUN)
 *The block layer counts work between a head and its members (block-layer-spec 8l) and the ledger pays by those counts
@@ -2453,7 +2695,8 @@ here: every value is the ledger's, as the node hears it, or an option's (named w
   the request's reply secret and the wait of an epoch are made again from the device key. **WK-I6** an entry is
   `accepted` only by a BACK that opens with that try's secret, names that try's sealed bytes and is signed by the
   key the signers file gives for that intake. **WK-I7** the node removes no file: an answered item's file is renamed, nothing
-  else in the folder is touched but `rules.txt` and `tickets.txt`, each written whole beside itself and renamed. **WK-I8** `penalty_keeps_out` changes nothing a node does.
+  else in the folder is touched but `rules.txt` and `tickets.txt`, each written whole beside itself and renamed
+  **(round 974: and an epoch's folder the node no longer reads, renamed whole into `old\`: 3b.13a, WK-I9)**. **WK-I8** `penalty_keeps_out` changes nothing a node does.
 - **The larger carriage (designed as an option; NOT built).** One count a bundle is heavy for a busy day
   (economy-protocol-spec 17.2 named it). Two steps, each alone useful: (A) **a sealed input in parts toward the
   intake:** PAY_FWDL 0x77: type | 8 zero bytes | request id (8) | the intake's key (32) | part (u8) | parts (u8, 2 at
@@ -2466,10 +2709,10 @@ here: every value is the ledger's, as the node hears it, or an option's (named w
   changes the intake and the bundle's bound of six entries: the ledger lane's first.
 - **Named, not built.** The larger carriage. TICKET_LIMIT, the release's active parameters and the denied list in an
   answer of the ledger (three lines the economy's spec owes; until then: the option, `active.txt`, nothing). `m LO
-  HI`. A per-channel list on the control port (`dir pay counts` says an epoch a line). The intake of the day's first
+  HI` **(round 974: still not written, and why: 3b.13a)**. ~~A per-channel list on the control port (`dir pay counts` says an epoch a line).~~ **(round 974: `dir pay counts EPOCH`, 3b.13a.)** The intake of the day's first
   minutes after a signers file changed. Tickets of a removed head still stand at the ledger until their time. A
   proof of fault from a kept BACK (economy-protocol-spec 9.5) needs the sealed bundle too, which is not kept.
-  `used\`, old epochs' folders and D's records of them are never cleaned. Another forwarder at each new try (within one try every partner is asked in turn).
+  `used\` and D's records of old epochs are never cleaned **(round 974: an old epoch's `counts\` and `claims\` folders are moved into `old\`, 3b.13a; `used\` stays, named there)**. Another forwarder at each new try (within one try every partner is asked in turn).
 - **Tests (written, not run).** The selftest's NEW line EARN, on values made in memory with the ledger's own header
   (no socket, no file): `rules.txt`'s text and `active.txt`'s forms; a kept count's file read and each wrong form
   refused; an exams' item's file by 8l.9, a claim plain and a witness's record sealed to the `xkey`; the wait of an epoch within its bounds and the same twice; the reply secret the
@@ -2493,6 +2736,72 @@ here: every value is the ledger's, as the node hears it, or an option's (named w
   request signed by its home over their own session, its tickets its own as a head; a second pair whose home has
   no `--pay-tickets`: `treq=refused code=23`). Not written: the exams' items with real processes (the block
   layer's one-shot `xc` makes the files), a removed computer's bundles, two signers.
+
+### 3b.13a Round 974's additions to the node's half of earning (mt-node v9.8y; round 974, 9 Dec 2026; open item G.30 (h); specified before its code; BUILT, NOT RUN)
+*Five small points round 971 named. Everything here stands behind `--pay-work` as 3b.13 does (WK-I1): a node without
+the option says, sends, reads and writes nothing of it. No economy number is decided here; nothing here stops work
+(WK-I2).*
+
+- **A computer that answers "not the home" (PAY_TSA's status 1), said.** A paired computer asks its home for the
+  owner key's signature over every session proven its owner's own (TS-I1); a computer of the same owner that is not
+  the home answers status 1, which v9.8x dropped without a word, so a request that waited for ever on a home that
+  was off looked the same as one never sent. Now each such answer to the request that waits is counted: the `WORK`
+  line gains ` not-home=N` at its end (the answers of status 1 since the node's start), and the first of a request
+  writes one log line: `PAY: a computer of this owner answered that it is not the home: the request for tickets
+  waits for the home (directory-spec 3b.13a)`. The request's state stays `signing`; nothing else changes (the
+  home is asked again by the same clock).
+- **A channel a line: `dir pay counts EPOCH`** (the program's token; EPOCH decimal). One line for each channel of
+  that epoch's kept counts, in the channels' order: `CH epoch=E channel=HEX32 kind=K seq=N amount=A wu=MICRO
+  state=accepted|refused|waiting`, at most 1,000 lines, then `ok N` (N: the lines said), with ` more=M` after it
+  when M channels were left out. `err pay counts: no such epoch` when the node holds no record of it; `err pay
+  counts: EPOCH is a number` for another word. `dir pay counts` alone answers as before, an epoch a line. The
+  list is for the owner's own program and for a test: a channel's id is in no log line and no event, and the
+  program's rule that no channel reaches a page (program-spec CRD-I3) is the program's to keep.
+- **An old epoch's folders moved, never deleted (WK-I9).** Round 971 left `counts\EPOCH`, `claims\EPOCH` in the
+  work folder for ever. At the node's slow look (every 600 s) each folder of `DIR\counts` and of `DIR\claims`
+  whose name is a decimal epoch E with E + 9 < today (nine epochs back is as far as the node reads: an epoch's
+  counts are void at the ledger after seven) is renamed into `DIR\old\` as `counts-E` or `claims-E`: one rename
+  of the folder, no file inside read, changed or removed. A name that already stands in `old\`: the folder is
+  left where it is and counted (` old-kept=N`). At most 64 moves a look. The `WORK` line gains ` moved=N
+  old-kept=N` at its end. **Not moved, named:** `used\<ID>`, because a shown ticket's folder is what keeps a
+  head from showing that ticket again (WC-I8) and its name holds no epoch (moving it needs the ticket's epoch
+  and its `valid`, which the node holds only while the ticket is in its stock); the node's own records in
+  `D\pay\work` (EPOCH.counts, EPOCH.done), a few hundred bytes a channel. Nothing is ever emptied: `old\` grows
+  until the owner's program moves it away (the program's, named).
+- **`denied.txt`, the writer (WK-I10); no caller yet.** block-layer-spec 8l.7 and 8l.12 give the file a member
+  reads at a join: an id a line, 32 lower-case hex, `#` a comment. The node's writer makes exactly that: a
+  comment line, then the ids sorted and each once, 30,000 at most (the file's 1 MB), written whole beside itself
+  and renamed, only when its text changed; a list that became empty writes the comment line alone (the older
+  file must go, and the node deletes nothing). **No answer of the ledger carries the list today** (a META names
+  its root, and the root is zeros: economy-protocol-spec's line owed), so nothing calls the writer and a node
+  of v9.8y writes no `denied.txt`. The form is taken as the block lane proposed it (8l.12), not changed.
+  **WK-I10** the node writes `denied.txt` only from a list an answer of the ledger proved; never from a file, an
+  option or a peer.
+- **`m LO HI` is NOT written, and why.** block-layer-spec 8l.5 gives the line's use and its three blockers. The
+  node's own: the band needs the load of a model's units, a counter of the swarm's push-sum that no program
+  computes (mt-swarm.h and mt-view.h hold no such counter), and M_MAX, L0 and W_CAP, which are the economy's
+  numbers and not given. A line written from an option would be a number made up at the node (WK-I3 forbids it).
+  Left whole. **`tkey 0`** (8l.7's lab shortcut, one key for every epoch) is never written by the node: it
+  writes `tkey EPOCH KEY` an epoch from a proven META and nothing else; a `tkey 0` line exists only in a
+  hand-made file of a test.
+- **Invariants.** **WK-I9** a folder is moved only when its name is an epoch more than nine behind today, whole,
+  by one rename, into `old\` of the same work folder; a move that fails changes nothing and is tried again at the
+  next slow look. **WK-I10** (above).
+- **Failure cases.** `old\` cannot be made, or the rename is refused (a file of the folder is open in another
+  program): counted in no word, tried again in 600 s, nothing else waits on it. The clock steps back a month:
+  no folder is "old", nothing moves; it steps forward a month: every epoch's folder moves at once (64 a look),
+  and their counts were void at the ledger by that same clock. A folder named by something that is not a number:
+  never touched.
+- **As built.** `old-kept` counts a folder once a run of the node (4,096 names remembered at most). A list above
+  30,000 ids, or one holding an id that is not 16 bytes, writes nothing (a list cut short would deny too little
+  without saying so). The first `not-home` line is said again only after the home has signed a request.
+- **Tests (written, not run but the selftest's).** The selftest's NEW line M974 holds the pure parts: the rule
+  of an old epoch (today 20, epoch 10 old, epoch 11 not, an epoch ahead of the clock not), the names in `old\`,
+  `denied.txt`'s text (sorted, each once, an id out of form left out, the comment line alone for none), the
+  `CH` line's form, the two refusals of a word in the epoch's place. tools\mt-link\test\test_pay.py **PY23** (`--only earn`, after PY20: `dir pay counts EPOCH`
+  names the count's channel with `state=accepted`, an unknown epoch and a word are refused, the `WORK` line
+  ends with `not-home=0 moved=0 old-kept=0`). OWED and not written: the move with real folders (the slow look
+  is 600 s and has no test switch), a `not-home` answer between two real computers of one owner.
 
 ## 4. Cards
 - **The fields:**
@@ -2566,6 +2875,7 @@ relay's and the update's announcements), so it is specified and built first, alo
   | 18 | door port | the port a dialer names in `dial CARD PORT`: the member's block port (u16) (03.2, section 10.2: mt-node's published card; new 18 Nov) |
   | 19 | commit | the member's commitment: places committed (u8), state (u8: 0 OFFERED, 1 COMMITTED, 2 LOWERING), notice seconds (u16), since (u32, unix s of the last change): 8 bytes (member-offer-spec 13; plan 05.2) |
   | 20 | parts on disk | 1 to 8 entries of field 6's identity (24) and the load seconds (u16; 65,535 unknown): 26 bytes each (member-offer-spec 17; section 15.1: only with the owner's `load_on_ask`) |
+  | 21 | store door | the port a dialer names in `dial CARD store`: the program's store door (u16, never 0): 2 bytes; on mt-node's published card only while its program holds a `store-port` and the member is open to strangers; a field of another length or naming 0 is read as no door, the card not refused for it; a reader before round 974 keeps it as a type it does not know (link-spec 15b; round 974) |
 - **Checking a card, cheapest first; the first failure ends it and nothing of the card is used:**
   1. the magic, the length (equal to the bytes held, 1200 at most), the fields' order and sizes, the required ones
      (the proof 9 or 10 bytes, a 10-byte one ending in 2);
@@ -2717,7 +3027,7 @@ two ways in, never the only one.*
   succeeded**. At most one answer a second to one address (else silence). The answer is at most 32 + 1,100 + 16 =
   1,148 bytes: never more than the `Q`'s 1,200 (QUIC's anti-amplification rule, RFC 9000 8.1; DIR-I13). The asker
   opens an answer with the e of each `Q` outstanding to that address (2 s), then checks the card by its five steps.
-  Over IPv4 only (the meet points on the IPv6 DHT later: named).
+  Over IPv4 only (the meet points on the IPv6 DHT later: named; round 974: designed as 5.1d, not built).
 - **`WHO` and `WHO_CARD`** (sealed datagrams of user 1 over a session the asker has, or opens by a hint: 02.15's short
   contact): `0x36 | swarm id (8) | model (16) | first (u16) | last (u16) | nonce (8)`, at most one an asker a second
   (more: dropped, counted); answered by up to 4 frames `0x37 | swarm id (8) | nonce (8) | length (u16) | card`, one a
@@ -2798,7 +3108,7 @@ two ways in, never the only one.*
   view fed from its DirNodes' views (`dir_take`, its five steps again); the holder reachable while PROVED (8d); the
   dir.cache hints and the link partners given as known devices. `dir status` gains the search's counters. The
   selftest's DM line. **Named, not built here:** the thin swarm's helper in mt-node (it needs 03.8's observing of the
-  next block); the day identity (a head dials with `--card`); the meet points on the IPv6 DHT; region-0 swarm ids
+  next block); the day identity (a head dials with `--card`); the meet points on the IPv6 DHT (round 974: designed, 5.1d); region-0 swarm ids
   until 03.6.
 - **Its real-process test, tools\mt-dir\test\test_meet.py (rounds 441, 443 and 444, 27-28 Nov 2026; plan 03's 03.5's M1-M6,
   tests owed T50), on mt-node v9.6w:** a fake DHT of 200 honest nodes and 30 ids ground onto meeting point 1, a reachable
@@ -2965,6 +3275,224 @@ region: a wrong one only makes a member far (5.1).*
   `answer_points` take the observer core's own block (`!c_.member`), `entry_take` asks a lone entry WHO, `thin_selftest`;
   dir-emu's D-07n builds the helper so. **Named, not built (as before):** the helper in mt-node (nothing marks a core
   `thin_helper` there; it needs the device's previous block's membership known to its head core).
+
+### 5.1d The meeting points on the IPv6 DHT: the search, the holder's announce and the region step (round 974, 9 Dec 2026; open items B.44 (a) and (b), section 16's row of round 536; link-path-spec 18 and 18a; DESIGNED, NOT BUILT)
+*5.1 ends "Over IPv4 only", 5.1a and 5.1b name the meeting points on the IPv6 DHT as not built, and round 536 joined
+the region step's points to them: one design for both. This is that design. Nothing of it is built, nothing of it was
+run, and nothing of it can be measured where it was written: the lab's computer has no global IPv6 address
+(link-path-spec 18's own note). It changes what a member with both families sends by default, so its build waits for
+the owner's word (the last bullet).*
+- **Read in mt-node v9.8x before the design** (tools\mt-link\mt-node.cpp, tools\mt-dir\dir-meet.h, by name):
+  - (a) the IPv6 DHT exists (18a: `dht_start` with family 6, its own bootstrap, known nodes and 241 stand-ins;
+    BEP 42's IPv6 rule in `bep42_ok6`), and carries the pair's names and the home record only;
+  - (b) a disjoint lookup is family 4 alone: `dht_start_disjoint` starts `dht_start(..., 4)`; `dir_meet_tick` waits
+    for an IPv4 DHT node and takes the density check's N (`dir_n_est`) from family-4 lookups of its own targets;
+  - (c) a `Q` is read on the first door only (`dir_q_try`, called for IPv4 packets); on the IPv6 socket the receive
+    rule (`v6_class`, 18a) gives a packet that does not start with `MTL3` a stand-in only when this node asked its
+    sender, so a `Q` from a stranger is counted `unasked` and dropped;
+  - (d) the `Q` budget (`dirmeet::QBudget`) counts by an address's text and a network's text, and the link's network
+    of an IPv6 address is its /48 (`dc_net_of`);
+  - (e) the node's IPv6 address is the one the system sends from (a connected socket's own name, 2000::/3 only), so
+    the system's temporary address when it has one (18's privacy note); **no packet's source address is pinned**
+    (the code holds no IPV6_PKTINFO): an answer leaves from whatever address the system picks at that moment;
+  - (f) the dial-back (13.2) is IPv4 only, though DIALBACK_FWD already carries a family; "the dial-back over IPv6"
+    is a named open item (13.6; B.46 (b)), not built.
+- **What is on the IPv6 DHT.** The same meeting points as on IPv4: a block's own region's 8 and region 0's 8 (5.1),
+  and a region step's ring (5.1b), each looked up and announced at by BEP 5's `get_peers` and `announce_peer` with
+  BEP 32's fields (18a's messages, unchanged). **The key is the same 20 bytes** (5.1's "DNILE-MEET1" hash), not a
+  second one for IPv6:
+  - the two DHTs are two overlays with two stores: a key announced on one is not found on the other, and a `values`
+    entry is 6 bytes on one and 18 on the other, so nothing can collide;
+  - a `Q` is sealed under the point's key (kq), and a holder tries each point it announces (at most 16 a block):
+    one key for both families keeps that at 16 trials a packet; a second key would make it 32 and buy nothing;
+  - a reader who computes a public model's points reads either DHT anyway: a second key hides nothing.
+  Not on the IPv6 DHT (named): the thin swarm's helper's announces (5.1c) and the relays' name (18a's reason). The
+  regions' own swarm ids (5.1's "until 03.6": one swarm a block today) are not touched by this section: it moves
+  no frame from one swarm to another.
+- **Who announces: the IPv6 door.** A holder announces at a point on the IPv6 DHT only while all of these hold:
+  1. it has the IPv6 DHT (18a's READY) and a global IPv6 address;
+  2. **its IPv6 door is proved reachable by strangers:** the last dial-back over IPv6 (13's frames with family 6,
+     the 'B' arriving on the IPv6 socket from an address it never sent to), within 30 minutes, said REACHABLE.
+     8d's PROVED and the IPv4 dial-back's verdict never stand in: they say nothing of the IPv6 path. The dial-back
+     over IPv6 is its own open item and its own design; **until it is built no node announces on the IPv6 DHT**,
+     and the search below would find nobody: the two are built together or not at all;
+  3. the address it sends from is not formed from a hardware number (the 12th and 13th of the address's 16 bytes are not ff fe,
+     the mark of an EUI-64 interface id): such an address names the network card wherever the computer goes, and a
+     meeting point is public.
+  Then it announces as 5.1 says for IPv4: `announce_peer` with implied_port 1 from the IPv6 socket (the DHT's node
+  stores the address and port it saw), at the 8 closest unsuspected nodes that gave a token, BEP 42's passing ones
+  first; its region's 8 points and region 0's 8; every 15 minutes; from 23:50 UTC the next day's too; the same
+  sampling by R. **Named, a first value:** R counts the swarm's cards with field 14, which says nothing of IPv6: in
+  a large swarm the IPv6 points are announced at by fewer than 64 holders. No card field for the IPv6 door is added.
+  *Most homes will not pass point 2,* and that is right: a home router's firewall lets no stranger's IPv6 packet in
+  unless its owner opened it, and nothing of DeepNile ever asks a router to open anything (no PCP, no UPnP's
+  pinhole: the rule of link-path-spec's port mapping holds here as everywhere). The IPv6 points hold the holders
+  whose IPv6 is open by their owner's own setting or their network's: some servers, some providers; among them
+  holders whose IPv4 is behind a provider's shared address and who can announce nowhere today.
+- **The `Q` over IPv6.** The same 1,200 bytes and the same answer (5.1). With IPv6's and UDP's headers a `Q` is
+  1,248 bytes, under IPv6's smallest path size of 1,280: it is never cut in pieces. Three rules are new:
+  - *The receive rule* (18a's, one case added, only on a node that announces on the IPv6 DHT now): a packet on the
+    IPv6 socket of exactly 1,200 bytes whose first byte is neither `d` nor `M`, from a sender never asked, is a
+    `Q`'s trial. It is held to 5.1's bound before anything else (one trial a second from one /64, 50 a second in
+    all, **the 50 shared with the IPv4 door**); its sender takes a fresh stand-in of the pairs' table (v9.5o's fresh
+    pool: the least recently used fresh one goes, never a held one: V6-I7). On any other node, and for any other
+    size, 18a's rule stands: counted `unasked`, dropped.
+  - *An answer on the IPv6 socket from an address this node sent a `Q` to* (its stand-in is held: the node chose
+    the address) passes the door as an answer does on IPv4, for the `Q`'s 2 s.
+  - *An answer leaves from the address its `Q` came to.* A node with several global addresses (a temporary one and
+    a stable one, or an old temporary one still valid) must name the source of its answer: the asker's firewall lets
+    in only a packet from the address it sent to. New work for the socket's code ((e) above).
+  One answer a second to one /64; never more bytes than the `Q` (DIR-I13 as it stands).
+- **A search on a node with both families** (a head's, or a joining holder's: 5.1's states and order unchanged):
+  - *Each point on both DHTs at once.* When the search takes its next point (one a second), it asks for it on the
+    IPv4 DHT as today and on the IPv6 DHT in the same second: two lookups, each 5.1's disjoint lookup (3 paths, the
+    8 closest unsuspected of each). Speed first: neither waits for the other.
+  - *Two queues, never one.* The IPv6 lookups have their own bound, the same numbers (one new lookup a second, 8 in
+    flight; a region step 4 of its own and one a second), because the two DHTs are two sets of nodes: an IPv6
+    lookup never delays or replaces an IPv4 one.
+  - *N for IPv6 is its own.* The IPv6 DHT is smaller: IPv4's N would be too large there, the check's line too low,
+    and ground ids would pass. N6 is the median of the last 8 estimates from targets this node drew at random and
+    looked up **on the IPv6 DHT** (three when the directory starts on a node with IPv6, one a second, then one every
+    30 minutes; an estimate needs 16 nodes that answered, as `n_estimate` already demands). **Stricter than IPv4:**
+    while a node with a working IPv4 DHT has no N6, its IPv6 meet lookups do not run (IPv4 carries the search); only
+    a node with no IPv4 DHT at all runs one without the check after 10 s, said once, as 5.1.
+  - *The answers are one pool.* The addresses both lookups give go into the search's one shuffle and one `Q`
+    budget: **64 `Q`s a search in all, at most 32 of them to IPv6 addresses while an IPv4 address waits unasked,
+    one an IPv4 address, one a /64, two a network** (a /16, a /48), none to an address silent in the last 10
+    minutes (a /64 for IPv6). A card that comes back is checked by its five steps, whatever the family.
+  - *The entries are one set.* 8 at most, 2 of one network (5.1: of an IPv6 answer its /48), **and at most 4 of the
+    8 from IPv6 answers**.
+  - *When the search stops.* 5.1's "2 entries from 2 networks", with one rule more: **two entries that both came by
+    IPv6 answers do not end the search of a node whose IPv4 DHT answers**; it goes on until one entry came by IPv4
+    or by `WHO`, or every own and region-0 point was tried on IPv4. A joining holder still sends its JOIN to its
+    first entry at once, whatever its family.
+  - *Why the IPv6 side is held this tightly:* the failure case "a hostile IPv6 DHT" below.
+- **A node with one family.**
+  - *IPv4 only* (no global IPv6 address, or `--dht6-boot off`): this section does not exist for it. Every lookup,
+    announce, `Q` and answer is what it was (DIR-I117).
+  - *IPv6 only* (no IPv4 DHT node answers at all): its search runs on the IPv6 DHT alone and may end on IPv6
+    entries; it announces by the IPv6 door's rule alone. NOT VERIFIED: that the rest of the directory works on a
+    node with no IPv4 route (the link does: link-path-spec 18's F6-1); `dir_meet_tick` today returns while the IPv4
+    DHT has no node, which the build must change for this case.
+  - *Two members with no family in common* never meet by a meeting point, as they never meet by the link without a
+    relay (18a's relay note).
+- **The region step (5.1b).** A step's points are looked up on both DHTs by the same rule (each point, both
+  families, the same second; the step's 4 in flight a family). Its bounds are one for both families and do not
+  grow: 64 `Q`s a step (at most 32 to IPv6 while an IPv4 address waits; one an address or /64, two a network), 8
+  cards a step, 2 a network a step, 16 region cards a block, 60 s. `dir region status` gains nothing but two
+  counts, `lookups6=` and `qs6=`, at the line's end. A node without the IPv6 DHT: the step as built.
+- **The cost, in lookups** (exact, from the periods; packets below):
+  - a holder of one block whose two doors are both proved: 16 announce lookups each 15 minutes on IPv4 as today
+    (64 an hour, before the sampling) **and the same again on IPv6: 64 more an hour a block**; a holder whose IPv6
+    door is not proved (most homes): nothing more than today;
+  - every node with IPv6 and a block held or wanted: N6's lookups, three at the start and 2 an hour;
+  - a searching node with both families: each point twice while the search lasts (it ends at 2 entries);
+  - a region step: at most 16 more lookups a step (32 near midnight).
+  *In packets:* a disjoint lookup is bounded as 5.1 bounds it (3 paths, 3 asked at a time a path, 25 s) and an
+  announce adds 8 `announce_peer`s; **how many packets a lookup takes on the real IPv6 DHT was never counted** (nor
+  was it written for IPv4 in this spec: NOT VERIFIED either way). The owner's word below is asked on the lookups.
+- **Failure cases:**
+
+  | Case | Seen | Done |
+  |---|---|---|
+  | no global IPv6 address, or `--dht6-boot off` | 18a's states | nothing of this section (DIR-I117) |
+  | no IPv6 DHT node answers (no AAAA, a silent DHT) | 18a's RESOLVING, lookups that end empty | the IPv4 search and announces as today; the IPv6 side again with 18a's retries; said once |
+  | no N6 yet, the IPv4 DHT answering | no estimate from 16 answering nodes | no IPv6 meet lookup runs; IPv4 carries the search |
+  | an IPv6 DHT too small for an estimate (never 16 answers) | N6 stays 0 | as the line above, for as long as it lasts; said once an hour |
+  | **a hostile IPv6 DHT around a point** | (see below) | the search loses at most 32 `Q`s and finds what IPv4 holds; it never ends on IPv6 entries alone |
+  | ids ground 2^8 times closer than their rank | the density check with N6 | suspects neither asked nor announced to, as 5.1 |
+  | a lookup's answer of hundreds of addresses in one /48, or one /64 | the budget | one `Q` a /64, two a /48 |
+  | addresses spread over many /48s (one owner of a larger block) | the budget's 32 | at most 32 `Q`s, 4 entries; the IPv4 half untouched |
+  | a holder's IPv6 firewall is closed | no dial-back verdict, or NOT REACHABLE | it never announces on IPv6 (DIR-I118) |
+  | the holder's address changes (a new temporary address, a new prefix) | the address it sends from differs from the proved one | the verdict is void at once: no IPv6 announce until a new dial-back says REACHABLE; the old announces run out at the DHT's nodes by themselves; a `Q` that still comes to the old address while the system holds it is answered from that address |
+  | the holder's only global address is formed from a hardware number | its 12th and 13th bytes are ff fe | no IPv6 announce; it searches as any node; said once |
+  | a `Q` of another size on the IPv6 socket | its size | dropped as `unasked` (18a) |
+  | 1,200-byte packets flooded at an announcing holder's IPv6 socket | the trial bound | one trial a second a /64, 50 a second in all with IPv4; fresh stand-ins only, no live pair pushed out |
+  | an IPv6 flood eats the 50 trials a second | the shared bound | IPv4 `Q`s are dropped with it for that second (named: one bound, so that two doors never double a holder's work) |
+  | an answer leaves from another of the holder's addresses | the asker's firewall | lost; hence the source rule above |
+  | an asker's IPv6 answer arrives after 2 s | the outstanding table | not read; the address silent 10 minutes |
+  | one side has IPv6, the other none | the IPv6 announce is never looked up by it | IPv4's points, `WHO`, the cache, as today |
+  | the same holder found by both families | one card, one key | one entry; its network is that of the answer that came first |
+
+  *A hostile IPv6 DHT, plainly.* BEP 42 is a weaker fence on IPv6 than on IPv4. Its rule reads 36 bits of an
+  address's first 64 and 3 bits of the id (18a); whoever routes one /48 chooses 15 of those bits and the 3: 2^18
+  different inputs toward the 2^21 id prefixes, about one prefix in eight, for the price of one free prefix; a few
+  such prefixes, or one larger block, give an id beside any point (arithmetic from the rule; not measured). So on
+  IPv6 an attacker's ids cost almost nothing, where on IPv4 each costs an address of the right bits. What holds
+  against it is not BEP 42: the density check with N6 (ids far closer than their rank are passed by), the eight
+  points and their daily change, the three paths, and above all the rules of this section that make IPv6 an
+  addition: a search never ends on IPv6 entries alone, never spends more than half its `Q`s there, and a false
+  address costs one `Q` and gives no card that passes its five steps. Named, as 5.1 names it for IPv4: ids placed
+  less than 2^8 times too close pass the check; on the IPv6 DHT that hides the IPv6 points, not the swarm.
+- **Invariants:**
+  - **DIR-I117** a node with no global IPv6 address, or with the IPv6 DHT off, sends and reads nothing of this
+    section: its meet lookups, announces, `Q`s and answers are byte for byte what they were (V6-I3's rule, for the
+    directory).
+  - **DIR-I118** a holder announces at a meeting point on the IPv6 DHT only while a dial-back over IPv6 of the
+    last 30 minutes said REACHABLE for the address it sends from now, and never from an address formed from a
+    hardware number; nothing proved on IPv4 stands in.
+  - **DIR-I119** the IPv6 meet lookups have their own queue, their own bounds and their own N, taken only from
+    targets this node drew and looked up on the IPv6 DHT; they never delay, shorten or replace an IPv4 lookup, and
+    on a node whose IPv4 DHT answers none runs without the density check.
+  - **DIR-I120** a search's budget and entries are one for both families (64 `Q`s, at most 32 to IPv6 while an
+    IPv4 address waits, one a /64, two a network; 8 entries, at most 4 by IPv6), and a search of a node whose IPv4
+    DHT answers never ends on IPv6 entries alone: what the IPv6 DHT gives is added to what IPv4 finds and never
+    lowers it. DIR-I35 and DIR-I37 stand with these numbers inside theirs.
+  - **DIR-I121** on the IPv6 socket a stranger's packet is read as a `Q` only by a node that announces on the IPv6
+    DHT now, only at exactly 1,200 bytes with a first byte neither `d` nor `M`, inside the one trial bound of both
+    doors; it never takes a held stand-in; its answer is never larger than it (DIR-I13) and leaves from the
+    address it came to.
+  DIR-I12 and DIR-I13 unchanged: a card found by an IPv6 answer passes its five steps before any use.
+- **Privacy** (privacy-spec 6's DHT lines; to be added there by its owner when this is built): an IPv6 address
+  announced at a point is the device's own, not a home's shared one. Its first 64 bits name the home's network as
+  an IPv4 address does; its last 64 are the system's temporary ones when the system makes them (they change, by
+  the system's own period: NOT VERIFIED for each system) and are never a hardware number (point 3). The point is
+  computable from public names, so a reader of the IPv6 DHT learns which addresses hold a public model's block and
+  are open to strangers on IPv6: the same as on IPv4, with the device's address in place of the home's. A member
+  who does not want that keeps the IPv6 DHT off (`--dht6-boot off`: 18a) and loses these points and 18a's own
+  names on that DHT, nothing else.
+- **Tests** (NEW tools\mt-link\test\test_meet6.py, on test_ipv6first.py's frame: fw6net.py's firewalls and
+  tools\mt-link\test\fake_dht6.py with 40 nodes by its `--ports` and `--addrs` lists, so that N6 has its 16
+  answers; and the selftest; written with the code, none exists or ran in round 974; each timing case ten passes):
+  - **MP6-1** a head with both families and a holder whose IPv4 is closed and whose IPv6 is open (its door's
+    verdict by the test's switch until the dial-back over IPv6 exists, named): the holder's card in the head's
+    folder within 10 s, found by an IPv6 answer; the search still went on to its IPv4 rule's end (DIR-I120);
+  - **MP6-2** a node with no IPv6: fake_dht6's log holds no query of it, and its IPv4 packets are those of the
+    binary before this section (DIR-I117);
+  - **MP6-3** a holder behind fw6net's closed firewall: no `announce_peer` of it in fake_dht6's log in 20
+    minutes of test time; opened and proved: its 16 points within one period (DIR-I118);
+  - **MP6-4** 30 ids ground onto point 1 of the IPv6 DHT: never asked, never announced to (N6); with fake_dht6 cut
+    to 8 nodes (no N6): no IPv6 meet lookup at all on a node whose IPv4 DHT answers (DIR-I119);
+  - **MP6-5** a fake IPv6 DHT that answers every point with 300 addresses, first in one /48, then one a /48: at
+    most 2, then at most 32 `Q`s to IPv6; the IPv4 holders found as without it; the search does not end on the
+    hostile side's two cards (DIR-I120);
+  - **MP6-6** the IPv6 door: a 1,200-byte packet to a node that announces nothing: `unasked`, no answer; a 600-byte
+    one to an announcing holder: no answer; 6,000 senders of 1,200-byte packets for 30 s at an announcing holder
+    with a live IPv6 pair: the pair stays up, its `fail=` does not rise, the trials counted are at most 50 a
+    second (DIR-I121, V6-I7);
+  - **MP6-7** a holder with two global addresses: the answer's source is the address the `Q` was sent to;
+  - **MP6-8** the holder's address changes: its announces stop, and start again only after a new verdict;
+  - **MP6-9** fake_dht6 silent: IPv4 as today, the line said once;
+  - **MP6-10** a head and a holder with IPv4 cut off entirely (F6-1's frame): met over IPv6 alone;
+  - **RG6-1** test_region.py's RG1 with the region-14 holders on IPv6 alone: found by the step, `qs6=` above 0,
+    64 `Q`s a step never passed;
+  - the selftest's NEW line M6 (no socket): one point key for both families; the hardware-number test on an
+    address; an address's /64 and /48; the budget's split and its 32; the stop rule's four cases; the receive
+    rule's new case and its three refusals; N6 kept apart from N.
+  NOT VERIFIED: that fw6net carries addresses outside the unique local range (BEP 42 is unchecked on those, so a
+  process test of the IPv6 rule on a failing node needs a global-looking address there).
+- **What stays unmeasured, all of it.** The lab's computer has no global IPv6 address, so nothing here was or can
+  be measured from it: the real IPv6 DHT's size and whether N6 ever gets its 16 answers; how many of its nodes pass
+  BEP 42; a lookup's time and packets there; whether an `announce_peer` of ours is kept and for how long; how many
+  real homes pass the IPv6 door's proof; how often a system changes its temporary address; whether a wildcard
+  socket's answer can be given its source on each system. Each needs a device with a global IPv6 address, and
+  the door's cases need two.
+- **NOT BUILT. What the build waits for:** (1) the dial-back over IPv6 (13.6's named item; B.46 (b)): without its
+  verdict no holder may announce on IPv6 and the search has nothing to find; (2) **the owner's word**, because this
+  changes what a member with both families sends by default: twice the meet lookups while it searches, 64 more
+  announce lookups an hour a block for a holder whose IPv6 door is proved, and a new packet its IPv6 socket answers;
+  (3) a device with a global IPv6 address, to measure the list above before the numbers of this section (the 32,
+  the 4, the shared 50) are taken as more than first values.
 
 ## 5a. A swarm's membership (plan 03's round 03.6; specified 18 Nov 2026 before its code; decision 114's G.5 points)
 *From one honest holder the swarm gives the rest and says within seconds who left (DIR-I1, D-03). SWIM (Das, Gupta,
@@ -5817,7 +6345,7 @@ the first answers must not become the sources; its M8: the TOP had no data to or
   (its sources', and a replaced source's until replaced) whose card it holds fresh: the "ranked" heads of DIR-I1 are the
   heads whose P holds the key. The head **measures** every key of P (D-R3; M6): 4 MPINGs by datagram over a short contact
   (02.15's change 3), one after the other, the first only opening the contact, the median of the other three; a ping
-  unanswered in 2 s is lost; at most 16 measures at once and 4 new a second; measured again after 30 minutes. Its
+  unanswered in 2 s is lost; at most 16 measures at once and 4 new a second; measured again after 30 minutes **(round 974: 9 minutes, 12.1's decision of 18 Nov: `ViewConf::meas_again_s` 540 and the model's `MEAS_AGAIN_S` 540; this sentence was the one left behind)**. Its
   **view of a block**: the 32 best of P by its own measured trip (unmeasured last, then by XOR to its own key), at most
   2 a network (NET when a session gives it, the card's address before; **v9.6a, 5c.10: a relayed key's, the address its relay
   saw, two vouched a relay network**) and 1 young key a network (DIR-I30); in all at
@@ -5895,7 +6423,7 @@ the first answers must not become the sources; its M8: the TOP had no data to or
   and fall back to field 11; now 10.3's spelling (`dir_route_net`), a relayed session's NET its relay's /16 (named), and
   a route whose NET cannot be spelled is not written (its dial again after 30 s). **Named, not built here:** the day identity (a head
   observes under its device key, else its link key: 03.3); the TOP's next-block half and field 12 (the layout: 04.7);
-  "a key seen DEAD twice goes last" and the version minimum (03.9, plan 05); tools\mt-dir\test\test_dirblock.py (DC1-DC6
+  "a key seen DEAD twice goes last" and the version minimum (03.9, plan 05); tools\mt-dir\test\test_dirblock.py **(round 974: written as tools\mt-link\test\test_dirblock.py, beside the link's tests whose harness it uses; DC1f-DC6f the folder's half with no model, DC1, DC2, DC5, DC6 the model's half behind `--block` and `--model`; not run)** (DC1-DC6
   with mt-node writing the folder: it needs mt-block's half, the `.route` read, and a model run: the block helper's and
   the night's); the 512 counted over the blocks a head wants, not over a TOP's three salts before pruning (the view is
   pruned to 32 a block before it is written, as 03.8's trap says).
@@ -7803,6 +8331,17 @@ and gets no code.
 reruns at seeds 1-3 against the same cases at the named set of today's rules (9a.14), the figures in a 9a section, and the
 rule's entry in the named set once its reruns pass their registered prediction.
 
+**Round 974 (9 Dec 2026; open item G.34 (h)): the model's eight faults mended, code only, nothing run.** Every mend
+is behind an option that is off by default, or changes no draw of a run without it: `--relink off|count|today` (5a.4's
+DIR-I45, the half of piece 8 that is the link's two ends: counters `link_ends_sampled`, `link_ends_one_sided`,
+`relink_nb`, `relink_disc`, `relink_taken`), `--store-prune` (`store_pruned`, `store_max`), `--update-any`
+(`update_other`); with `--sample-tag` a silent entry is kept 30 s (`entries_late_dropped`); the check SIM-C18 is
+counted with `--regraft`; a ninth fault found on the way (SC26 kept its result in a name another check used).
+`--selfcheck` now runs SC1-SC31 (SC27-SC31 written, not run). The result's JSON gains `options (round 974)` only
+when one of them is on. Pieces 8 (its other half) and 10 stay unbuilt. Found by reading and NOT mended (each needs
+a run to judge): `on_ihave` lists one announcer twice in a want; a head's measure is made again only with
+`--bye-measurers`; a TOP from a node that is not the source is not answered UNOBSERVE.
+
 ### 9a.16 Round 558: 5b.4 in the model (28 Nov 2026; 9a.15's first piece; evidence, not a verdict)
 tools\chain-sim\patches\r558-regraft.py: behind `--regraft`, when no other announcer is left the last one is GRAFTed a second
 time, once, after its 500 ms; an announcer that comes in that second 500 ms is still tried next; the count `regrafts`;
@@ -9207,6 +9746,25 @@ nodes in one process; a small test of real processes covers the glue and the wir
   (5a.9, 5a.10) and by the asks (5a.12), each split by whether the neighbour was honest or hostile (read from the nodes
   at the case's end; it changes nothing in the world). `--own-ask-s S` sets the asks' cycle (0: off; a diagnosis switch).
   No case's rule or random draw changed; every trace may differ from v18's.
+- **v50f (round 974; open item B.46 (b)): `--quiet-share P`, a share of quiet members (13.8).** P is a percent, 0 to
+  100; 0, the default, is the switch absent: no draw is taken, no path changes, and a case's line is v50e's but for the
+  version's word. A device is quiet when u(hmix(seed, the device's index, 0x51E7)) x 100 < P: a hash of the run's seed
+  and the device's index with a salt of its own, never a draw of the run's stream, so the stream is the same at every P
+  and a device quiet at 10 is quiet at 30. On a quiet device every node that is not hostile (its member nodes, and an
+  observer node added after one) is configured as mt-node's `--dir-quiet` does it: mt-swarm.h's and mt-view.h's
+  `quiet_conf`, its door not said reachable to the core, no relay offer; the dial-back is left as the case gave it.
+  With P above 0, and only then, the case's line gains `quiet`: `share_pct`, `members` (the nodes that hold a block and
+  are not hostile), `quiet_members`, `quiet_devices` and `full_devices` with `quiet_online_s`, `quiet_sent`, `quiet_recv`,
+  `full_online_s`, `full_sent`, `full_recv` (a device's bytes, all its nodes; a device with a hostile or a head node is
+  in neither group, as `frame_bytes`), `quiet_by` (the quiet devices' bytes sent by frame), `quiet_announces` (the
+  announces at a meeting point a quiet node gave its host), `quiet_observes_refused`, `quiet_active_max` (the widest
+  active view of a quiet node at the case's end), `quiet_crashes`, `full_crashes`, and `case`, a case's own part: D-03
+  gives its head-trials apart by the leaving member's kind (`trials_`, `crash_heads_`, `crash_p95_s_`, `crash_max_s_`,
+  `goodbye_head_trials_`, `goodbye_p95_s_`, `goodbye_max_s_`, each ending `quiet` or `full`). No case's rule changed: a
+  case run with a share passes or fails by its own rule over all its members. The share is drawn, not exact: the line
+  says how many it made quiet. Nothing bounds the share. BUILT, NOT RUN: the quiet members' bytes and their time to DEAD
+  stay unmeasured until the measure's own round. The selftest's line QM holds the figures and the draw (none at 0, all
+  at 100, 30 percent of 10,000 devices within 2,700 to 3,300 at three seeds).
 
 ### 11.3 The cases (each a JSON line: case, seed, pass, rule, measures, trace)
 | Case | Setup | Pass rule | The frame's expected result |
@@ -10067,7 +10625,7 @@ either kind deciding, so a router that closes is still caught by the next dial-b
   round 965, 13.2's last paragraph]; `--dir-quiet` (03.10's hook for plan 05's offer: its bytes are 03.1's SS5 first;
   **read in round 965 and left whole:** the quiet mode is the swarm's own (an active view of 2, every period ten times
   longer, no observer service, no announce): its rules live in mt-swarm.h and mt-view.h, which that round did not
-  touch, and its figures need SS5 measured first; **built in round 969: 13.8**, its bytes still not measured); a verdict lost when the asking core is made again.
+  touch, and its figures need SS5 measured first; **built in round 969: 13.8**, its bytes still not measured); ~~a verdict lost when the asking core is made again~~ (**built in round 974, mt-node v9.8y: 13.6a**).
 
 ### 13.7 A stranger's packet as a witness (mt-node v9.7c; open item B.56 (b); round 530, 28 Nov 2026; specified before its code)
 *Why: 13.5's finding. A 'B' proves the asker reachable only from a device that never exchanged a packet with it, and where
@@ -10115,7 +10673,7 @@ why it does not stand in). Decided here (decision 246, the lane's; 13.5's candid
 | the contacted set forgets in bulk (its hold) | nobody is a stranger | no witness while the hold lasts (8d's rule) |
 | a stranger behind the same carrier NAT (100.64/10) | not public | not a witness |
 | a witness over IPv6, or on the second door or the home socket | not the first door's IPv4 | not counted (13.2's dial-back is IPv4 only, named there) |
-| the asking core made again (a new held block first) | the core's DialBack is new | its witnesses start empty, as its verdict did (13.6's named loss) |
+| the asking core made again (a new held block first) | the core's DialBack is new | **(round 974, v9.8y)** it takes the verdict and the witnesses the host kept (13.6a, DIR-I122); before v9.8y its witnesses started empty, as its verdict did |
 | an older node (before v9.7c) | reads no witness | its field 14 by the dial-back alone, as before; no wire change |
 
 **Invariants:** DIR-I25 (restated), DIR-I79 and DIR-I80 (13.4).
@@ -10129,6 +10687,42 @@ round can ask, and two registering members of two networks: `wit=2 reach=yes by=
 registration, field 14 in its card file; then a port-restricted home (`--home pr`): no witness, `reach=no`). The emulator
 does not model the witnesses (it has no registrations nor stranger handshakes: RL1 unchanged, named).
 
+### 13.6a The verdict kept across a re-made asking core (mt-node v9.8y; round 974, 9 Dec 2026; open item B.46 (b); 13.6's named loss; specified before its code; BUILT, NOT RUN)
+The dial-back's verdict and 13.7's witnesses are facts about the DEVICE's door at its mapped address. They lived in
+the asking core's DialBack (13.2: the first held block's core), and that core is made again when a block becomes
+held (3a.1: under the device key), at a new day for a head-only core, or when another block becomes the first held
+one. Each time the verdict started empty: until the next round ended (10 s at the least, 25 minutes when the
+voters' 10-minute limits refused the early round) the member read as not proven, its card lost field 14 and its
+announces stopped, though nothing about its door had changed.
+- **The rule.** The host (mt-node) keeps one copy of the asking core's verdict state: at every tick of the cores
+  it copies from the core that asks (`DialBack::keep`: the dial-back's verdict and its time, the last round's two
+  counts, the witnesses with their times and the strangers' verdict's time). A core that becomes the asking core
+  and holds nothing of its own (no verdict, no witness) takes the copy (`DialBack::take`). Times are the host's
+  one clock, so every bound runs on unbroken: a verdict taken at 28 minutes ends at 30, a witness is as old as it
+  was. The new core still starts its own round at once (as before): the copy only bridges the wait.
+- **When the copy is void.** A new mapped address (the STUN-mapped address or port differs from the one the copy
+  was made under): the copy is dropped before any core takes it, and the asking core asks at once (13.2,
+  unchanged): a verdict is never carried to another address. **As built:** for 20 s after the new address the
+  host copies nothing (a round is 15 s at the most: what the asking core still holds was proved at the other
+  address; the core's own state is 13.2's, unchanged). One log line when a core takes the copy: `DIR: the
+  dial-back's verdict kept across a re-made asking core (directory-spec 13.6a)`. No core asks (no held block, or no mapped address):
+  the copy stays as it is and ages by its own times; a core that takes a copy older than its 30 minutes takes a
+  verdict that already says nothing.
+- **What does not change.** A core that holds a verdict or a witness of its own takes nothing (its own is never
+  overwritten). The frames, the voters' rules, the 'B', DIR-I24, DIR-I25, DIR-I79 and DIR-I80 are untouched; no
+  byte on a wire differs. The emulator's cores are never re-made inside a case: dir-emu does not call `take`.
+- **Invariant. DIR-I122** an asking core's verdict and witnesses are either its own or the host's copy of the
+  last asking core's, made under the same mapped address; no verdict outlives its 30 minutes by being carried.
+- **Failure cases.** The node restarts: the copy is in memory alone and is gone (as before: a start proves
+  nothing). The door closed while the core was being made again: the copy says reachable for at most the rest of
+  its 30 minutes, and the new core's own round, started at once, replaces it within its 10 s when two voters
+  answer (a NOT REACHABLE round forgets the witnesses: DIR-I80 holds on the taken state as on its own).
+- **Tests.** The selftest's M974: a state with two networks' witnesses kept and taken says reachable by
+  strangers at the same times and ends at the same second; a kept dial-back verdict taken ends 30 minutes after
+  its own time, not after the taking; a core with a witness of its own takes nothing; an empty copy is not taken.
+  OWED and not written: a process case (a member whose block becomes held 20 s after its first verdict keeps
+  field 14 on its next card: it needs test_dialback's three homes).
+
 ### 13.8 The quiet mode: `--dir-quiet` (mt-node v9.8w; round 969, 9 Dec 2026; open item B.46 (b); plan 03.10's hook for the member's offer; specified before its code; BUILT, NOT RUN, NOT MEASURED)
 A member on a line that is counted (member-offer-spec 16) may want "no swarm duty": it still holds its block and is
 found and used, but it spends as few of the directory's bytes as the swarm's rules let a member spend. Off unless the
@@ -10140,6 +10734,13 @@ owner's program asks for it; nothing changes for a member that does not.
   3. it serves no observer: every OBSERVE is refused by 5c.12's own path (the pool full at 0, the longest hint), so
      a head draws another source;
   4. it announces nothing at the meeting points (5.1's announce rule reads it as not reachable), whatever its door.
+     **(round 974, mt-node v9.8y, dir-emu v50g) Mended:** as built in v9.8w and v9.8x this held for the first of a
+     core's two ways to announce only. The node told a quiet core that its door was not reachable, but
+     dir-proto.h's `meet_tick` also announces when the core's own dial-back says reachable (13.2), and a quiet
+     node keeps its dial-back (it must answer others'): a quiet member with a proved door announced. Found by
+     reading in round 974, by the emulator's helper. Now `NodeConf::no_announce` (set for every core of a quiet
+     node, and for the emulator's quiet nodes) ends `meet_tick` before either way is read: neither the member's
+     announce nor the thin swarm's helper's. Its field 14 and its card are as before.
 - **What does NOT change, because another member's rule waits on it (DQ-I1):** the ticket's renewal every 60 s (the
   others hold a ticket 180 s); the answer to every PING and its own probe's timeout; the KEEP; the fill of a missing
   neighbour (2 s: with a view of 2 a hole is half the view); the join's wait; the silent-neighbour rule and what a
@@ -10174,13 +10775,27 @@ owner's program asks for it; nothing changes for a member that does not.
 - **Not measured, and owed before any device runs it:** the bytes a quiet member sends and receives (the model's
   SS5 with an active view of 2 and these periods: plan 03's M4), the time to DEAD of a quiet member that crashes
   (dir-emu: a share of quiet members in D-03's world), and what a share of quiet members does to DIR-I1's arrival.
-  dir-emu has no switch for a share of quiet members yet (named: its code with the measure's own round).
+  **(round 974)** dir-emu v50f has the switch: `--quiet-share P` (11.2's v50f line; 0, the default: off). Building it
+  measured nothing: no case was run with a share. What a later run reads is the line's `quiet` object: the quiet
+  devices' bytes beside the full members', and in D-03 the crash and goodbye head-trials of quiet members apart.
+  Nothing bounds the share yet; the quiet members' bytes and their time to DEAD stay unmeasured.
 - **Tests (written, not run but the selftest's):** mt-swarm.h `quiet_selftest` and the view's part in the
   selftest's line M969 (the figures; DQ-I1's list unchanged; the ticket renewed twice inside its validity; DQ-I2 at
   600 members; no observer; off unless asked). tools\mt-dir\test\test_dirnet.py **N3q** `--only N3q` (N1-N3's frame
   of eight nodes, node 6 with `--dir-quiet`: its `DIR` line says `quiet=1` and no other's does, its `DIRSWARM` line
   an active view of 1 or 2 over ten seconds, and within 120 s every other node holds its card and route and it
-  holds the seven others'; that it announces at no meeting point is NOT judged by this case: named).
+  holds the seven others'; "no announce" was not judged by round 969's case). **(round 974, written, not run)** N3q
+  judges it in two more lines of the same `--only N3q`. **N3q-a**, in N1-N3's frame: the quiet node's `DIRSWARM` line
+  says `announced=0 thin=0`, and the fake DHT's log holds no announce_peer of one of the block's meeting points from
+  its home, while its home asked the DHT something; nobody is reachable in that frame, so this half alone proves
+  little. **N3q-b**, a frame of its own with a control: two open holders reachable by the test switch, one full and one
+  quiet, started together; the full one announces at a meeting point within 60 s, the quiet one sends none until 30 s
+  after and says `announced=0 thin=0` and `quiet=1`. Not judged: a quiet member whose dial-back says reachable (it
+  needs a third device that dials back). tools\mt-dir\test\run_dir.py, each only when named by `--only`: **Q0**
+  (`--quiet-share 0` against the switch absent, DE0 and D-03: one trace, the same measures, no `quiet` object),
+  **Q-D03** (D-03 at 10, 20 and 50 percent: the owed measure, reported; under a rule only that some member is quiet,
+  no quiet node's active view is above 2 at the end and none announced) and **Q-RL1** (RL1 at 20 percent, the same
+  rule in the dial-back's world).
 
 ## 14. The directory by unit (plan 09's round 09.2; decision 140; units-spec 2, 3 and 8; specified 19 Nov 2026 before its code)
 *Units-spec 1-3 say what a unit, a run and a slice are and that the directory keeps a swarm a unit. This section is the
@@ -10471,7 +11086,7 @@ it. No code changed in this round.
 | a liar's dropped-and-regained field gives it two cards a 10 s (G.27 (ak)) | 10.9 | S-04's one card a 10 s, widened for a card that adds field 11 or 17 the held one lacked | kept: two cards a 10 s is the bound, each costing the liar its proof's day |
 | a 20-s line for a start's death at its holder's first delivery (G.27 (bp)) | 5a.15 (2b) | weighed on the hour's figures: about 60 s sooner for one case a restart, for about 1,000 more answers a start, half of them wasted | not taken: the 30-s line stays; the case heals at the record's next delivery (a SYNC's 60 s), and the answers it would add are half wasted |
 | (round 536) the region step is not modelled by dir-emu (B.48 (d)) | 5.1b | the step lives in mt-node.cpp (its lookups of the next region's meet points, its Qs, its cards beside the core's); dir-emu's world is one region's swarms and heads, its DHT a model of one region's meet points | kept: the step's every state is the real process's (tools\mt-link\test\test_region.py, real nodes and a fake DHT), and moving it into dir-proto.h would change no wire byte; the emulator gains it only with a model of several regions' DHTs, named for the night the regions are simulated |
-| (round 536) the regions' own swarms and the step's points on the IPv6 DHT (B.48 (c)) | 5.1b | the step looks only on the IPv4 DHT, as the core's meet points do (B.44: meet points on the IPv6 DHT not built) | joined to B.44's IPv6 meet points: one design round for both (the same points, the same lookups, BEP 32's DHT), not two |
+| (round 536) the regions' own swarms and the step's points on the IPv6 DHT (B.48 (c)) | 5.1b | the step looks only on the IPv4 DHT, as the core's meet points do (B.44: meet points on the IPv6 DHT not built) | joined to B.44's IPv6 meet points: one design round for both (the same points, the same lookups, BEP 32's DHT), not two **(round 974)** designed: 5.1d (the core's points and the step's on both DHTs, one design; not built: it waits for the dial-back over IPv6, a device with a global IPv6 address to measure on, and the owner's word on what a dual-stack member sends by default) |
 | (round 536) a private device that wants no block and holds no hint card finds no go-between (B.52 (j), its first gap) | 10.13 | its candidates were named: an invitation at the program's first run, or an observer core | decided: the invitation. Its cards are taken by `dir invite` (10.3) as hints whatever the device holds (built), so a go-between is found from the first invitation's members; an observer core would make a private device observe a block it does not want, which its owner did not ask for. The program's half (the invitation read at the first run, program-spec's): named for the program session; until it, such a device makes its own records (10.13's as built) |
 | (round 536) a directory record of a key's age before A9 is turned on (G.20 (a)) | the audit's finding 21 | the record exists since round 522: D\weights holds each key's UTC days seen (mt-weights.h Weights::spans, 3a.3's record of age, DIR-I73), kept across runs | decided: A9 reads that record, never a vouched age (a key's age vouched by others is the liars' to grow). Its export (a file the block layer reads, KEYHEX and the first and last day seen, written once a minute) and A9's reading of it: one round of this lane and one of the block lane's, named; A9 stays off until both |
 | (round 702) the 50% and 80% hostile lines (round 651 counted SP1's at mute and old-cards and SW1's at liar-suspect as misses) | 11.2, run_dir.py's frame | "the pass rules hold at 20%; 50% and 80% are run to report what broke": run_dir prints them REPORT, held or broke; round 702's F plan ran every hostile line round 651 had not (39 on dir-emu v34, seed 1) | kept: 20% is the design's line (DIR-I30's caps and the swarm's rules are sized for it); what broke at 50% and 80% is said in the findings, line by line, never counted as a miss |

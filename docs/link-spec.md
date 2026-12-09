@@ -487,11 +487,11 @@ door. A line of its own, so that the store never takes one of the members' 16 pl
   port that is a member's door: refused; it draws another. `open-ports` later names the store door: refused, the
   list unchanged. A node before v9.8x answers `?` to the line: the program reads that as "not admitted" and serves
   this computer alone, as today.
-- **Parts 2 and 3 of program-spec 147.5 are NOT built. Part 2, designed here:** a fetching computer must learn who
+- **(round 974) Part 2 is built: 15b; part 3 of program-spec 147.5 is NOT built. Part 2 as round 971 designed it:** a fetching computer must learn who
   holds a file and at which door. As a field of the member's card: **field 21, the store door** (u16, the port a
   dialer names in `dial CARD PORT` for the store, beside field 18's member door), present only while the node holds
   a `store-port` and the card is issued again when it changes (at most once in 60 s, 10.2's rule for a card's
-  re-issue). The holder of a block's layers holds that block's units, so the card already says WHAT it holds
+  re-issue; **(round 974) corrected: 10.2's rule is 10 s after the last card, m5, and that is what 15b builds**). The holder of a block's layers holds that block's units, so the card already says WHAT it holds
   (field 6); the field says only where. Against a record of holders by hash (a second way): the card costs no new
   message, no new store and no new lookup, and a fetching head already holds the cards of the members it would ask;
   the record would serve files no member's card names (a manifest, a release), which the publisher serves today.
@@ -504,6 +504,64 @@ door. A line of its own, so that the store never takes one of the members' 16 pl
   (on the control port alone: the line's answers, six refusals, `open-ports` naming the door refused, the DIAL
   line's `store=` and counts, and with MTL_TEST_STORE_LIFE_S=3 the door gone after 3 s of silence). OWED and not
   written: a stranger's dial through the door with real processes (a dialed pair as OP1's, a listener on the door).
+
+### 15b. The store door on the member's card: field 21, and `dial CARD store` (mt-node v9.8y; round 974, 9 Dec 2026; open item E.3b; program-spec 147.5 part 2; 15a's design; specified before its code; BUILT, NOT RUN)
+15a admits the program's store door for a stranger's dial; nothing told a fetching computer that a holder has such
+a door, or its port. This is part 2: the holder's card says it, and a dialer names it by a word.
+- **The field (directory-spec 4a, row 21; mt-card.h `F_STORE` and `store_door`).** Type 21, two bytes: the port
+  (u16, little-endian, never 0) a dialer names for the holder's store. A reader takes it in that form alone: a
+  field 21 of another length, or naming port 0, is "no store door", and the card is not refused for it (SP-I7).
+  **An older reader is not disturbed, by reading the code:** a card's fields are type, length, value in rising
+  order; mt-card.h's `parse` keeps every type and checks the size only of the types it names; no version names 21
+  before this one, so every node, member and program before round 974 keeps the field as a type it does not know
+  (the card tool's selftest has held such a type, 200, since round 287) and passes the card on with its signature
+  whole. The cost is 5 bytes of the card's 1,200.
+- **When the node writes it (SP-I5).** On a published card (directory-spec 10.2), only while all three hold: a
+  `store-port N` is held (15a's SP-I2); the member is open to strangers (`--open`: only a stranger's session is
+  admitted to the door, SP-I1, so a private member's door could not be reached by the card); and the card with
+  the field stays within its 1,100 bytes after every other field is placed. The field is added last and
+  displaces nothing: a card that would pass 1,100 bytes with it goes out without it (the `DIAL` line's
+  `store_nofit`), never without field 12 or an entry of field 20 for its sake. **It is never copied from a
+  hand-over card** (SP-I6): the block layer does not know the door, and a type 21 found in a hand-over file is
+  dropped before the node's own word is placed.
+- **The re-issue.** Field 21 is part of 10.2's state: when it appears, changes or leaves, the card is issued
+  again by 10.2's own rule (m5: 10 s after the last card at the earliest). The program says the same N every 60
+  s: nothing changes and nothing is issued. A door that lapsed (180 s without the line) leaves the next card.
+- **The dialer: `dial CARDFILE store [as CARDFILE]`.** The word `store` in the port's place: the port is the
+  card's field 21, read after the card's structure and used only once the card checked (its signature covers the
+  field as every byte of the card). The answers are `dial CARDFILE PORT`'s own (`ok 127.0.1.x:PORT` once the
+  stream is mapped). One new refusal: `err the card names no store door` (no field 21, or one not of the form):
+  said from the card's structure, before the card is checked, and no count moves (a card that does not read at
+  all is `err the card does not check`, as before). The holder's side is 15a's: the stream opens only if the holder's
+  node holds that door when the `F_OPEN` is read.
+- **The status.** The `DIAL` line gains ` store_card=0|1` (the newest published card of this node names the door)
+  and ` store_nofit=N` at its end, after `store_lapsed=`.
+- **Invariants.** **SP-I5** field 21 is on a card this node publishes only while it holds a store door and is
+  open to strangers, and it names that door. **SP-I6** field 21 is never copied from a hand-over card and never
+  displaces another field of the card. **SP-I7** a field 21 that is not two bytes naming a port above 0 is no
+  store door at any reader, and no reader refuses the card for it.
+- **Failure cases.** The card names a door that lapsed or changed since (the program starts again and draws
+  another port; a card lives up to an hour, re-issued within 10 s of the change at a holder that hears it): the
+  dial finds the port refused at `F_OPEN` (`REFUSED ... a stream to port`), and the fetching program takes its
+  next holder (the program's part 3). A holder behind a node before v9.8y: no field, `err the card names no
+  store door`. A holder that is not open: no field. A hostile holder names any port of its own device: the
+  dialer reaches only what that holder's node admits (its own open ports and its own store door), as with field
+  18. A dialer before v9.8y: `store` is not a port, `err a port 1-65535, or -`.
+- **Named, not built.** Part 3 of program-spec 147.5 (a `peer` source made from the dial's mapped address): the
+  program's. A computer that holds files and no block publishes no card and is found by nobody (15a's second
+  way, a record of holders by hash, stays unbuilt). The card says WHERE; which units the store holds beyond the
+  holder's block is field 6's and field 20's word only. Each start of the program is one re-issue of the card.
+- **Tests (written, not run but the selftest's).** The selftest's NEW line M974: the published card with a door
+  held by an open member carries field 21 with that port and the same card without it is 5 bytes shorter; a
+  private member's and a member's without a door carry none; a hand-over card's own type 21 is dropped; a card
+  at its 1,100 bytes keeps every other field and goes without field 21, counted; the state's text moves when the door moves; the
+  reader's forms (two bytes, three, port 0, none). mt-card r974's selftest holds the reader's forms too.
+  tools\mt-link\test\test_openports.py **OP11** (on the control port and with the card tool: `dial CARD store`
+  on a card with no field 21, on one with a field of three bytes and on one naming port 0 answers `err the card
+  names no store door`; the `DIAL` line ends with `store_card=0 store_nofit=0`). The card tool is mt-card r974
+  (`make ... store=PORT`, `show` names the field); an older tool makes the field with `x=21:HEX`. OWED and not written: a published card read back with
+  the field while the program's line is held (it needs a hand-over member, as test_dirlocal's), and the dial
+  through to a listener on the door (15a's owed case).
 
 ## 16. Small mends of the status, the control port and a stream's count (mt-node v9.6r; open items G.28 (a), B.52 (c), (f), G.27 (bu); round 430, 27 Nov 2026; specified before its code)
 - **(a) The status's version.** Read in v9.6q: the status's block of the node's own figures says `VERSION v6.4` whatever the

@@ -1419,6 +1419,16 @@ No method connects every pair directly; WebRTC and Zoom relay a share of calls t
     `add_path`), `v6_used` (the sessions' scan, through a hook set after `sessions`), `v6_clear_all`; the IPV6 line's
     `v6_fresh=`, `v6_fresh_out=` and `v6_refused=`; the selftest V7.
 
+- **The directory's meeting points on the IPv6 DHT (round 974, 9 Dec 2026; directory-spec 5.1d; DESIGNED, NOT BUILT).**
+  The directory's design for its meeting points on this DHT asks three things of this section when it is built, none
+  of them built or run: (1) disjoint lookups of family 6 (3 paths and the density check with an N estimated on this
+  DHT alone), in a queue of their own beside the pairs' single-path lookups, which do not change; (2) one more case
+  of the receive rule above, only on a node that announces at a meeting point on this DHT: a 1,200-byte packet whose
+  first byte is neither `d` nor `M` from a sender never asked is handed to the directory as a `Q`'s trial, inside the
+  directory's own bound, its sender given a fresh stand-in and never a held one (V6-I7 as completed); (3) a packet
+  sent in answer to one that arrived on the IPv6 socket leaves from the address that one came to (no source is
+  pinned today). V6-I3 stands: a node without IPv6 runs none of it.
+
 ### 18b. STUN over IPv6 and the mapped6 candidate, exactly (v9.4, plan 02's 02.7; specified 18 Nov before its code)
 - **States.** STUN6 exists only on a node with IPv6 (V6-I3) and is: RESOLVING (the server's AAAA in the helper
   thread), NONE (no AAAA, or `--stun6 none`, or `--stun none` with no `--stun6`: said once, tried again every 10 min),
