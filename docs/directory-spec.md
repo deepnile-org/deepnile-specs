@@ -550,6 +550,26 @@ data.
   wins; the old owner key's later pairings are refused by its devices (they now open OWNQs under the new key only). A
   lost owner key without the recovery seed: a new owner key, the devices paired again; standing is the device key's
   (3a: age, checked work), unchanged.
+  - **A held SUCCEED is checked, at every start (round 962, mt-node v9.8u; found by round 959's reading: v9.5j-v9.8t
+    read `D\owner\succeeds` by each line's size alone, and the friend's step asked only whether a line's old key
+    equalled the offered one).** A SUCCEED is **held** only with an OWNREC it checks against (3b.1: the old owner's
+    record, whose recovery key signed it). `dir owner succeed` keeps that OWNREC beside it, in `D\owner\succrecs`
+    (one OWNREC a line, hex; the file `succeeds` keeps its form, so a node of v9.5j-v9.8t reads it as before). At a
+    start each line of `succeeds` is tried against every OWNREC of `succrecs` and against the OWNREC this device
+    holds (its `.owner`'s, the home's own): the first that checks is its record. A line that checks against none is
+    **dropped, said once in the log (a count, no key), and written out of the file**; it makes no owner "old" and
+    lets no new owner in. One exception, named: on a home, a line whose NEW key is the home's own owner key (the
+    record that this key replaced another, which the home's engine was given at a recovery) cannot be checked here
+    without the replaced owner's OWNREC; it is kept **for the ledger alone** (economy-protocol-spec 15.5 carries it,
+    and the ledger judges it against the recovery key its leaf holds) and counts for nothing else on this node.
+  - **What a held SUCCEED of this device's own owner does, at the moment it is held and at every start after
+    (round 962; until v9.8t nothing was dropped before the new owner's OWNSIG at the next own pairing, and an old
+    DEVREC was taken meanwhile).** The replaced owner key signs nothing more for this device: its DEVRECs and GONEs
+    are dropped and none is taken (3b.9), its RECNEW and RECNOs are dropped (3b.11, as before), its friendships
+    leave the list the device works by and their file is set aside (3b.10, FRC-I12), every own session and friends'
+    session ends as a session of a stranger's, and what each computer said of the record it holds (3b.11) is
+    forgotten. The device keeps its `.owner` and its REVOKEs and waits for the new owner's OWNSIG, which it takes
+    as written above.
 - **Field 13 in a public card** only with `--dir-show-owner` (the owner's choice, off: DIR-I27); then a REVOKE would
   spread as 5b's kind 6 (**not built**: kind 6 stays reserved).
 - **The frames** (the directory's datagrams, user 1, in-process; type (u8) | 8 zero bytes | body): 0x50 OWNASK, 0x51
@@ -836,7 +856,7 @@ computer says it holds is another than the one it said before, 3b.11; never for 
 | the clock of the home is wrong | `since` | shown wrong; nothing depends on it (seq orders the records) |
 | 32 unrevoked computers | `pake show NAME own` | `err own: 32 computers already` |
 | more than 64 trusted keys with friends (FR-I8) | 10.11's order | one owner's own computers are handled first, then friends by 10.11's order; said once |
-| the owner key is replaced (a SUCCEED, 3b.2) | the records' owner | the old owner's DEVRECs are no longer taken; the new home's node makes new ones for the devices it pairs again (named, with the recovery's own round) |
+| the owner key is replaced (a SUCCEED, 3b.2) | a SUCCEED of this device's owner that checks is held (round 962: from that moment, not from the next pairing) | the old owner's DEVRECs and GONEs are dropped at once and none is taken after (`o_bad`); no key is own until the new home pairs this device again, whose node makes new records (3b.2; ODV-I12) |
 | OWN_STAT over 512 bytes, or with a seq not higher than the one held | the form, seq | dropped |
 
 **Invariants.**
@@ -857,6 +877,9 @@ computer says it holds is another than the one it said before, 3b.11; never for 
 - **ODV-I10** FR-I1 and FR-I2 hold unchanged: the records make no key trusted; a key the file does not name is met by no
   own session (a key to tell is met for its REVOKE alone and stays untrusted).
 - **ODV-I11** a node whose device has no other computer of its owner sends v9.8l's bytes.
+- **ODV-I12** (round 962, mt-node v9.8u) a device that holds a SUCCEED of its owner that checks holds no DEVREC and
+  no GONE of the replaced owner key and takes none, from the moment the SUCCEED is held and at every start after;
+  a line of `D\owner\succeeds` that checks against no OWNREC this device holds or kept is trusted for nothing.
 
 **What a stranger and the DHT see** (10.11's FR-I3 and its named residue, unchanged in kind): a public member with another
 computer of its owner now writes and reads sealed records as a head does, so its address shows the eight storing nodes of
@@ -936,6 +959,18 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
   pairing, and until then an old DEVREC is still accepted. Not emulated: an old owner's GONE dropped at the change
   of owner (no way to make one after the change without the old owner key's file on the test's side of the rule).
 
+- **As built (round 962, 9 Dec 2026; mt-node v9.8u, tools\mt-link\out\mt-node-v98u.exe, -Repro, 5,639,680 bytes, SHA-256
+  8a5fdd7cfed1002e6a74692b511a24fb2eca3e9b562d40b6f0b67f9277a260b0; results\r962\r962-node.py on v9.8t's source; BUILT,
+  NOT RUN: every trial is gathered at the end):**
+  - What ran: the compile (no warning line) and the binary's own `--selftest` once (exit 0, 144 lines, none WRONG;
+    its M962 line holds this round's checks). The held SUCCEED is checked at every start against the OWNREC kept
+    beside it in D\owner\succrecs (3b.2), and from the SUCCEED the old owner's DEVRECs and GONEs are dropped and
+    none is taken (ODV-I12).
+  - Test code, not run: test_owndev.py OD17 (`succeed`) turned: after the SUCCEED the computer lists no record,
+    its devrecs file is empty, its succrecs file holds one line, and a name the old home signs after is not
+    taken. test_frcarry.py FC24 (`unchk`): a SUCCEED line with no OWNREC beside it is dropped at the start, said
+    once, and the step it would have refused goes through.
+
 ### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; built in round 956, see "As built and run" at its end)
 - **The need.** The program's place Friends (design spec 9b2; program-spec 10.7): invite a friend by a code, see him in a
   list with how many of his computers are on, end the friendship. economy-protocol-spec 2 fixed the three signed
@@ -982,7 +1017,7 @@ kept among one owner's computers only:
 | 0x67 FR_OFFER | the sender's OWNREC \| sig (64) by its owner key over "DNILE-FROFFER1" \| the session's handshake hash (32) | the friend's step |
 | 0x68 FR_SIGN | a FRIEND's body with the first signature (141 bytes) | the friend's step, from the holder of the lower owner key |
 | 0x69 FR_DONE | the FRIEND with both signatures (205) \| the sender's FRDEV | the friend's step, each way |
-| 0x6A FRMSG | kind (u8: 1 FRIEND, 2 UNFRIEND, 3 FRDEV, 4 FRLAB) \| the message | a friends' session (kinds 1-3), an own session (kinds 1-4) |
+| 0x6A FRMSG | kind (u8: 1 FRIEND, 2 UNFRIEND, 3 FRDEV, 4 FRLAB; round 962: 5 the step's refusal, reason (u8) \| 0-15 bytes) \| the message | a friends' session (kinds 1-3), an own session (kinds 1-4), the friend's step's session (kind 3 before a long FR_DONE, kind 5) |
 | 0x6B FR_SUM | the sender's owner key (32) \| FRIEND made (u64) \| the newest UNFRIEND's time held, or 0 (u64) \| the sender's own FRDEV seq (u32) \| the receiver's owner's FRDEV seq held (u32) | a friends' session |
 | 0x6C OWN_FSUM | n (u16) \| hash (16): BLAKE2b-128 over the friends' digests in key order | an own session |
 | 0x6D OWN_FLIST | part (u8) \| parts (u8) \| up to 24 x (the friend's owner key (32) \| digest (8)) | an own session |
@@ -1003,6 +1038,12 @@ window's meeting point in turn.
 1. Each side sends FR_OFFER. The receiver checks the OWNREC (3b.1), the signature and that the hash is this session's:
    the owner key is then bound to this session's device, which the code chose. An offer naming its own owner key (the
    owner inviting himself) fails "your own code"; an owner whose REVOKE or newer SUCCEED it holds fails "old owner".
+   *Exactly (round 962, mt-node v9.8u):* "old owner" when (a) a held SUCCEED **that checks** (3b.2: with the OWNREC
+   kept beside it) names the offered owner key as the key it replaced; or (b) a held REVOKE that checks, signed by
+   the offered owner key, names the device key the offer carries (a computer its owner removed does not speak for
+   him); or (c) this side's own owner key is one a held SUCCEED replaced (it makes no friendship under it: FRC-I12).
+   A line of `D\owner\succeeds` that does not check is never the reason (v9.8n-v9.8t: any line of the right size
+   whose first key equalled the offered one was).
 2. The holder of the lower owner key (L) makes the FRIEND's body, `made` its clock, signs, sends FR_SIGN. The other (U)
    checks the two keys, their order, that `made` is within 600 s of its clock, signs, keeps the FRIEND as **unconfirmed**,
    and sends FR_DONE with its FRDEV.
@@ -1010,6 +1051,24 @@ window's meeting point in turn.
    on it, checks L's FRDEV and makes its friendship mutual.
 4. Each frame is sent again once a second until its answer, 10 times; the session ends 2 s after a side's last frame, as
    a keys-only session does. `done` on each side when its friendship is mutual; `failed` with a why otherwise.
+   - **A refusal is told (round 962, mt-node v9.8u; FRC-I11; found by round 959: at "too many friends", "old owner"
+     and "clocks apart" the other side waited its ten seconds and said "no answer").** A side that fails its step
+     with one of those three words sends, before its session ends, **FRMSG kind 5** over the step's session, twice:
+     `kind 5 | reason (u8) | 0 to 15 bytes a later version may add, ignored` (the frame 0x6A is the step's already:
+     the long FR_DONE's FRDEV travels in it as kind 3; no frame number is new). Reasons: 1 "too many friends" (the
+     sender's list is full), 2 "old owner" (rule 1's three cases, whichever side's key), 3 "clocks apart". The
+     receiver, when its own step has not ended, ends `failed` with the same word, and its event and status say the
+     word came from the other side (`said=other`), so that a program does not tell an owner with room that his list
+     is full. A refusal that arrives before this side's step begins is kept and read when it begins, as an early
+     offer is. Read only over the step's own session, which both static keys authenticate; a kind 5 anywhere else,
+     of another length, or with a reason this version does not know is dropped and counted (and the step then ends
+     as before, "no answer"). "bad offer" and "your own code" are never told: the first is a fault or an attack and
+     gets silence, the second each side finds by itself. What U holds after a refusal is rule 5's, unchanged.
+   - **An older node (v9.8n-v9.8t)** sends no kind 5, so a newer partner ends "no answer" as before. Sent one, it
+     reads it with its own code for an FRMSG over the step's session: passed by without a count while it has not
+     read the other's offer, else dropped and counted (`f_bad` and `bad` rise by one a copy, two in all); its word
+     ("no answer"), its state, what it keeps and every byte it sends are what they were (read in v9.8t's code, no
+     run).
 5. **What a broken step leaves.** L without U's FR_DONE holds nothing: `failed` "no answer"; U holds an unconfirmed
    FRIEND, which it treats as no friendship (no key of L's is trusted, nothing is free) and drops after 24 hours. U
    without L's FR_DONE: L is mutual, U unconfirmed; U takes the step's partner device as L's one known device for the
@@ -1025,6 +1084,19 @@ window's meeting point in turn.
 - *When:* each computer looks for each friend's device no more often than every 1800 s (30 s while `dir friend look`
   is in force, as 3b.9's look), and at once after a change it must tell (a new FRDEV of its owner, an UNFRIEND). At most
   8 friends' meetings run at a time, oldest due first.
+- *The bound, exactly (round 962, mt-node v9.8u; FRC-I10; until then the text above was all there was, and the code
+  counted the friends' sessions that were up when it thought of a new dial, so eight dials begun in one second all
+  went, and a meeting that came in was never held to the bound).* A friends' meeting is **in flight** on a device:
+  (a) from the moment it dials a friend's device for a meeting until that dial has become a friends' session, or 20 s
+  when none comes of it; (b) for every friends' session, whoever began it, from the FHELLO that made it one (and, on
+  a session that lasts, from each meeting period's FR_SUM) for 60 s or until the session ends, whichever is first (a
+  head's or a PRIVATE device's lasting session is a meeting for a minute a period, not for ever: eight of them would
+  otherwise shut every other friend out). While 8 are in flight the device **begins** none (a due one waits) and
+  **takes** none: a checked FHELLO of a friend's device that would be a ninth gets no FHELLO back, no FR_SUM and no
+  sync, as if it had not come (counted, `meet_over`; its presence is still noted: it is on). The side that dialled
+  sees a contact that says nothing and tries again by its own dial rule (3b.9 rule 3: a failed dial, three of them,
+  then the record read again), so a refused meeting is late, never lost. A dial this device began itself within the
+  last 20 s is its own meeting, already counted: its session is always taken.
 - *What it says:* FHELLO both ways; FR_SUM both ways; then each side sends by FRMSG what the other's sum lacks: the FRIEND
   when its `made` is newer, the UNFRIEND when its time is newer, its own owner's FRDEV when its seq is higher. A receiver
   keeps a message only when its signatures check and it is newer than the one held. Then FCARD and the view entry as
@@ -1070,7 +1142,9 @@ file and renamed; a damaged line is dropped and said once, and heals at the next
 |---|---|
 | a code typed on the owner's own computer | `failed` "your own code" at the offer; nothing kept |
 | an FR_OFFER whose hash is another session's, or whose signature fails | `failed` "bad offer"; counted; nothing kept |
-| `made` more than 600 s from U's clock | `failed` "clocks apart"; nothing kept |
+| `made` more than 600 s from U's clock | `failed` "clocks apart"; nothing kept; L is told and says the same word (round 962, rule 4) |
+| a refusal (FRMSG kind 5) lost twice, or from a v9.8n-v9.8t partner that sends none | the other side `failed` "no answer", as before v9.8u |
+| a kind 5 after this side's step is done or failed, over another session, of another length, with an unknown reason | dropped (counted, except after the step's end: ignored); nothing changes |
 | FR_SIGN from the holder of the higher key, or naming other keys | dropped, counted; the step times out "no answer" |
 | the step broken after FR_SIGN | rule 5 |
 | a 257th friend, or an FRDEV of more than 32 devices | refused at the offer ("too many friends") or at the FRDEV (the older list stays) |
@@ -1078,7 +1152,7 @@ file and renamed; a damaged line is dropped and said once, and heals at the next
 | an UNFRIEND signed by neither of the FRIEND's two keys | dropped, counted |
 | the friend revoked a device | his home's new FRDEV reaches each of this owner's computers at a meeting; until then the old key stays trusted here (30 minutes at most between two computers that are on; named) |
 | the friend ended it while this owner's computers were off | each learns at its first meeting with one of his devices, or from one of its owner's computers |
-| the home is lost and the owner recovers (a SUCCEED) | the friendships are held by his other computers and by his friends; ROTATE (economy-protocol-spec 2.2) is not built here: named |
+| the home is lost and the owner recovers (a SUCCEED) | the friendships are held by his friends, and by his other computers **set aside** (round 962, FRC-I12: on a computer that holds the SUCCEED, `D\owner\friends` is renamed `friends.replaced-<unix time>` at that moment and never read again by this version; its list is empty, no friend's key is trusted through it, no friends' session opens, and no FRIEND, UNFRIEND, FRDEV or FRLAB is taken: whoever holds the replaced owner key could sign each of them). ROTATE (economy-protocol-spec 2.2), which would carry them to the new key, is not built here: named; until it is, the owner invites his friends again from the new home |
 | a computer removed from its owner (3b.9) | it is told nothing more; its copy of the friends dies with its trust: every friend's devices drop its key at the owner's next FRDEV |
 | the friends file does not hold a friend's device key yet | no session with it (FR-I1); the engine's next write opens it |
 | two friends' codes at once on one home | the second `pake show ... friend sign` fails `busy friend`; the pairing code's slot is untouched |
@@ -1097,6 +1171,14 @@ file and renamed; a damaged line is dropped and said once, and heals at the next
 - **FRC-I7** the friend's code never stops, and is never stopped by, the pairing code of the owner's own computers.
 - **FRC-I8** only a node that holds the owner key makes a FRIEND, an UNFRIEND, an FRLAB or an FRDEV.
 - **FRC-I9** every frame of this section is dropped and counted outside the session kind its table names.
+- **FRC-I10** (round 962) at no moment are more than 8 friends' meetings in flight on a device, the dials on their
+  way and the meetings others began counted with its own; nothing a friend's device sends can raise that number.
+- **FRC-I11** (round 962) a step's refusal (FRMSG kind 5) is read only over the step's own keys-only session, changes
+  nothing but the word a failing step ends with, and is never the reason a step fails that would have ended well
+  without it on an honest partner; an older node is sent nothing else than before and drops it.
+- **FRC-I12** (round 962) from the moment a device holds a SUCCEED of its owner that checks, it holds no friendship
+  made under the replaced owner key in the list it works by, takes no message signed by that key, and opens no
+  friends' session; the records lie aside, unread, for ROTATE's round.
 
 **Named, not built here.** (The invite link, `deepnile://friend/`: built in round 959, 3b.12.) ROTATE after a changed owner key.
 The 30 minutes a revoked friend's device stays trusted. Free work's counts (economy-protocol-spec 4): mt-block still
@@ -1199,6 +1281,22 @@ owner's own are; the signed check at a session's start comes with the counts.
   that reading checks the record's size and its old key, not its signature nor a REVOKE; at "too many friends", "old
   owner" and "clocks apart" the other side ends "no answer", not the same word.
 
+- **As built (round 962, 9 Dec 2026; mt-node v9.8u, tools\mt-link\out\mt-node-v98u.exe, -Repro, 5,639,680 bytes, SHA-256
+  8a5fdd7cfed1002e6a74692b511a24fb2eca3e9b562d40b6f0b67f9277a260b0; results\r962\r962-node.py on v9.8t's source; BUILT,
+  NOT RUN: every trial is gathered at the end):**
+  - What ran: the compile and the one `--selftest` (as 3b.9's bullet of this round). Built: the bound counts the
+    meetings in flight, incoming ones too (FRC-I10; `meet_over=` on the FRC line and in the test counts); a
+    step's refusal told to the other side (FRMSG kind 5, FRC-I11; `f_said=` on the friend slot's status line, and
+    `"said":"other"` in the event); at a SUCCEED the friendships set aside as D\owner\friends.replaced-TIME
+    (FRC-I12), nothing deleted.
+  - Test code, not run: test_frcarry.py FC11, FC17, FC18 and FC23 turned (the other side says the same word, told);
+    its `hold_succ` writes the OWNREC beside the SUCCEED; FC24 (`unchk`, in the default list); FC25 (`inmeet`: two
+    friends dial a home whose bound is 1; a timing case, ten passes, not in the default list); FC26 (`oldt`,
+    `--old-t`: a v9.8t node on either side: the newer one's refusal is a kind the older does not know and ends
+    "no answer" there; not in the default list).
+  - Named, not built: nothing takes a set-aside friends file back; the owner who recovers befriends again or his
+    friends' computers carry the friendship to his new key by the step.
+
 ### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; built in round 957, see "As built and run" at its end; the wait by the real date since mt-node v9.8q, round 958: "The date")
 - **The need.** An owner's recovery words make the key his OWNREC names (3b.1). New words mean a new OWNREC, signed by
   the owner key. Read in v9.8m's design before this one: (a) a joined computer holds the OWNREC it was given at its
@@ -1244,7 +1342,8 @@ WAITING --the date has come--> WAITING and DUE: `left` 0, every own session aske
 DUE --the return rule holds--> NONE: the OWNREC replaced ("applied")
 DUE --the clock reads before the date again, `ran` below the wait--> WAITING (not due: a wrong clock set right)
 WAITING --a signed RECNEW--> NONE: that one applied, the waiting one dropped
-WAITING --an unsigned RECNEW with a higher made--> WAITING, counted again from now (one an hour at most; others dropped, `o_bad`)
+WAITING --an unsigned RECNEW with a higher made--> WAITING, counted again from now (one an hour at most; round 962: one that comes inside the hour is held back, not bad: dropped without a count in `o_bad`, counted `rec_soon`, and taken when it comes again after the hour)
+WAITING --an unsigned RECNEW with a made equal to or below the waiting one's--> unchanged, dropped without a count (round 962: a duplicate on its way, or an older one a computer still hands on; v9.8o-v9.8t counted it in `o_bad`)
 WAITING --this computer holds a REVOKE of itself--> NONE: the RECNEW dropped ("cancelled"); a removed computer applies nothing
 any --a RECNEW whose hash a held RECNO names, or with made not above the held OWNREC's--> unchanged, dropped
 any --a SUCCEED held for this owner--> NONE: its RECNEW and RECNOs dropped (the new owner's own OWNREC follows, 3b.2)
@@ -1342,6 +1441,10 @@ is sent at once over every open own session, and at each later meeting by the ha
   v9.8q: the date has come and the return rule holds the change, and the most this computer still listens before
   rule (b) applies it, 0 while not DUE), then `OWNREC <282 hex>` (the one held now), then `ok`.
 - `{"ev":"recnew","what":"waiting"|"applied"|"cancelled"}`. No key and no hash in a log line.
+  **Round 962 (mt-node v9.8u):** a `cancelled` says why in one more field, `"why"`: `"stop"` (another computer's
+  RECNO), `"stop-here"` (this computer's own `dir owner recno`), `"removed"` (this computer holds a REVOKE of
+  itself), `"recovery"` (a SUCCEED of this owner is held), `"owner"` (this computer was paired to another owner).
+  The log line says the same word. An older node's event has no `why`: a reader takes its absence as not known.
 
 **Failure cases.**
 
@@ -1573,6 +1676,26 @@ program-spec 135.4; built, not run: see "As built" at this block's end).
   BUILT, NOT RUN: the binary's own selftest alone ran; RC18 and RC19 are written and compiled, owed to the end's
   trials):** as written above. In the code the frame is OWN_HELD, taken by the recovery frames' reader (an own
   session's key, else counted); the line's two fields are one pure function, read by the selftest's ORH line.
+- **Round 962 (9 Dec 2026; mt-node v9.8u; specified before its code; BUILT, NOT RUN):**
+  - *A second unsigned RECNEW (the state table's two lines above).* Only what is bad is counted bad: one whose
+    `made` is equal to or below the waiting one's is a duplicate and is dropped without a count; one with a higher
+    `made` inside the hour is held back (REC-I4 stands: nothing replaces the waiting one inside the hour), counted
+    in `rec_soon` (shown at the end of `dir owner recstat`'s REC line while one waits: `soon=N`) and never in
+    `o_bad`. v9.8o-v9.8t counted both in `o_bad`.
+  - *A RECNO while a SUCCEED of this owner is held* is dropped, without a count: the change it stops was dropped with
+    the SUCCEED, and nothing of the replaced owner is kept (3b.2). v9.8o-v9.8t kept one handed on again.
+  - *A RECNO for a RECNEW that does not wait here* **stays kept**, as round 957 built it and for its reason: REC-I7's
+    "holds no RECNO this computer lacks" and "a RECNEW that comes after its RECNO is refused" both rest on it. The
+    open item that asked for it to be dropped was read against those two rules in round 962 and not built: a
+    computer that dropped such a RECNO would take the stopped RECNEW from a computer that was off, and count its
+    two days again.
+  - *A kept `rec` value* (REC-I8: what another computer said it holds) is forgotten for every key when this
+    computer's owner key changes (a new pairing to another owner) and when a SUCCEED of its owner is held: the
+    DEVICE lines then read `rec=0 rec-heard=-1` until each computer says its word again.
+  - *The `recnew` event's `why`* (the control lines' block above).
+  - Tests (test_recnew_node.py, written, not run): **RC15** `again` turned (the second one inside the hour moves
+    no `o_bad`, `soon` rises; the lower one moves neither); **RC20** `why` (the event's word at a stop from another
+    computer, at this computer's own stop, at a removal).
 
 ### 3b.12 A friendship from an invite: the inviting home's key and a secret, no code and no search (mt-node v9.8r; link-pake-spec 9's invite link; the program's program-spec 137; specified 9 Dec 2026 before its code; built in round 959, see "As built" at its end)
 - **The need.** A friend's code (3b.10) is nine digits that two people say to each other, alive for a day, found by a
@@ -1662,7 +1785,35 @@ handshake hash (3b.10 rule 1). An invite's text shown again after its use meets 
    tag the first 16 bytes of HMAC-SHA256 under the secret over "DNFI lan|" and the nonce. An inviting home that hears
    one from a private address with a tag of its living invite answers with its beacon (link-pairing-spec 5) from its
    own socket, 2 a second a source at most; the invited side sends its first message to a beacon's source, as always.
-3. **Through a relay: NOT POSSIBLE TODAY, named.** Where neither side can receive first (link-path-spec 8's cases: a
+3. **Through a relay (round 962, mt-node v9.8u: built, not run; FRI-I10; it closes the gap round 959 named, whose
+   own text is kept below it).** The secret gives a one-time **meeting key** M: an X25519 key whose private half is
+   the first 32 bytes of BLAKE2b-512 over "DNFI-MEET1" and the secret's 32 bytes; M's id is a relay's name for a key
+   (link-path-spec 8c: the first 16 bytes of the key's hash). Both sides can make M, and nobody else.
+   - *The invited side* registers its invite's session at the relays it registers with, as (M, the inviting home's
+     id) under M's own MAC, and sends that session's packets through a relay under M's id; for that session it never
+     registers by its own link key. *The inviting home* registers at its own relays, while its invite's run lives, as
+     (its link key, M's id), and takes a relay's packets from M's id into its invite's session. The relay sees two
+     keys that each name the other, which is 8c's rule as it stands: **no message, no field and no line of a relay
+     changes**, so every relay since v8.3 carries it, and 8d's door is passed as by any registration.
+   - *When.* As every hello: direct ways first (the DHT names, the beacon, the home network's query); through the
+     relays too when nothing came back directly in 3 s. The whole keys-only session (the link pairing, then 3b.10's
+     step) may live on the meeting pair; it ends as it does today, and M's private half is wiped at the run's end.
+   - *What a relay learns:* both sides' addresses, the inviting home's link key (it registers by it, as for any
+     pair), M's public half (a key of this one invite, which names nobody), the packets' sizes and times. Never the
+     invited side's link key, the secret, or anything sealed. *What it can do:* drop the packets; the invite then
+     ends "expired", as with no relay. *Who else can register as M:* only a holder of the text, who could take the
+     invite anyway. *Replay:* a registration carries its time under its MAC (8c) and the first message its own time
+     and proof (link-pairing-spec 6): both unchanged. *Life:* the inviting home registers only while its invite's
+     run lives (FRI-I4's 24 hours at most; one datagram of 77 to 109 bytes a relay each 15 s), the invited side
+     while its run lives. No port is opened, nothing new listens, no router is asked anything.
+   - *An older node.* An inviting home of v9.8r-v9.8t never registers M's id, and an invited side of those versions
+     never uses M: with no direct path the invite ends "expired" on both, as before. A newer side beside an older
+     one sends only registrations a relay already takes; nothing an older node reads changes.
+   - *Named limits:* the two sides must be registered with one relay in common, as every pair's relay path (each
+     registers with its own six, RC-I1); the session stays on M's pair to its end, also when a direct path would
+     have opened later under the real keys (it lives for the step alone).
+
+   *Round 959's text, as it stood:* Where neither side can receive first (link-path-spec 8's cases: a
    hard router facing a port filter), a pair needs a relay, and the relay's registration is by the pair (8c: its own
    key and the partner's id, each side naming the other, R-I2). The invited side knows both; the inviting side does
    not know its partner's key until the first message, which is what the relay would have to carry. So an invite
@@ -1769,6 +1920,9 @@ came with nothing paired), "used" (the taking side), "no link pairing" (the sess
   status line or an event; no owner key, device key or name either (FRC-I6), the `done` event's `friend` aside.
 - **FRI-I7** an invite made, an invite taken, the friend's code and the pairing code never stop one another.
 - **FRI-I8** only a node that holds the owner key makes or takes an invite (FRC-I8).
+- **FRI-I10** (round 962) through a relay an invite's session is named by the meeting key alone: the invited side's
+  link key is in no registration and no relay header of that session; the meeting key signs and seals nothing, and
+  its private half is wiped at the run's end; a relay's code and messages are unchanged.
 - **FRI-I9** a node that never made or took an invite sends and answers nothing of this section: its bytes on the
   wire are v9.8q's.
 
@@ -1806,7 +1960,9 @@ the DHT, as every first contact.
 - **FI13** a node with no owner key: both lines refused; the `needs` refusals;
 - **FI14** one home network (natbox, test_pake.py's home frame, the DHT off): the query and the beacon pair the two;
 - **FI15** two homes with no direct path (natbox's hard routers): both "expired" (the named gap, so that the day a
-  relay carries it the case turns);
+  relay carries it the case turns); **turned in round 962:** with a relay both reach, both say done, each path a
+  relay's, and the relay's log holds the meeting key's id and never the invited side's link key's; **FI16**
+  `hardold` (the same with a v9.8t inviting home, `--old-t`; not in the default list): both "expired", as before;
 - `--selftest` INV: the text made and read back, its vector, each refusal of its form; the role, the query's and
   "used"'s tags; the four slots kept apart; a session's life by its invite; the lines' refusals with no owner key.
 
@@ -1834,6 +1990,21 @@ the DHT, as every first contact.
     `invite`). The relay's gap stands as written: no relay carries an invite's first contact.
   - Test switches (under MTL_TEST alone): MTL_TEST_INV_LIFE_S (the 24 hours as that many seconds); MTL_TEST_FR_CUT and
     MTL_TEST_PAIR_DIE are 3b.10's and link-pairing-spec's, unchanged.
+
+- **As built (round 962, 9 Dec 2026; mt-node v9.8u, tools\mt-link\out\mt-node-v98u.exe, -Repro, 5,639,680 bytes, SHA-256
+  8a5fdd7cfed1002e6a74692b511a24fb2eca3e9b562d40b6f0b67f9277a260b0; results\r962\r962-node.py on v9.8t's source; BUILT,
+  NOT RUN: every trial is gathered at the end):**
+  - What ran: the compile and the one `--selftest` (its IMK line: the meeting key's derivation and vector, the two
+    sides the same pair, another secret another pair). Built: item 3 above. The relay's own code is unchanged: it
+    sees one more registered key and a pair of keys, never the invited home's link key before the session.
+  - Limits, named: the two homes need one relay in common (each takes its relays as it does for any session);
+    the session that pairs stays on the meeting pair until it ends; an inviting home before v9.8u registers no
+    meeting key, so across two closed routers the invite ends "expired" as before.
+  - Test code, not run: test_frinvite.py FI15 (`hard`) turned: two routers with no direct path and a relay both
+    reach: both done, the relay passed packets, the invited side's link key and the invite's text in no output;
+    FI16 (`hardold`): the inviting side under MTL_TEST_INV_NO_MEET: both "expired". Neither is in the default list
+    (natbox's homes).
+  - Test switch (under MTL_TEST alone): MTL_TEST_INV_NO_MEET.
 
 ## 4. Cards
 - **The fields:**
@@ -4732,6 +4903,13 @@ text above stays as history; its patches (r897-*) stay files, never applied. The
 904's decision, spec first (G.27 (by)).
 
 ### 5a.27 One ticket holder short: DEAD at 2.5 s, not at Lifeguard's Tmin (round 944, 5 Dec 2026; open items G.50 (c) and G.27 (bo); specified before its runs; off by default)
+**mt-node (round 962, v9.8u; open item G.53; built, not run):** mt-node's cores are made with `short_one_s` 2.5, the
+value dir-emu v50 measured (SP3c at seeds 1-3); v9.8t and older ran with 0, the rule off. This changes when a real
+node takes a member DEAD in the one case of this section and in no other. SwarmConf's own default stays 0 (dir-emu's
+flag is unchanged). A test switch, named, under MTL_TEST alone: `MTD_TEST_SHORT_ONE_S` gives another value (0: off, a
+baseline). The binary's selftest runs mt-swarm.h's own check of the rule ((A)-(H)) and says so in its M962 line. The
+emulation list on it is owed to the end's trials.
+
 *The gap (round 940, read in round 944).* SP3c (5% loss, 30 crashes from the 20th minute) on dir-emu v34 missed D-03's 5 s p95
 at seeds 2 and 3 (the members' 7.03 s, the heads' 5.97 s) and passed at seed 1. A crash is taken DEAD at once when every other
 ticket holder has accused (C = degree - 1), never sooner than 5a.18's 1.5-s floor: the slowest member then holds it DEAD in about

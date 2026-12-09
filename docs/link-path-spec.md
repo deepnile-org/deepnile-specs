@@ -273,6 +273,9 @@ No method connects every pair directly; WebRTC and Zoom relay a share of calls t
   - v5's and v6.4's tables (the shared secret's relay and the introductions) are not touched.
 - **Invariants:** R-I1: a device's registration for one partner never changes what the relay does for another partner.
   R-I2: a packet is forwarded only between two keys that each named the other, from the address that registered.
+  (Round 962, mt-node v9.8u: an invite's first contact uses this rule as it stands. One of the two keys is then a
+  one-time meeting key both sides make from the invite's secret, directory-spec 3b.12; a relay cannot tell it from
+  any other key and nothing of this section changes.)
 - **Test (tools\mt-link\test\test_relay3.py):** one node with two partners, all three behind routers that leave no
   direct path (the relay must carry both pairs): both up through the relay; data through both pairs at once intact; one
   partner restarted while the other pair carries data: that pair untouched (R-I1). Run on v8.2b first, where it must

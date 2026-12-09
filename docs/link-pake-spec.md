@@ -191,7 +191,7 @@ PAIRING --PAIRED--> DONE      LOOKING --the code's end (5 minutes after the firs
   partners; FRIEND's signatures (economy-protocol-spec 2) follow on the link. The 24 hours give an attacker no more tries.
 - **The invite link** (`deepnile://pair/...` or `deepnile://friend/...`): a full link-pairing-spec invite (the inviter's key
   and a 32-byte secret), no PAKE needed, for the owner who can carry a link (a message to himself, a QR code between two
-  screens). It works across any two routers once a relay can carry a keyed first contact.
+  screens). It works across any two routers once a relay can carry a keyed first contact (round 962, mt-node v9.8u: directory-spec 3b.12's meeting key carries it, built, not run).
   **`deepnile://friend/`: designed and built in round 959 (mt-node v9.8r; built, not run): directory-spec 3b.12.** Its
   text is `k` and 120 base32 characters (the inviting home's link key, the secret, its end, a check); one use, 24
   hours; no code, no PAKE, no confirmation; after the link pairing, 3b.10's step. It sits beside the two codes in
@@ -314,6 +314,14 @@ program-spec 10.4's states: looking = looking, found = found, confirm = confirm,
   or one that comes when no pairing runs, is counted `bad=` and never answered.
 - The status line: `PAKE side=... state=... why=... tries_left=N wrong=N dropped=N runs=N lan=yes|no|- dht=yes|no
   found=N q_out=N q_in=N p_out=N p_in=N h_out=N h_in=N a_in=N b_out=N c_in=N d_out=N bad=N bad_sid=N limited=N`.
+- **The path that answered, in the log (round 962, mt-node v9.8u; open item E.20 (f); built, not run).** N's line at
+  `found` ("an H confirmed the code") and H's line at `confirm` ("the code proved by a run") each end with the way
+  the two met: "by the home network (UDP 41797)" when N's query on the home network was the one answered (N: the PKH
+  echoed a nonce of a PKQ it sent; H: the run's source address is one whose PKQ it answered on that port), else "by
+  the meeting point" (a PKP's nonce, or an H's own opener). A log line alone: no event, no status field and no byte
+  on the wire changes; no address is written. A friend's code that is approved by itself writes no confirm line, as
+  before. The log lines of an invite's run (directory-spec 3b.12) begin `INVITE:` and never `PAKE:` since v9.8u
+  (four of the step's lines began `PAKE:` in v9.8r-v9.8t; an invite runs no PAKE).
 
 ### 12.5 Named shortcuts and limits (not the design's end)
 - The relay's meeting registration (4.2, PK-R5) is still owed to link-path-spec 8: two homes both behind symmetric routers
