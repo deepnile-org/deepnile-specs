@@ -497,6 +497,35 @@
       hsig: ERROR "no identity (the head's signature)", the session ended, no place taken, nobody banned.
     - **KEY-I2:** a session with a named head is bound to that head's key: its tags cannot be made without the head's
       eph secret. **KEY-I3:** a member's disk never holds a head's key.
+    - **A key's age from the directory's record (round 970), mt-block v2.238; built, not run (open item G.20 (a); capacity-spec
+      3b's A9; directory-spec 16's row):** with NEW `MT_BLOCK_KEY_AGES=<file>` a member takes a head key's age for A9 from the
+      file its node writes out of the node's own record of the days a key's card was seen (never an age somebody vouches for),
+      and no longer from this run's memory. The form read is the node's file D/ages (directory-spec 10.16): a first line
+      `DNAG1 DAY`, then one key a line, `KEYHEX FIRSTDAY LASTDAY DAYS` (64 lower-case hex; the UTC days, unix seconds / 86,400,
+      of the first and the last sight, FIRSTDAY at least 1 and at most LASTDAY; DAYS, the days seen of the last 60, 1 to 60);
+      a key's line of any other form is skipped and counted; a file whose first line is not DNAG1's is not taken at all. The
+      age is now less FIRSTDAY's start, in days, never under 0 (LASTDAY and DAYS are checked and not used: A9's rule is the
+      first sight, capacity-spec 3b); a key the file does not hold is new (age 0), and so is every key while the file does
+      not open or is not DNAG1's (said once a change, `A9:`). The file
+      is read again at most once a minute, at most 200,000 lines. Unset: the record in memory, as before. A9 itself stays
+      behind MT_BLOCK_NEWCOMERS, off (decision 109 (1)) until the node's export exists and both are tried together. KEY-I3
+      stands: the file is the node's list of keys whose cards it saw, written by the node; the member writes no key anywhere.
+      **Named:** this round's first build read three tokens a line, from directory-spec 16's words, before 10.16 was
+      written; the form above is the second patch's (r970-block2.py), in the binary that carries the round's name. A key the
+      node has not seen for 60 days has no line and is new again (10.16); a head that never served has no card and so no record: it stays new at every member (directory-spec 16's
+      decision, not mended here). Case NC3 (written, not run).
+    - **The head's proven set kept (round 970), mt-block v2.238; built, not run (open item B.46 (b); directory-spec 3a.10):**
+      with NEW `MT_BLOCK_PROVEN_FILE=<file>` a head keeps the keys whose proofs it checked across its runs, in the node's own
+      form of D/proven: `KEYHEX KIND D` a line (KIND 1 or 2, D 0 to 255: the best proof checked). The file is read once, at
+      the set's first question (a line that does not parse is skipped; for a key named twice the higher figures stand; the
+      set's bound of 4,096 keys holds, the oldest lines out); a line is added when a new check passes or raises a key's
+      figures; a file that held more lines than keys is written again whole (a new file beside it, then renamed over). A proof
+      found false is not kept (in memory, as before). Unset: in memory only, as before. The file is the head's own word to
+      itself: whoever can write it can spare a key its hash at this head and nothing else (the member's own checks and the
+      card's signature are untouched). **PV-I1:** with the variable unset no file is read or written. Case PV1 (written, not
+      run).
+    - **A whole replay's line (round 970):** `REPLAY: P positions through B blocks, M MB a hop (chain-spec 27.7)` and the
+      re-plan's price (LN-I7) are written as built in chain-spec 27.7.
   - *The lab's key files (06.4):* every script that starts a lab member or head gives MT_BLOCK_KEY_FILE outside the
     repository: on this PC `downloads\keys\<device>-<role>-<port>.key` (the program makes it at first start;
     downloads\ is never committed nor read by a session), on the Mac `$HOME/.deepnile/member-<port>.key` (0600, made

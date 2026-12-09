@@ -4250,11 +4250,29 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   NEW `REPLAY: %d positions through %d blocks, %.0f MB a hop (chain-spec 27.7)` before its first message; its messages are 512 rows
   each under their own deadlines (no step's deadline counts the whole replay: never a fault by its length). The person waits; the
   program shows a resume's progress (its own; the `words` of the replayed answers are not sent again: HS-I31).
+  **As built (round 970), mt-block v2.238; built, not run:** the head says the line at four places, each before the replay's
+  first message: the chain replay (18.5: after its `REPLAY step` line; a pause's resume whose sessions were let go is this same
+  replay, 23.3), a park's release (23.6), a cut (23.5: after its last SHORTENED line, P the kept positions) and a resume (the
+  journal's, or head-serve's records: once the record is read, before the step loop). P is the head's own reckoning: its next
+  position when the replay starts; at a resume, where no step has run yet, the prompt's positions and each recorded step's kept
+  rows (a decode step its kept guesses and one, a turn's step its rows; the pure `replay_positions`). B is the head's count of
+  blocks, the MB are P x w / 2^20 with w = n_embd x 4. The line is a log line: nothing reads it, no message, deadline or row
+  depends on it. Not said: at the star's redo (it replays to the outvoted step, not the conversation: its own REDO lines stand)
+  and at a single joiner's catch-up (one block's rows, not the chain's). Case LN13 (written, not run).
 - **The re-plan between answers (19.5) prices the move (LN-I7):** a chain whose members do not hold the session costs the
   conversation's replay: R = 2 x B' x P x w over the head's measured line rate (chain-spec 21's figure) plus the new chain's compute
   of P positions (its members' t512 x P / 512); the re-plan takes it only when its step saving x the next answer's max_words exceeds
   R (`REPLAN: kept: the move's replay %.1f s over its saving %.1f s (chain-spec 27.7)`). At P = 0 (the first turn) R = 0: 19.5 as
   today.
+  **As built (round 970), mt-block v2.238; built, not run:** pure `replay_price_ms` (R in ms: 2 x B' x P x n_embd x 32 bits over
+  the head's uplink in kbit/s, an unknown uplink 1,000 as 19.2's, plus the sum of the new leads' t512 x P / 512; B' the blocks
+  whose chosen lead is not a member FOLLOWING in this conversation) and the verdict's fourth answer (3: the 20% rule holds and
+  the saving over the next answer does not exceed R), said by the line above after the REPLAN line. **What it changes today:
+  nothing.** Every candidate of 19.5's re-plan is a member that follows in this conversation and so holds the session (a move
+  to a new member with its join and feed is not built: 19.5's named limit), so B' is 0 and R is 0 at every call, and the
+  verdict is the one of before this round. The rule waits in place for that move. The selftest's line "(round 970)" holds its
+  cases (a price of 0 with no new block; 2,148 ms for 512 positions of width 1,000 at 16,000 kbit/s and a t512 of 100 ms; a
+  move kept at a price over its saving and taken under it).
 - **A member's loss in a long conversation** (stage 1): the chain replay (18.5) costs w x P a hop: 256 MiB at 32,768 on the 35B;
   minutes on a home line. Named against C.0's same second: the way to keep it is a warm hold member of the block (C.3's standby: it
   takes every step's rows as the lead does and holds the session; its bytes counted as E.6's), or stage 2's head-kept input (27.10).
