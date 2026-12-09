@@ -1601,7 +1601,14 @@ each written here before its code, each its own mt-block version with its selfte
   (D >= 2) it neither drops the head's copies and their tags nor restarts MTP's source as the redo does; no case runs a
   chain replay at D >= 2. Tests: PJ2 (the fallback) and PJ2i (the fixed path). *Round 342 (decision 191 (1)-(3)):* a chain
   refuses D >= 2 at the start (section 2: "the pipeline in a chain is plan 07's"), so this chain replay meets no copy and no
-  MTP source: the note above is closed for today's chains. The star's redo on the fixed path still broke CH-I92 on v2.134b
+  MTP source: the note above is closed for today's chains. *Round 964 (mt-block v2.235; open item G.29 (j); built, not
+  run):* the redo's return of the flight and the source (the resend dropped, the copies' tags and the copies alone emptied,
+  MTP's source restarted or the writer reset, and decision 188's end of the steps in flight) is one piece of code
+  (`flight_back`), and this chain replay calls it when a source is set, saying `REPLAY: the steps in flight end here: the chain
+  replay and the rest of the answer go one step at a time (D = 1; decision 188; chain-spec 18.5)`. No start reaches that call
+  today (a chain refuses the writer and D >= 2; head-serve refuses D >= 2; a head of one block never lets a paused session go,
+  so it has no chain replay): it is there for the day plan 07 lets the pipeline into a chain. Whether blocks at D >= 2 can run
+  together is plan 07's runs, not this. The star's redo on the fixed path still broke CH-I92 on v2.134b
   (PJ2i): the first step in flight after the replay went back by the last call's snapshots and its copy, made then, held
   the refused guesses' recurrent state; its resend restored it. Fixed for every replay, the resume's too: write-correct-spec
   10.5's copy rule (PL-J5: no copy after a rollback by the snapshots) and 10.6.4's step that has no copy (alone; its
@@ -1682,7 +1689,11 @@ Plan 04.5's TESTS as written, on fake members with the ring on, these details fi
   XDISPUTE, `no third (nobody dropped`, nobody of block 2 dropped, the answer complete (over 100 words).
 - **CH41:** CH9's chain with every member's MT_BLOCK_TEST_DUMP_ROWS (the session's rows, known to the suite); after the
   chain's end no file the members or the run wrote (but the dumps) holds a 64-byte run of them, each member says `its logs
-  zeroed` and a `ZERO ... (its end) ... audit 0` line (named: the logs' own line says "zeroed", no audit count of its own).
+  zeroed` and a `ZERO ... (its end) ... audit 0` line. *Round 964 (mt-block v2.235; open item G.11; built, not run):* the
+  logs' own line carries their audit: `RING session <s>: its logs zeroed (<n> floats) and unlocked; audit <z> nonzero bytes
+  (chain-spec 18.8, CH-I108)`: after the zeroing and before the memory is unlocked and let go, every byte the two logs held
+  since their last wipe is read back (what they hold now and what a REWIND's cut let go) and the bytes that are not zero are
+  counted. **CH-I108:** a chained session's end says 0 nonzero bytes for its logs. CH41 reads it (written, not run).
 - **CH42:** block 3's lead `slow:30:150` with a follower: not dropped, no `HOP 2->3 via head`; `slow:30:400`: dropped (I4
   from its RECV), still no such line; REF_FAKE_C3 both.
 - **FM:** NEW tools\mt-block\suite\fault_matrix.py: the 135 cells and their rules as plan 04.5's FM, run only when named (as
@@ -1793,7 +1804,7 @@ Plan 04.5's TESTS as written, on fake members with the ring on, these details fi
   CH24, CH40, CH40b, CH41, CH42, and FM's driver (only when named); py_compile and lint_names.py clean; written, not run.
   This is the binary every 04.5 case is meant to run on (no new selftest line: the version only, as 04.4's step 5).
 - **04.5's rest:** nothing of 18.2-18.8 is left unbuilt but what they name (04.10's PAUSED, the "idle" moment of FM, an old
-  epoch's step in FM, the logs' own audit count); every case above waits for its run.
+  epoch's step in FM); the logs' own audit count was built in round 964 (18.8, CH-I108); every case above waits for its run.
 
 ## 19. Choosing the chain, exactly (04.6; specified 18 Nov 2026 before its code)
 *Section 8 says what plan 04's round 04.6 builds; this section fixes what the code needs, piece by piece, each written here

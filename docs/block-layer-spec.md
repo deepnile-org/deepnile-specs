@@ -1134,9 +1134,17 @@ CANDIDATE --probe: HELLO_OK matches--> VERIFIED --chosen (join)--> FEEDING --log
       for "MTP 3 instead" and its MTP context counted apart: N counts that layer's weights on the card but not the MTP context's bytes
       there when MTP is not asked. (c) M is 8r's 512, measured on this card only (154 MB in round 846; this round's measure reads the
       head-serve head's own); another card's runtime, and the release's CUDA 12.9 set, are not measured. (d) The own run's C_h (round
-      911) leaves out its block context's host bytes (its host compute, its state at NGL 0, its output buffer): its RAM need (HR-I1) is
-      under by about 600 MB at NGL 0 on the mini (three whole-graph contexts of about 600 MB each in round 846's log, two counted); the
-      own run is not head-serve (no card event carries it); its own round, with a measure on the CPU (G.36). (e) A head under
+      911) left out its block context's host bytes (its host compute, its state at NGL 0, its output buffer): its RAM need (HR-I1) was
+      under by about 600 MB at NGL 0 on the mini (three whole-graph contexts of about 600 MB each in round 846's log, two counted).
+      *Round 964 (mt-block v2.235; built, not run):* the dry run's block context (made as run_head's step makes it: embeddings, one
+      sequence, no part at its creation) adds its breakdown's host rows to C_h, and its output buffer by round 911b's rule for a
+      context made with no part (the front's own rule with one sequence: the whole model's reserve graph, its embeddings at 512
+      rows); its card bytes stay apart ((35)'s D_x), and the HEAD room line counts it among its contexts. So an own run's RAM need
+      rises by that context's figure (about 600 MB at NGL 0 on the mini by round 846's log; the figure itself is llama.cpp's, not
+      measured in this round): an own run that started within that much of the free memory less its keep is refused where v2.234
+      started it (HR-I1's refusal, its words unchanged). Nothing of an answer moves; the own run is not head-serve (no card event
+      carries it). Owed: the measure on the CPU (the own run's resident memory against C_h) and MT_BLOCK_TEST_BUFS's dry line for
+      this context (it has none: test_bufs' list names the front, the heads, the tail, the whole and MTP). (e) A head under
       MT_BLOCK_LOCAL (the lab's fallback) makes the same block context at its first stall: not counted (the lab's).
       (40) **Invariants, the selftest, the cases, the measure.** HR-I10: a head on the card (NGL above 0, the register open, not 8r's
       all-on-card figure) registers N = D_m + D_x + M from llama.cpp's dry run at that NGL, or the file's figure with its 700 when the
@@ -1214,8 +1222,21 @@ CANDIDATE --probe: HELLO_OK matches--> VERIFIED --chosen (join)--> FEEDING --log
       (0.85 falling by 0.10 a distance) is far below this model's rate on this prompt (round 344's k = 5 run kept 0.923,
       0.958, 0.913, 0.952 and 0.800 by distance, on k 5's own text), so choose_k, right by its inputs, takes k 2: a figure
       (07.4's G3 measures p; not built). Named: T_k is low by 2-11% at k 2-5 (round 344: 83.3 against 84.9 ms a step at
-      k 2, 118.7 against 131.7 at k 4). A verdict across k needs every k on one text: MT_BLOCK_FORCE refuses MTP today (a
-      forced run is a plain run), so a sweep on one text is a code change (named, not built).
+      k 2, 118.7 against 131.7 at k 4). A verdict across k needs every k on one text: MT_BLOCK_FORCE refused MTP until v2.234 (a
+      forced run was a plain run). *Round 964 (mt-block v2.235; built, not run):* MT_BLOCK_FORCE (a test switch: no release
+      profile gives it, head-serve refuses it at its start, a turns file refuses it) is taken with MT_BLOCK_MTP at D = 1. A step's
+      guesses stay while each is the forced word at its place (pure `force_kept`: the forced text's last word is never a kept
+      guess), and the step's own word is the forced one at its row, so every k writes the forced text and only the rows a step
+      differ: the sweep on one text. FORCED lines: one for the step's own row as before (the row that resolves the step, where it
+      was the last row of a plain step), and one for each kept guess that is not its row's own choice. Its start line: `FORCE: <n>
+      words from <file>: a forced run with MTP's guesses (<k> a step): ...`; a plain forced run's line is unchanged. Still refused
+      with MT_BLOCK_FORCE: a writer, MT_BLOCK_SPEC, MTP with MT_BLOCK_PIPE of 2 or more (the pipeline's source makes its own
+      words ahead), MT_BLOCK_RESUME. With MT_BLOCK_FORCE unset no expression of a step changes (the kept count and the step's row
+      are read as before). Case GK5 (written, not run): a plain run's words forced at k 1 to 5, one text, each k's words a
+      second. **Not built, a quality step:** the program's own p table. Its figures are 07.4's G3 (a measure, not run); compiled
+      in, they change the k that MT_BLOCK_MTP=auto takes (2 today), so the rows of every step of a person's answer, and by GC-I1
+      each k writes its own text within decision 100's line: the words of an answer may differ from today's. It waits for G3's
+      figures and the owner's word on the change.
       GK3 an r300c member with an auto head: k from t1/t512, no error; GK4 every run's text by 07.1's forced check.
     - **As built (18 Nov):** tools\mt-block\patches\r07-11-rows-ms.py (the member's rows_table(), its two HELLO_OK
       fields, the head's js_arr(), HMem's table, expect_ms(), choose_k() and its selftest, the start's choice);
@@ -2910,7 +2931,14 @@ any state --a failure--> ev end with its code --> CLOSED
   *Failure cases:* no ggml-cpu library in the folder, or none loads (a static build): every library loaded as without the
   switch, the device list still empty (no layer, context or op offload on a card), said: `CPU ONLY: the CPU library could not be
   loaded alone: every library loaded, the model's devices none (the card's library is loaded: block-layer-spec 8c)`; macOS and
-  Linux: that fallback always (load_cpu_only reads Windows' DLLs only: a named gap, open item); MT_BLOCK_RPC with
+  Linux until v2.234: that fallback always (load_cpu_only read Windows' DLLs only). *Round 964 (mt-block v2.235; open items
+  G.35 (a) and G.42 (e); code only):* the same rule there: each `libggml-cpu*` library (`.so`, `.dylib`) of the program's own
+  folder is opened, asked its `ggml_backend_score` and closed, and the best alone is loaded (on macOS the folder is read from
+  the program's own path for this alone); a build whose backends are linked in (no such library beside the program, or none
+  that answers the score: the lab's static Mac build, and the lab's Linux builds today) keeps the fallback, said by the same
+  line. NOT COMPILED in round 964: the lane has no Linux build script of mt-block (experiments holds mt-node's alone) and the
+  Mac's build is the owner's to start; its first compile and CB4's run on a Linux or Mac build with loadable backends are owed.
+  The numbers are the Windows rule's: the CPU library that computes is the one ggml's own loader would pick (decision 232); MT_BLOCK_RPC with
   MT_BLOCK_CPU_ONLY: `MT_BLOCK_RPC with MT_BLOCK_CPU_ONLY: the RPC device is a card: refused at the start (block-layer-spec 8c)`,
   no model loaded, exit 1 (head-serve: `end` failed `start`).
   **The backends' folder (round 507; D-K3, update-trust-spec 4e):** without MT_BLOCK_CPU_ONLY, mt-block loads its backends from
@@ -4207,6 +4235,18 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   the address's two values, a missing one 0); its `excl_until`, `excl_fault_until`, `excl_n`, `loss_until` and `free_s` stay the
   process's: a member his conversation lost is barred for a decoy for the bar's time too (the network's view of the address). Whether
   a decoy that avoids his lost members is a tell is HS3.3e's (design 3.5's members), named here.
+  *Round 964 (the mt-block lane's decision, open item G.36 (v); mt-block v2.235, built, not run):* a "this conversation" exclusion
+  (excl 2) is the process's, whichever conversation set it, a decoy's too; it is not its object's alone. Why: (1) a member sees
+  the same from a head after its fault whether a decoy or the person's conversation met it (that head never comes back to it), so
+  a decoy's fault leaves no behaviour a member could tell a decoy by; (2) a member that broke the protocol or lost a takeover where
+  it was examined is not then handed the person's words (I19's purpose; a decoy's verdict would be worth nothing otherwise). What
+  the code lacked for that: a lift of a record's ban (BENCH lifted, LIFTED) set `excl_until` back to the LIVE conversation's
+  `excl_keep`, so a lift during one conversation dropped another conversation's excl 2 on that address for the whole process.
+  From v2.235 each candidate holds `excl_conv`, the latest excl 2 any conversation of the process set (never swapped), and a
+  lift leaves max(`excl_keep`, `excl_conv`) (pure `excl_lift_to`). **CO-I12:** no lift of a record's ban ends a "this
+  conversation" exclusion that any conversation of the process set. With one conversation `excl_conv` is never above
+  `excl_keep`: nothing changes there. Named: the key's exclusion (`kx`, I19b) stays the conversation's own, as (8) says, so an
+  address that shows its key only at its greeting is refused by the address's bar, not by the key's, in the other conversations.
   (9) **The step path's loops over the sessions** (the engine's submit, any_coming, deadline_ms, say_bye_all, bye_owing_nothing,
   bait_all and third_coming, and run_head's loops over each engine's `ms`: the joins, the parks, the T_ENDCs, the replays, the
   votes' waits) read every session today. In HS3.3b no step runs while a conversation is parked (its only parked window is inside
@@ -5108,7 +5148,8 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   (4) **Left as it is, named:** a parked conversation's "this conversation" exclusion (excl 2) still sets the candidate's
   network-wide `excl_until` at once (CO-I5's (3), round 762), so a decoy's own excl 2 (a broken protocol, a takeover's loser) keeps
   that address out of his conversation and of later decoys for the process. With (1) and (2) none of the lab's cases reaches it;
-  whether a decoy's excl 2 belongs to its object alone (its `excl_keep`) is open item G.36's (v).
+  whether a decoy's excl 2 belongs to its object alone (its `excl_keep`) was open item G.36's (v): decided in round 964 (the
+  lane's decision, written at (8) of HS3.3b's "what its code settles", CO-I12): it stays the process's.
 - **HS3.3d1's stop in a head of one block, a message queued during the hold, the stop's clock, and SX25f's pause (round 836;
   mt-block v2.211).** Round 834's run (SX47a-SX47f on v2.210) found these, read in its logs:
   (1) **The engines' list is every head's.** HeadShared's `engines` (decision 148: every block's engine, block 1's first) was
@@ -5150,7 +5191,15 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   (7) **Named, not built:** a step message of 8 rows or fewer queued on a decoy session during the hold (his op inside the decoy's
   computation of a decode step, before its send) stays held by (4), and D_FINISHING then waits for block 1's answer to a message
   block 1 never had, until its deadline drops that member. None of the lab's cases reaches it (their his ops come after the step's
-  send); whether such a message is D_FINISHING's (marked `fin` at its start) or owed is open item G.36's (w).
+  send); whether such a message is D_FINISHING's (marked `fin` at its start) or owed was open item G.36's (w).
+  *Round 964 (the mt-block lane's decision; NOT built):* it is D_FINISHING's, not owed. Why: (1) round 832's (e) already sends
+  the step in flight's own messages of 8 rows or fewer that were not begun at the swap, and a message of the same step queued a
+  moment later is that step's too: one rule for one step; (2) owed is a stall, the decoy's end, at a cost of one decoy for each
+  op of his that falls inside a decoy's computation, while D_FINISHING costs him nothing (its object is out, his in, the baton
+  his; the answer is collected on the I/O thread). Its code stays HS3.3e2f's own spec round (case SX41k), after HS3.3e2e: the
+  path that leaves such a message unmarked after the swap's marking was read in round 964 and not traced to its line (dk_finish
+  marks every message of the step not begun, of 8 rows or fewer, on the decoy's sessions; which queueing escapes it is that
+  round's first reading), so nothing of it is built here.
 - **HS3.3e's parts, and HS3.3e1 (round 841; specified before its code, decided under decision 246).** The table's HS3.3e row is
   five parts, each its own spec round before its code, in this order:
 
@@ -5884,6 +5933,75 @@ most of the gap, the own run for its own user moves to one context once its forc
   all its positions (MT_BLOCK_FORCE; round 688's way).
   (13) **Named.** M's 512 MB until measured on more cards; the dry run costs one metadata read of the file and the contexts' dry
   creation at the start (a second or two, said by the case); (h)'s window; macOS and Linux keep the experts on the CPU (no register).
+
+## 8s. A card backend that cannot wipe: its owner's own devices only (decision 236; open item G.32 (1); round 964: specified before its code; mt-block v2.235, built, not run)
+- **Why.** Decision 131 (docs\zero-backends-design.md 10c, Z-I6) made a member refuse to serve (exit 7) when any backend it
+  would use cannot wipe what it computed. Decision 236 (27 Nov) narrowed it for cards: a device whose card's backend cannot
+  wipe (Metal, Vulkan, ROCm until each is shown to) serves its owner's own devices only, never a stranger: decision 131 binds
+  strangers' chains, an owner's own chain is his. Until v2.234 mt-block kept the wider refusal: such a device served nobody,
+  its owner included.
+- **The verdict (pure, `nowipe_verdict`), read once, before the member's threads and its door.** From the backend libraries
+  the member would use (10c's list: the CPU's always, the card's with NGL above 0 and no MT_BLOCK_CPU_ONLY, RPC's with
+  MT_BLOCK_RPC, any other kind that has a device) and the llama library's two zero calls:
+  - **0, every head:** each library answers both `ggml_backend_mt_wipe` and `ggml_backend_mt_nonzero`, and llama has both calls.
+  - **1, its owner's own devices only:** llama has both calls, and every library that does not answer both is a card's
+    library (a device of the GPU type) whose registry name is not `CUDA`.
+  - **2, it refuses to serve (decision 131's exit 7, its line unchanged):** llama lacks a call; or the CPU's or RPC's library
+    cannot wipe (every member computes on the CPU's; RPC's sends rows to another device); or `CUDA`'s cannot (ours wipes, so
+    one that does not is a damaged or foreign install: the program repairs it, layer 1).
+  A fake member uses no backend: 0.
+- **Whom it serves at verdict 1.** A head whose greeting names a key (idv 3, its hsig checked: I23) that is the member's own
+  key or a key in NEW `MT_BLOCK_OWN_KEYS=<file>`: the keys of its owner's other devices, the file's form as MT_BLOCK_FRIENDS's
+  (words; 64 hex a key, upper case read as lower; any other word skipped and counted; over 256 KB: damaged). Read at the
+  start and again with the offer's watch when the file's time or size changed; no variable or no file: its own key alone;
+  unreadable for a moment or damaged: the last good keys kept, said once. MT_BLOCK_FRIENDS is not read for this: a friend is
+  not its owner, and his chain is a stranger's for decision 131. The offer's `public` changes nothing of it: true does not
+  open the member, false adds no friend.
+- **What every other head sees.** Exactly member-offer-spec 18's member whose offer says public false, to a head it does not
+  serve (PUB-I2, PUB-I6): a join refused with the bytes a full member sends, a probe with free 0, an MTB1 head closed as when
+  full, the outward difficulty by A5's rule with every place held, `private_refused` counted. Nothing says why: a head cannot
+  tell such a member from a full one.
+- **Its sessions.** Served as any session; at each end the zeroing runs as far as its backends allow and its ZERO lines name
+  the card's library as a limit (D18's line), which is what decision 236 accepts for an owner's own chain.
+- **A key taken out of MT_BLOCK_OWN_KEYS while its head is served:** told and released as member-offer-spec 18 tells a head
+  that is no longer served (T_NOTICE "lowered" to a head that said notice, BYE at the notice's end; the PRIVATE lines).
+- **Lines.** At the start: `MEMBER serves its owner's own devices only: its card's backend cannot wipe (<names>): decision 236
+  (block-layer-spec 8s)`; `OWN KEYS: <n> keys read (MT_BLOCK_OWN_KEYS: ...)`, or `OWN KEYS: no MT_BLOCK_OWN_KEYS: its own key
+  alone is served`, `OWN KEYS: no file: ...`, `OWN KEYS: its file cannot be read now: ...`, `OWN KEYS: its file is over 256
+  KB: ...`, `OWN KEYS: <n> words that are no key skipped`.
+- **Failure cases.**
+
+  | case | what is seen | what the member does |
+  |---|---|---|
+  | a card library without the wipe, NGL above 0 | verdict 1 | serves its own key's and MT_BLOCK_OWN_KEYS's heads; a full member to every other |
+  | the same at NGL 0 or MT_BLOCK_CPU_ONLY | the card's library is not in its list | verdict by the rest (0 with our CPU library): every head |
+  | the CPU's library, RPC's, CUDA's, or llama's calls missing | verdict 2 | exit 7, decision 131's line |
+  | both a card library (not CUDA) and the CPU's cannot wipe | verdict 2 | exit 7 |
+  | no MT_BLOCK_OWN_KEYS, or its file gone | said | its own key alone |
+  | an unnamed head (idv 2, MTB1) | no key | refused as by a full member |
+  | a head named by a friend's key | not its owner | refused as by a full member |
+  | MT_BLOCK_TEST_NOWIPE_OK=1 (a test switch, the lab's old folders) | as before v2.235 | serves every head with D18's named limit |
+
+- **Invariants.** **Z-I9:** a member that uses a card backend which cannot wipe computes no step for a head whose greeting
+  does not name, with a checked signature, the member's own key or a key of MT_BLOCK_OWN_KEYS; the verdict is taken before
+  it listens and does not change in the process's life (a repaired install is a new start). **Z-I10:** verdict 2 is exactly
+  decision 131's refusal as v2.234 made it for those libraries: this section lets no member serve that v2.234 refused, but a
+  card library other than CUDA's, and that one for its owner alone. Z-I6 now reads: no member serves a stranger's session
+  while any backend it uses cannot wipe.
+- **The test switch.** MT_BLOCK_TEST_NOWIPE_OWN=1 (in the one list of the test switches; no profile gives it) stands for a
+  card backend that cannot wipe: the member takes verdict 1's way whatever its libraries say (after verdict 2's refusal,
+  unless MT_BLOCK_TEST_NOWIPE_OK lets the lab's old folders serve). The lab has no such backend: its CUDA wipes, the Mac's
+  Metal since round P107, Vulkan since P107b (zero-backends-design 10d, 10e).
+- **Named, not built.** (a) The member's card and its state lines still say what its offer says: a stranger's head finds it
+  in the directory, asks and is refused as by a full member (wasted joins, no leak); the card and the state lines should
+  carry "its owner's devices only" (the node's and the program's part: the program writes the offer and shows the state).
+  (b) MT_BLOCK_OWN_KEYS is NEW: the program writes it from the owner's devices (directory-spec's owner record) and names it
+  in its profile's closed list; until then such a member serves its own key alone, which is the device's own head. (c) No
+  device of the lab reaches verdict 1 without the test switch.
+- **Tests (written, not run).** The selftest's `(round 964)` line: the verdict's seven cases, whom such a member serves
+  (five). test_public.py OW1 (own key and a key of MT_BLOCK_OWN_KEYS served; a friend's, a stranger's and an unnamed head
+  refused with a full member's bytes; the two lines) and OW2 (no MT_BLOCK_OWN_KEYS: its own key alone). Owed beyond them: a
+  device with a card backend that cannot wipe (none in the lab).
 
 ## 9. The head leaving and coming back
 - **Crash or power cut:** the member sees the connection reset, or a missed deadline or the idle limit, and frees the slot (I6).
