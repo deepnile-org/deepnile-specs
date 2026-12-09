@@ -2863,6 +2863,7 @@ does (WK-I8). Every trial is owed to the end.*
   - **Named.** The set is the signers file's: a chain of changes of the set is not followed (where a node gets the
     chain is not designed). The ledger's later forms (a list in pages, the parameters under the root) are not read by
     this round: a list above the bound stays `unknown`. Between two roots a new denial is known to nobody.
+    (round 980) Both are read with `--pay-answers10`: 3b.13c.
 
 - **`--pay-evidence` (no argument; needs `--pay-work DIR` on): a failed exam's evidence carried to the ledger.**
   - **The file, designed here beside `claims\` (block-layer-spec 8l.9's way; mt-block has NO writer of it yet, so the
@@ -2986,6 +2987,262 @@ does (WK-I8). Every trial is owed to the end.*
   its own question in flight, and no test door hands one in. OWED and not written: a root of format 2 from three real signers (the
   ledger's EN3), a real DNEX4 from mt-block (no writer yet), a ticket of the stock in a real denied list (it needs
   a debt or a removed head at the ledger: the ledger's EN2).
+
+### 3b.13c Round 980: the ledger's answers of its round L10 at the node, the denied list by pages, a count of seeding carried, a queued request mended (mt-node v9.8zb; round 980, 9 Dec 2026; open item G.30; economy-protocol-spec 21; block-layer-spec 8l.7, 8l.12; link-spec 15a, 15b; specified before its code; BUILT, NOT RUN)
+*Two pieces, each behind an option of its own that is OFF by default, one mend with no option, and two things read
+and not built. With neither option a node of v9.8zb checks, sends, reads and writes what v9.8za does, byte for byte,
+but for the mend of (D) (WK-I17). No number of the economy is decided here: no rate, no cap, no limit; what a count
+is worth is the ledger's rules'. Nothing here stops work (WK-I2); the node removes no file (WK-I7). Every trial is
+owed to the end.*
+
+**(A) `--pay-answers10` (no argument; needs `--pay-signers FILE` that checks; its files need `--pay-work DIR`).**
+It turns `--pay-answers9` on with it (said at the start): everything of 3b.13b's first piece holds, and this is
+added.
+- **The check, and the order of the fallbacks.** Every answer to the node's question is checked by the ledger
+  header's `paya_check10` with the signers file's set, in ONE call. Inside it, in this order: (1) `paya_check9`
+  whole, so an answer under a root of format 2 (part 16) is checked against the set with the threshold's
+  signatures, and one without part 16 by the oldest check, as before; parts 14 and 15 as 3b.13b says; (2) when the
+  root's record of the run is of the newer form that commits to the parameters, a parameters' record (part 14)
+  whose body is not the one the root commits to is REFUSED (the record is then under all the signers' word, not
+  one's); (3) part 17, the head of a denied list in pages, against the root's commitment: its epoch the root's,
+  its counts agreeing. **An answer of an older ledger (round L9's, or before) carries neither the newer record of
+  the run nor part 17: steps (2) and (3) find nothing to judge and the answer is taken exactly as `--pay-answers9`
+  takes it.** There is no second try with an older check: an answer that fails (2) or (3) would pass the older
+  check, and taking it so would undo the check.
+- **A failed check never stops this computer's work (decision 96; WK-I2).** An answer that fails is refused whole,
+  as any answer that does not check (`PAY: an answer from the ledger refused: ...`, the event `stale`, the count
+  `stale`): nothing of it is taken, and what the node held stays as it was: the leaf, the parameters' record,
+  `denied.txt`, the tickets. The node asks again by its own clock. No session is closed, no ticket is dropped, no
+  count is held back, the block layer is told nothing. The label is the `stale` word the program already reads.
+- **The denied list by pages.** The ledger cuts a list above its bound of 2,048 tickets into pages of 1,024 ids
+  and commits to them through a head (the epoch, the total, the number of pages, a root over the pages); part 17
+  of an answer IS that head. After an answer with part 17 was TAKEN (ECO-I55's rules passed) the node holds the
+  head in memory (the newest taken answer's, or none: an answer without part 17 ends it).
+  - **Where the pages come from.** A page proves itself against the head, so any carrier may bring it. The node's
+    door for them is a folder: `denied-pages/<EPOCH>/<PAGE>.pg` in the work folder (EPOCH decimal, the head's;
+    PAGE decimal from 0, no leading zero; the file is the page's bytes as the ledger made them, at most 17,423
+    bytes; written whole as `.tmp` beside it and renamed). Beside a page there may be `<PAGE>.proof` (the page's
+    proof under the head's root, as the ledger gives it; at most 1,024 bytes). NAMED, A LIMIT OF TODAY: no path
+    brings a page to a node yet. The ledger's intake answers a question with the head alone, and its signers serve
+    no file (economy-protocol-spec 21.7's transport is not built). Until one does, the folder stays empty outside
+    a trial and a list in pages stays `unknown`, as with `--pay-answers9`.
+  - **The look** (when a head is first held, then every 30 s while its list is not whole; only with `--pay-work`
+    on): a head whose total is above 30,000 ids is not followed (`denied.txt`'s own bound, 3b.13a: a list cut
+    short would deny too little without saying so): `pages=too-many`, said once a head. Else the page files that
+    are there are counted. A page with a `.proof` beside it is checked at once by `denied_page_check10` (the head,
+    the page's number, its count, ids that rise, reasons known, the proof under the root); one that fails is
+    counted bad and said once a head. When every page of the head is there, all are checked together by
+    `denied_all_check10` (each page's form, the pages in their order, ids rising from one page to the next, the
+    total, the root computed from them). **Whole and checked:** `denied.txt` is written from the ids by 3b.13a's
+    writer (the same file `--pay-answers9` writes: WK-I10 holds, the writer has its two callers behind their
+    options), a ticket of this computer's own stock that the list names leaves the stock, the event
+    `"what":"denied","n":N`. **Not whole, or a check fails:** `denied.txt` is left as it is; the files are never
+    renamed, changed or removed by the node; they are looked at again at the next look.
+  - **Old folders.** With the option, `denied-pages\E` of an epoch more than nine behind is moved into `old\` as
+    `denied-pages-E` by WK-I9's rule. Without it the folder is never looked at.
+- **What is said.** The `WORK` line gains at its end, only with the option and after 3b.13b's words,
+  ` answers10=1 meta2=0|1 pages=-|K/P|ok|bad|too-many` (meta2: the newest answer taken was under the newer record
+  of the run; pages: `-` no head held, `K/P` the page files there of the head's P, `ok` the list was written from
+  them, `bad` all were there and the check failed, `too-many`). With the list written, 3b.13b's `denied=` says
+  its count in place of `unknown`. (3b.13b's line "the ledger names a denied list this answer does not carry" is
+  still said once an epoch: it is true of the answer; the new line beside it says the list is in pages.) The
+  newer record of the run is read by the header whatever the check: a node of v9.8za or v9.8zb takes an answer
+  under it with no option too; the option adds the two checks above. **The control line `dir pay denied`** (the program's token; only with the
+  option, else `err pay denied: not on`): `DENIED epoch=E total=N pages=P held=K bad=B state=none|waiting|ok|bad|
+  too-many` then `ok` (state none: no head held, the other figures 0). At the start: `PAY: --pay-answers10: ...`.
+- **Named.** The head is not kept across a restart (it can be checked only against an answer's own root):
+  `denied.txt` stays as written and the pages are looked at again after the next answer. A member holds the whole
+  list or none: a proof that one ticket is NOT denied from one page and its neighbours is not built (the ledger's
+  own named point). The newer record of the run also names the pool's account and the list's form and total: the
+  node reads them for no decision. Under the newer record a list sent whole (part 15) is checked as before.
+
+**(B) `--pay-kinds` (no argument; needs `--pay-signers FILE` that checks, `--dir` and a device key; the keeping
+side needs `--pay-work DIR` on): counts of work that is not chain work, signed by the RECEIVER's device.**
+The ledger's count (economy-protocol-spec 17.1; the header's `wcount_make`, `wcount_read`, `wcount_worker_check`,
+`WChannel`) has four kinds; 2 is relay, 3 is seeding, 4 is directory. The receiver of the work signs, the worker
+keeps the count and sends it in its bundles as any kept count (3b.13). What the node measures today decides what
+is built:
+
+| kind | the receiver's measure in the tree | the worker's | a session that proves both device keys | built |
+|---|---|---|---|---|
+| 2 relay | one total of what came through all relays (`relay_in`), and the meter's line by partner; not by relay | each pair's bytes (the relay's status, `relay-pair`) | none: a relay is an address and a relay key, a pair is two 16-byte ids | NO (below) |
+| 3 seeding | the bytes of a session's streams to the store door (link-spec 15b) | the same, as sent | the session by card of `dial CARD store`: each side holds the other's card's device key | YES, the node's half |
+| 4 directory | none: directory datagrams are counted by their number, for all partners together | none | (its sessions exist) | NO (below) |
+
+- **Kind 3, seeding. Whose measure the amount is.** The ledger's amount is bytes that passed their hash, by model
+  part. The node sees neither a hash nor a part: it carries a stream. So the amount is the PROGRAM's, told on the
+  control port for each piece that passed, and the node bounds it by what it counted itself on both sides.
+- **The control line `dir pay seeded DEVICE MODEL UNIT BYTES`** (the program's token; the downloader's side).
+  DEVICE: 64 hex, the seeder's device key (its card's). MODEL: 32 hex, the model's 16 bytes as a count names a
+  model. UNIT: 0 to 65,535, the part's unit. BYTES: 1 to 2^40, the bytes of ONE piece that just passed its hash.
+  The node adds BYTES to the channel of (DEVICE, MODEL, UNIT, today's epoch), signs the next count with its
+  device key and sends it. Answers: `ok SEQ AMOUNT` (the count's seq and its cumulative amount);
+  `err pay seeded: not on` (the option is off, or its needs are not met);
+  `err pay seeded: DEVICE MODEL UNIT BYTES` (a word of a wrong form);
+  `err pay seeded: own` (DEVICE is this computer or another computer of its owner: never signed for);
+  `err pay seeded: no session` (no session by card with that device is up that was dialed with `store`);
+  `err pay seeded: more than came` (every byte signed for that device since the node started, with BYTES, would
+  pass the bytes this node itself received from that device's store door: WK-I19);
+  `err pay seeded: the seeder keeps none` (it answered so within the last hour);
+  `err pay seeded: full` (1,024 channels are held, or a channel's seq is spent).
+  Nothing is written to disk on this side.
+- **The count.** Kind 3; the epoch of the pay clock; channel: 16 random bytes, made at the first piece of
+  (DEVICE, MODEL, UNIT, epoch); seq from 1, rising by one; worker DEVICE; receiver this computer's device key;
+  no ticket; MODEL; first unit UNIT, units 1; no A; amount cumulative for the channel; tier 0, m 0; the time;
+  no flag. Made by the header's `wchannel_serve` and `wchannel_sign`, 222 bytes.
+- **PAY_KCOUNT 0x78** (the directory's datagram, user 1, on the session by card): type 0x78 | 8 zero bytes | the
+  count (222). **PAY_KCOUNTA 0x79**, the worker's answer on the same session: type 0x79 | 8 zero bytes | channel
+  (16) | seq (u32) | code (u8). A node without the option, and every node before v9.8zb, treats both as unknown
+  types (counted, dropped, no answer). A count is sent when signed; while its answer has not come it is sent
+  again after 5 s and after 10 s more (the newest count of its channel alone), then left: the next piece's count
+  covers it, being cumulative.
+- **The worker's side** (the seeder; the option on). A 0x78 on a session that is not a stranger's by card (link
+  -spec 15: one that dialed this computer and showed a card that checked) is dropped and counted, and so is one
+  whose body is not 222 bytes (neither is answered). More than 4 a second a session: dropped, counted. Then, the
+  code it answers: 20 when it keeps no counts (no `--pay-work`, or
+  no intake is known); 23 when the receiver is a computer of this computer's own owner; 21 when the receiver has
+  1,024 channels already; else the header's `wcount_worker_check` with these facts of the session, whose number
+  is the code (1 to 14): kind 3; the channel the count's own (a channel is known from its first count on, with
+  the model and unit that count named); seq above the channel's last; worker this computer's device key;
+  receiver the device key of the session's card; no ticket, no A; units 1; amount not below the channel's last
+  and not above WHAT WAS SERVED: the bytes this node sent that device through the store door since the node
+  started, less what that device's other channels already counted (WK-I20); tier and m not judged; the time
+  within the header's ten minutes; the signature. Code 0: the count is KEPT: written as
+  `counts/<EPOCH>/<CHANNEL>.wc` in the work folder, the kept count's file form of block-layer-spec 8l.7 (kind 3,
+  A 0, no work units; the entry sealed to this computer's intake, with no ticket), from where 3b.13's own look
+  reads it and carries it in a bundle after the epoch ended, as any kept count. A file that cannot be written:
+  code 24, and the channel is as it was.
+- **The receiver on an answer.** Code 0: the count is answered (no more repeats). Code 11 (the amount): the
+  channel is retired; the next piece for that part opens a new channel from 0 (a seeder that started again holds
+  no sum of what it served before: this is how the two sides meet again). Code 20: nothing is signed for that
+  device for an hour. Any other code: counted, and that count is not sent again. An answer is read only when it
+  names its channel's newest count (an older count's answer changes nothing). An answer that names no channel of
+  that session's device is dropped.
+- **The sums of the store door's bytes** (link-spec 15b): with the option, a session by card sums the bytes of
+  its streams to the store door: on the holder's side from the moment the door admits a stream (the port of
+  `store-port`), on the dialer's from the moment a local connection opens a stream on the map of a
+  `dial CARD store`. They are raw bytes (before compression), the same on both sides for a byte that arrived, and
+  the dialer's sum is never above the holder's. Both sums are folded into a sum by device key when a count is
+  made or checked and once a second.
+- **What is said.** `dir pay kinds` (the program's token; `err pay kinds: not on` without the option):
+  `KINDS seed-signed=N seed-sent=N seed-answered=N seed-refused=N seed-retired=N seed-channels=N seed-in=N
+  seed-kept=N seed-dropped=N seed-receivers=N` then `ok` (the downloader's side: counts signed, datagrams sent,
+  answered 0, answered with another code, channels retired, channels held; the seeder's side: counts that came,
+  kept, dropped with a code, receivers held). No key, no id, no amount. A kept count of kind 3 shows in `dir pay
+  counts EPOCH` as any channel's line, `kind=3`, `wu=0` (its worth is the ledger's rule). At the start: `PAY:
+  --pay-kinds: ...`.
+- **Named limits and shortcuts of kind 3.** (1) THE BOUND IS NOT HELD: the header's bound of what a worker
+  serves ahead of the counts (economy-protocol-spec 4.3) would hold a piece back; the node carries a stream and
+  holds nothing back, so a downloader that signs nothing costs a seeder unpaid bytes, and nothing closes a
+  session for bad counts. A hold belongs to the store's server (the program). (2) The sums live in memory: a
+  seeder that starts again refuses, by the amount, the later counts of channels begun before; the retire rule
+  mends it from the next piece on; the pieces between are unpaid. A downloader that starts again opens new
+  channels. (3) The session must be up for a count to travel: a piece told after the session closed is not
+  signed. (4) A model and a unit are taken as the count says: the node cannot know which part its store served.
+  (5) A session between two computers by key (an owner's own, friends', the lab's) is not counted: only a
+  stranger's by card. (6) The device key of the card shown at a dial must be this computer's directory key for
+  its counts to pass the seeder's check 7 (a dial `as` another card signs counts nobody keeps). (7) Two devices
+  of two owners can sign for each other: the ledger's named point, bounded by its caps, not by the node.
+- **Kind 2, relay: NOT BUILT; the design it needs.** A count of relay is signed by each endpoint for what it
+  received through ONE relay, names that relay's device key as the worker, and must reach the relay. Today (a) an
+  endpoint counts what came through all its relays together; the split by relay is one more sum where the bytes
+  arrive, not a new measure; (b) an endpoint knows a relay by its address and its relay key; only a relay taken
+  from a member's card (link-path-spec 19a) has a device key, and the tie from the address to that card is not
+  kept; (c) the relay's own datagrams carry no count and there is no session between an endpoint and its relay;
+  (d) the relay knows a pair by two 16-byte ids of link keys and holds no device key of either end. The design:
+  the endpoint dials the relay's card as a short contact (datagrams only), the session proves both device keys
+  and the endpoint's link key, whose 16-byte id names the pair's side at the relay; the count rides 0x78 as
+  here; the relay checks the amount against that pair's bytes toward that id. It needs the relay's sum split by
+  direction (today one sum a pair) and (b)'s tie kept. The header's clock for it: every 16 MiB received or 60 s.
+- **Kind 4, directory: NOT BUILT; what it lacks.** The node counts directory datagrams by their number, in all
+  and not by partner; it measures no bytes of answers to its own asks. A count needs: the bytes of the answers
+  (WHO, TOP, cards, SYNC) summed by the neighbour's device key at the asker AND at the answerer, the asks told
+  from what a neighbour pushes unasked, and then 0x78 on the directory's sessions as here. The sums are new
+  measures inside dir-proto.h's core, on a path that every directory test crosses: a round of its own.
+
+**(C) The files between the ledger's signers (economy-protocol-spec 21.7): the ledger tool's, not the node's.**
+Read: each signer serves its own signed index and files under one address, another signer or any checker fetches
+and checks them. The parties are the ledger's signers; a member's node is not on that path and carries nothing of
+it over the link: a signer's file is public and proves itself, and putting it through members would add a hop that
+serves nobody. So no option and no code is added at the node (`--pay-signers-fetch` does not exist). The node's
+one touching point is (A)'s pages, which are files of that design: when a signer serves them, a node's own fetch
+of the pages under that design's path is the natural carrier for (A)'s folder. It waits for the server, and for one
+choice: the tree holds a plain HTTP client alone (the beacon's), the pages prove themselves, and what a plain
+fetch shows is that this address asked for the list.
+
+**(D) Two finds of round 977, mended.**
+- **A request for tickets left in the queue when its computer is removed (NO OPTION: a plain fault).** Before:
+  a request on its way to the ledger waits in the node's queue of statements (`wk_busy` 7) until it is sent; a
+  removed computer sends nothing but its bundles (3b.13), so the queued request was never sent, never failed and
+  never left, and while it stood no bundle of what the computer had kept was made, until the node started again.
+  That broke 3b.13's own rule that a removed computer still carries the bundles of what it kept. After: once a
+  second, when the ledger has said this computer is removed, a request is queued and no statement is in flight,
+  the queued request leaves the queue and the bundles go on (the request itself was already dropped with the
+  stock by the owner's watch). This is the ONE place a node of v9.8zb differs from v9.8za with no new option, and
+  only in that state.
+- **The Mac's package says which form it builds.** `tools\mt-link\mac\build-node-mac.sh` builds the form without
+  the path to the ledger when the ledger's header is not at `../ledger/` beside the unpacked package, and said
+  nothing. It now says one line before the compile: with the path to the ledger, or without it and why. Nothing
+  else of the script changes; never run in this round.
+
+- **Invariants.** **WK-I17** with neither `--pay-answers10` nor `--pay-kinds` a node's bytes on every wire, its
+  files and its lines are v9.8za's, but for (D)'s mend. **WK-I18** a denied id is written from pages only when
+  every page of a head was checked together against that head, and the head came in an answer that passed
+  `paya_check10` and was taken; the node writes, renames or removes no page. **WK-I19** the bytes a node signs for
+  one seeder never pass the bytes it received itself from that seeder's store door since it started. **WK-I20**
+  the amounts a seeder keeps for one receiver, over all its channels, never pass the bytes it sent that receiver
+  through the store door since it started. **WK-I21** a count is signed only for a session by card that is up and
+  was dialed with `store`, never for a computer of the signer's own owner; a count is kept only from a stranger's
+  session by card, signed by that card's device key, never from a computer of the keeper's own owner. **WK-I22**
+  a kept count's file holds no receiver's key readable on the seeder's disk (the entry is sealed to the intake,
+  as 8l.7's), and the sums by device key are in memory alone. **WK-I23** the option turns nothing of a stream:
+  no byte is held back, delayed or closed for a count. **WK-I24** (D): a removed computer's queue holds no request
+  for tickets longer than a second after the last statement in flight ended.
+- **Failure cases.** An answer whose parameters' record is not the root's, or whose part 17 is of another epoch,
+  of counts that disagree, or not the root's: refused whole; everything held stays. Part 17 beside a list sent
+  whole: the ledger sends one or the other; both checked, the whole list is used and the head is held. A page
+  file cut short, of another epoch, of another number than its name, with ids that do not rise, with an unknown
+  reason, or changed: the check of all fails (`pages=bad`), `denied.txt` stays; a page with a proof that fails is
+  said at once. A page missing: `K/P`, nothing written. Two heads in two answers: the newer taken answer's is
+  held, the older folder is left. The work folder cannot be read: `pages=0/P`. The clock steps back: the head's
+  epoch is the root's, and an older root is refused as before. `dir pay seeded` for a device with two sessions:
+  the first that is up. The seeder's node without the option: no answer, three sends, the count is left. The
+  seeder without `--pay-work`: code 20, the hour's rest. A count whose amount is above what the seeder sent
+  (either side started again, or a lie): code 11, the channel retired. A count replayed: code 5, nothing kept. A
+  count of another kind, with a ticket, with an A, with units other than 1: the header's code, nothing kept. A
+  count for another worker carried to this node: code 6. The session ends between a piece and its line: `no
+  session`. Midnight between two pieces of one part: a new channel under the new epoch; the seeder takes a count
+  of the day beside its own within ten minutes of midnight (the header's rule). 1,024 channels held by a
+  downloader: `full` until the day's roll drops the older days'. More than 256 receivers at a seeder: the one
+  heard longest ago is forgotten (its later counts on old channels fall to code 11 and are retired).
+- **Not built, and exactly why.** A carrier of pages (no server: (A), (C)). Kinds 2 and 4 (above). The bound of
+  4.3 (a hold on a stream is not the node's). The sums kept across a restart (a file of device keys on the
+  seeder's disk is what WK-I22 keeps away; a keyed form of it is a design of its own). The program's side: its
+  call of `dir pay seeded` after each piece, and its reading of `dir pay denied` and `dir pay kinds`.
+- **Tests (written, not run but the selftest's).** The selftest's new line M980 (`r980_selftest`): the options'
+  defaults off and each word and bound with them off the old one; an answer of a ledger in memory taken alike by
+  `paya_check9` and `paya_check10`; a parameters' record the newer record of the run does not commit to refused,
+  the right one taken; a head made and checked against the root's commitment, refused when changed; a list of
+  2,049 ids in three pages checked together, refused with a page missing, changed, swapped or of another epoch,
+  one page with its proof, `denied.txt`'s text from the pages; the folder's names read; the `WORK` words and the
+  `DENIED` line; a count of kind 3 made by the receiver's forms and taken by the worker's check, each refusal
+  the design names (another receiver, above what was served, a seq again, another kind), the sum over two
+  channels (WK-I20), the receiver's own bound (WK-I19), the kept file read back by 3b.13's reader, 0x78 and 0x79
+  made and read, the answers' effect on a channel; (D)'s rule as a pure function. tools\mt-link\test\test_pay.py
+  (each needs `--ledger-exe` of the ledger's round L10; none in the default list), `--only answers10`: **PY29**
+  (no new option beside a ledger that makes the newer record of the run: no `answers10=`, `dir pay denied`,
+  `dir pay kinds` and `dir pay seeded` say `not on`, a `denied-pages\` folder made by the test is never read);
+  **PY30** (the same ledger, a home with `--pay-answers10`: `answers10=1 meta2=1 pages=-`, the parameters taken,
+  `stale` 0; a home with it beside a ledger of the older record: `meta2=0`, everything as PY25's); **PY31** (a
+  page file put by the test with no head held: `state=none`, `denied.txt` unchanged); `--only kinds`: **PY32**
+  (two homes with `--pay-kinds`, the seeder with a store door on a listener of the test, the downloader's `dial
+  CARD store`: bytes through the map, `dir pay seeded` answers `ok 1 N`, the seeder's work folder holds the
+  channel's `.wc`, `dir pay counts` says `kind=3`; a second line above what came answers `more than came`);
+  **PY33** (the seeder without the option: three sends, no answer, no file). OWED and not written: (D)'s case
+  with processes (a removed computer with a request for tickets queued: it needs PY14's removal in the second a
+  request waits; the rule itself is the selftest's), a list in pages from a real ledger through the folder (the ledger's EO7: it needs 2,049 denied
+  tickets and a carrier), an answer whose parameters' record is not the root's from a real intake (no ledger
+  makes one), a seeder that starts again in a download.
 
 ## 4. Cards
 - **The fields:**

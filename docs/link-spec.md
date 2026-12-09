@@ -602,6 +602,10 @@ a door, or its port. This is part 2: the holder's card says it, and a dialer nam
   (`make ... store=PORT`, `show` names the field); an older tool makes the field with `x=21:HEX`. OWED and not written: a published card read back with
   the field while the program's line is held (it needs a hand-over member, as test_dirlocal's), and the dial
   through to a listener on the door (15a's owed case).
+- **(round 980) The door's bytes counted, with `--pay-kinds` alone.** On a session by card the bytes of the streams
+  to the store door are summed on both sides (the holder: what it sent; the dialer of `dial CARD store`: what came),
+  for the counts of seeding of directory-spec 3b.13c. Without the option no sum is kept and a stream is what 15a and
+  this section say.
 
 ## 16. Small mends of the status, the control port and a stream's count (mt-node v9.6r; open items G.28 (a), B.52 (c), (f), G.27 (bu); round 430, 27 Nov 2026; specified before its code)
 - **(a) The status's version.** Read in v9.6q: the status's block of the node's own figures says `VERSION v6.4` whatever the
