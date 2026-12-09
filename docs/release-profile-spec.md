@@ -168,7 +168,9 @@
   with its profile's twelve variables: MT_BLOCK_KEY_FILE, MT_BLOCK_OFFER, MT_BLOCK_FRIENDS, MT_BLOCK_NODE_CTL,
   MT_BLOCK_NODE_CTL_TOKEN, MT_BLOCK_MINVER, MT_BLOCK_CARD_OUT, MT_BLOCK_NGL, MT_BLOCK_RS, LLAMA_MT_PART,
   LLAMA_MT_PART_LAYERS, MT_BLOCK_EVENTS (section 6 says why each; the two node variables since round 382, MT_BLOCK_EVENTS
-  since round 383, MT_BLOCK_FRIENDS since the engine's friends file, e1fe204).
+  since round 383, MT_BLOCK_FRIENDS since the engine's friends file, e1fe204). Since round P146 (program-spec 146)
+  also MT_BLOCK_OWN_KEYS, on a computer that has an owner: block-layer-spec 8s's file of the owner's other
+  computers' keys.
 - **It reads:** the part file (read, never mapped: decision 200, P-I22; mt-block.cpp:214-215); the key file; the offer
   file at the start and every 2 s (member-offer-spec 12; mt-block.cpp:4926-4943); the statement file; the release keys
   (release-keys.txt beside it, update-trust-spec 3d); `<key file>.served` and `<key file>.proof` beside the key
@@ -325,7 +327,9 @@ from a pipe), as the program session reports it; for the member and head roles t
   without MTL_TEST; `meter`, `dials`, `undial` and `expect` are the program's and answer.
 - **D13** program-spec 3 and 6.1: `--update-dir <data>/tuf` and `releases/<version>/release-keys.txt`. The engine's
   metadata folder is `<data>\updates\metadata` (update.inc:23-24; program-spec 42.1) and it writes release-keys.txt beside
-  its own program (update.inc:102; 42.3). The profile follows the code.
+  its own program (update.inc:102; 42.3). The profile follows the code. Since dn-engine 0.1.86 (round P98, program-spec
+  98.5, MB-I4) the engine writes it to `<data>/updates/release-keys.txt`, never into a program folder, and the profile
+  names it to mt-block (MT_BLOCK_RELEASE_KEYS) and mt-node (MTL_RELEASE_KEYS), class P (p98-profile-unapplied.py).
 - **D14** update-trust-spec 3d: "mt-block and mt-node take a minimum-version statement signed by a key of that file".
   mt-node reads only MTL_RELEASE_KEY, else MT_BLOCK_RELEASE_KEY (mt-node.cpp:1269), the lab's and the tests' switches:
   no release-keys.txt, no built-in list (3d itself: "mt-node's list ... not built here"). A shipped mt-node takes no
@@ -435,12 +439,14 @@ A child:
 |---|---|
 | `{data}` | the data folder (program-spec 3) |
 | `{bin}` | the folder of the release's programs, where the engine itself is |
+| `{files}` | the folder of the release's data files (program-spec 98.2, round P98): a Mac bundle's Contents/Resources, where MB-I1 puts every set file whose name is not code (code: no `.`, or ending in `.dylib`), the profile and the shipped metadata; `{bin}` itself on Windows and Linux. Filled with every `{bin}` (the engine's release_files) |
 | `{logs}` | the logs folder (program-spec 3) |
 | `{env:NAME}` | the engine's own value of a variable its `base_env` passes (only in `base_env.set`) |
 | `{udp_port}` | mt-node's UDP port: drawn once at the first start from 49152-65535 and kept in state.json; drawn again when mt-node exits 4 and its error line begins "bind udp N failed" (since v9.6l the code tells a held port, link-spec 13; which of the two ports, only the line's first words say: open item B.52; up to v9.6k exit 1 with that line) |
 | `{ctl}` | `127.0.0.1:P`, P a free loopback TCP port the engine finds at the first start of mt-node and gives again at every later start: kept for the engine's run (since e30afe6; open item E.15 (f): a member's MT_BLOCK_NODE_CTL is an environment value, so a node started again must keep its port; mt-node's exclusive bind lets a node started again at once take its last port, round 384's review RS1-RS4); drawn anew only when mt-node exits 4 with a line beginning `control ` (a port held between the engine's look and mt-node's bind: exit 4 since v9.6l, 1 before), and then every running member is stopped and started again once the node is up, said in the log |
 | `{ctl_token_file}` | `{data}/run/ctl-token`: 64 lower-case hex and a newline, 32 new random bytes written atomically into the same file before each start of mt-node, this user's alone (link-spec 11); removed at the engine's stop. Since mt-block v2.144 (round 386, b3edb44: block-layer-spec 8h, TOK-I4, TOK-I5) a member already running reads it again at each control connection, the last good token when the file holds none a moment, so a node started again needs no member restarted. Written by a rename over the file: on Windows MoveFileExW's replace fails while any program holds it open, so the engine renames with POSIX semantics (v2.144 reads with every sharing mode) or tries again (round 386's measure) |
 | `{owner_key}` | `{data}/keys/owner.key` on the home device; empty elsewhere |
+| `{own_keys_file}` | `{data}/keys/own-keys.txt` on a computer that has an owner and was not removed, else nothing (the variable is left out: 3.1): one 64-hex key a line, the owner's other computers that are not removed, never this computer's own key and never a friend's; written by the engine atomically wherever it writes the friends file, only when its bytes change, and left as it is while the node's list is not known (program-spec 146, round P146; block-layer-spec 8s) |
 | `{friends_file}` | `{data}/keys/friends.txt`: one 64-hex key a line (member-offer-spec 18's form), the user's own devices' and his friends' device keys; written by the engine atomically before each start of a child of the profile, only when its bytes change (this user's alone: 0600 on Linux); today this device's own key alone, device.list (program-spec 10.4, N-R3) and friend.list (10.7) not built (open item B.52 (h)); empty with no device key (the program session's e1fe204); mt-node's `--friends` too since v9.6m (round 385, 2da1ed0) |
 | `{portmap}` | `on` when the owner's `share.portmap` is true; else `off` (decision 89, P-I16) |
 | `{month_mb}` | the owner's `share.month_mb` when above 0; else `off` |
@@ -464,6 +470,9 @@ A child:
 
 ### 4.3 Where it lives, and how it is signed
 - In the release, beside the engine: `{bin}/profile.json`, installed by the MSI with every other file (program-spec 12.1).
+  On the Mac the bundle splits the set (program-spec 98.1, MB-I1): code in Contents/MacOS (`{bin}`), the data files and
+  profile.json in Contents/Resources (`{files}`); every data file below is `{files}/<name>` there, which is `{bin}/<name>`
+  on Windows and Linux (round P98's tools/release/patches/p98-profile-unapplied.py).
 - Beside it, `{bin}/exam-share.txt` (round 579; program-spec 81.2), the source of `{exam_share}`: build-block.ps1's collect
   puts the commit's tools\release\exam-share.txt in the CPU set after checking it by the engine's rule (its text "0" until
   hs-o3-design's release share with SX27's CAL table). `{bin}/beacon.json` and `{bin}/decoy-seed.txt` (hs-o3-design 11.4)
@@ -635,12 +644,13 @@ The task's four classes: (a) the release profile = P (with R and W, the release'
 
 | What | P | O | R | W | T | I | X | All |
 |---|---|---|---|---|---|---|---|---|
-| mt-block variables | 22 | 4 | 42 | 10 | 138 | 3 | 8 | 227 |
+| mt-block variables | 23 | 4 | 41 | 10 | 138 | 3 | 8 | 227 |
 | the llama.cpp copy's variables (llama.dll; round 394) | 2 | 0 | 0 | 0 | 72 | 1 | 0 | 75 |
-| mt-node variables | 0 | 0 | 6 | 0 | 59 | 0 | 0 | 65 |
+| mt-node variables | 1 | 0 | 5 | 0 | 59 | 0 | 0 | 65 |
 | mt-node options | 19 | 6 | 5 | 2 | 16 | 8 | 0 | 56 |
-| all | 43 | 10 | 53 | 12 | 285 | 12 | 8 | 423 |
+| all | 45 | 10 | 51 | 12 | 285 | 12 | 8 | 423 |
 
+(Round P98, 4 Dec, program-spec 98.6: MT_BLOCK_RELEASE_KEYS and MTL_RELEASE_KEYS made P with the data folder's release-keys.txt by tools/release/patches/p98-profile-unapplied.py, recomputed from the rows; no row added.)
 (Recomputed from the rows by round 579's patch, 2 Dec: the program session's twelve T rows of P69 and round 579's thirteen rows in; round 762's two test switches by r579-profile2.py; the two of rounds 767 and 770 (MT_BLOCK_TEST_DECOY, MT_BLOCK_TEST_SLOT_MISMATCH) by round 793's r793-profile-spec.py, their rows and MT_BLOCK_TEST_HPARK_FAIL's read at v2.201's lines; round 777's MT_BLOCK_TEST_ANSWER_DELAY_MS by round 797's r797-profile-spec.py; round 798's LLAMA_MT_SETTINGS_FILE (the llama.cpp copy's lab switch of D26) by round 799's r799-spec.py; both plain rows since round 850 (HEAD cbcf9241 holds mt-block v2.205, and the profile's sources the r798 patch since dae65aae); rounds 779 and 782's MT_BLOCK_TEST_GATE_FREE_MB, MT_BLOCK_TEST_HELLO_DELAY_MS and MT_BLOCK_TEST_TIME_S (T) and MT_BLOCK_EXAM_FIGURES (W) by round 850's r850-profile-spec.py, with MT_BLOCK_OFFER's head-serve read, each at v2.205's lines; MT_BLOCK_EXAM_FIGURES made P head-serve and head-serve added to MT_BLOCK_OFFER's roles by round 851's r851-profile-vars-unapplied.py, after the program session took both; rounds 857, 859 and 860 by round 860's r860-profile-block.py: MTL_PAKE_LIFE_S (T, round 857) and --peers from T to P (round 859), which those two rounds left out of this table, and MT_BLOCK_TEST_METER_S and MT_BLOCK_TEST_READ_KBS (T, round 832's, read at v2.211's lines); round 862 by its r862-profile-block.py: MT_BLOCK_TEST_OWN_ONE (T, round 835's) and MT_BLOCK_TEST_PROMPT_HOLD_MS (T, round 842's), read at v2.213's lines; round 868 by its r868-profile-block.py: MT_BLOCK_TEST_KEEP_FAIL (T, round 886's), read at v2.220's line; round 933 by its r933-profile-block.py: MT_BLOCK_TEST_BUFS (T, round 913b's), read at v2.226's line; round 937 by its r937-profile-spec.py: DN_TEST_TPM_SOCKET (T, P101's mt-id.h), one row in mt-block's table and one in mt-node's, read at 6e72fd0f's line; round 953 by its r953-profile-spec.py: MT_BLOCK_TEST_FALLBACK (T, round 951's), read at v2.232's line.) (mt-node's variables 60 and T 54 since rounds 437-440's four test switches, 28 Nov, the manager; 56 and T 50 since round 392's four MTL_TEST_GB_* rows, committed in e5d2597 after round 394's count:
 the line set to the rows again at 17:03 on 27 Nov by round 394's helper.) Round 394's count is the rows' own, recomputed when its
 patch ran: MT_BLOCK_WRITER_MTP's X row was out of the work tree's
@@ -737,7 +747,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `LLAMA_MT_WIRE_PROMPT` | mt-block | T | - |  | llama.cpp/src/models/qwen35moe.cpp:224 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/M253-rows-chain.ps1 |
 | `LLAMA_MT_WIRE_PROMPT_MIN` | mt-block | T | - |  | llama.cpp/src/models/qwen35moe.cpp:225 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; no script of the lab names it now (its round set it by hand) |
 | `MT_BLOCK_BATCH` | mt-block | R | - | `unset (off)` | mt-block.cpp:6221 | batching off by default (round 177, open item E-05) |
-| `MT_BLOCK_BEACON` | mt-block | P | member, head-serve | `{bin}/beacon.json` | mt-block.cpp:3268 | the release's beacon file (block-layer-spec 8p, 8n.1; hs-o3-design 11.4): the chains and keys a member's witness and head-serve check a beacon round by, read with each configuration (64 KiB at most); a file not there or not readable: the configuration without it; shipped in the CPU set since round 790 (the commit's tools\release\beacon.json, taken by mtwit::cfg_of and blst's key checks at the collect; unsigned until the release is signed); round 579 |
+| `MT_BLOCK_BEACON` | mt-block | P | member, head-serve | `{files}/beacon.json` | mt-block.cpp:3268 | the release's beacon file (block-layer-spec 8p, 8n.1; hs-o3-design 11.4): the chains and keys a member's witness and head-serve check a beacon round by, read with each configuration (64 KiB at most); a file not there or not readable: the configuration without it; shipped in the CPU set since round 790 (the commit's tools\release\beacon.json, taken by mtwit::cfg_of and blst's key checks at the collect; unsigned until the release is signed); round 579; `{files}` since round P98 (program-spec 98.2: a Mac bundle's Contents/Resources, `{bin}` elsewhere) |
 | `MT_BLOCK_BUDGET_MS` | mt-block | R | - | `unset (0: no budget)` | mt-block.cpp:9628, mt-block.cpp:11078 | the chooser's step budget; the speeds' budgets are stage B (program-spec 9.1b) |
 | `MT_BLOCK_CANDIDATES` | mt-block | T | - |  | mt-block.cpp:9583, mt-block.cpp:10016 | the lab's candidates file; the network's candidates are mt-node's cards; used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_CARDS` | mt-block | P | head-serve | `{data}/D/cards` | mt-block.cpp:9583, mt-block.cpp:9617 | the node's --dir-cards view; since round 450 (v2.163, HS-O1) read by head-serve only for an open with `choose` (HS-I24): its cards within the reach are the candidates (HS-I23) |
@@ -783,6 +793,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `MT_BLOCK_FLUSH` | mt-block | T | - |  | mt-block.cpp:9980 | SC-1: the engine follows the out file for the words, so every line is flushed; head-serve's words go on its standard output; SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_FORCE` | mt-block | T | - |  | mt-block.cpp:10288, mt-block.cpp:11030 | forced words (write-correct-spec 5); used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_FREEZE_CMD` | mt-block | T | - |  | mt-block.cpp:10802 | round 169's fault hook (the lab's Mac); used by experiments/r169-mac-member.sh |
+| `MT_BLOCK_OWN_KEYS` | mt-block | P | member | `{own_keys_file}` | mt-block.cpp:2609 | v2.235 (block-layer-spec 8s, decision 236): a member whose card backend cannot wipe serves its own key and this file's keys alone; given since the engine writes the file (program-spec 146, round P146); left out on a computer with no owner, and the member then serves its own key alone |
 | `MT_BLOCK_FRIENDS` | mt-block | P | member, head-serve | `{friends_file}` | mt-block.cpp:2522, mt-block.cpp:10010 | the friends' keys: since v2.142 the member's while its offer says public false (member-offer-spec 18, O-R1), given since the engine's friends file (e1fe204); since round 450 head-serve's too: the reach `friends` takes these keys' cards (block-layer-spec 7z, HS-I23); the head's use for a tier (tiers-fairness-spec 7, stage B) waits for that stage |
 | `MT_BLOCK_FULL_IDLE_S` | mt-block | T | - |  | mt-block.cpp:5778 | a full member's idle time shortened; used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_GAPS` | mt-block | T | - |  | mt-block.cpp:11024 | the steps' gaps written (the suite's NT2); used by mt-block/suite/run_suite.py |
@@ -845,7 +856,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `MT_BLOCK_REDO_INFLIGHT` | mt-block | W | - |  | mt-block.cpp:14282 | decision 188: the fixed path, off until its runs pass |
 | `MT_BLOCK_REGION_MS` | mt-block | R | - | `unset (40)` | mt-block.cpp:11833 | the core plan's 40 ms |
 | `MT_BLOCK_RELEASE_KEY` | mt-block | T | - |  | mt-block.cpp:745, mt-block.cpp:761 | the lab's and the tests' key (update-trust-spec 3d); a release takes release-keys.txt and the built-in list; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_RELEASE_KEYS` | mt-block | R | - | `unset (release-keys.txt beside mt-block)` | mt-block.cpp:762 | the engine writes release-keys.txt beside the programs (update.inc's exe_dir; program-spec 42.3) |
+| `MT_BLOCK_RELEASE_KEYS` | mt-block | P | member, head-serve | `{data}/updates/release-keys.txt` | mt-block.cpp:762 | the release-keys file's path (update-trust-spec 3d): the engine writes it there after each verified refresh since dn-engine 0.1.86 (program-spec 98.5, MB-I4: never beside the program, where it broke a Mac bundle's seal and an update took it away; mt-block's own folder cannot be read on the Mac); a file not there: the built-in list (CK-4); round P98 |
 | `MT_BLOCK_REPLAY_AHEAD` | mt-block | R | - | `unset (8)` | mt-block.cpp:11191 | the journal's steps ahead |
 | `MT_BLOCK_REPROBE_S` | mt-block | T | - |  | mt-block.cpp:10020 | the rule is 60 s; used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_RESUME` | mt-block | T | - |  | mt-block.cpp:10291, mt-block.cpp:10843 | the lab's resume from a journal; head-serve refuses it; used by mt-block/suite/run_suite.py |
@@ -989,7 +1000,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `MTL_RELAY_QUEUE_MS` | mt-node | R | - | `unset (200)` | mt-node.cpp:3035 | the relay's queue Q (v9.3b) |
 | `MTL_RELAY_REG_LOAD` | mt-node | R | - | `unset (50)` | mt-node.cpp:2875 | the relay door's load line |
 | `MTL_RELEASE_KEY` | mt-node | T | - |  | mt-node.cpp:1585 (7a939ce) | the lab's and the tests' key (3d): when set, the only key; since v9.6l a release takes release-keys.txt and the built-in list (D14 closed); used by mt-link/test/test_minver.py |
-| `MTL_RELEASE_KEYS` | mt-node | R | - | `unset (release-keys.txt beside mt-node)` | mt-node.cpp:1587 (7a939ce) | v9.6l (3d), as mt-block's MT_BLOCK_RELEASE_KEYS: the release-keys file's path; the engine writes release-keys.txt beside the programs; used by mt-link/test/test_startrules.py |
+| `MTL_RELEASE_KEYS` | mt-node | P | node | `{data}/updates/release-keys.txt` | mt-node.cpp:1587 (7a939ce) | v9.6l (3d), as mt-block's MT_BLOCK_RELEASE_KEYS: the release-keys file's path, written there by the engine since dn-engine 0.1.86 (program-spec 98.5, MB-I4; mt-node's own folder cannot be read on the Mac); a file not there: the built-in list; also used by mt-link/test/test_startrules.py; round P98 |
 | `MTL_ROUTER` | mt-node | T | - |  | mt-node.cpp:1227, mt-node.cpp:1238 | used by mt-link/test/test_v7.py |
 | `MTL_ROUTER_TU` | mt-node | T | - |  | mt-node.cpp:1238 | MTL_ROUTER's time unit (tests only); no test file names it |
 | `MTL_STREAM_WIN` | mt-node | R | - | `unset (4 MiB)` | mt-node.cpp:1180 | a stream's window |
