@@ -230,7 +230,7 @@ Every edge is a log line, as before.
   | `friend` | (mt-node v9.8n, directory-spec 3b.10) `what` "made", "ended", "devices", "name" or "confirmed", with nothing else: no key and no name (the engine then asks `dir friend list`); "devices" also when how many of a friend's devices are on changed, at most one a second | the owner's friendships changed on this device |
   | `invite` | (mt-node v9.8r, directory-spec 3b.12; built, not run) `side` "made" or "taken", `state` "waiting" (made), "looking" (taken), "signing", "done" or "failed"; `why` (failed: 3b.10's words of the step, or "your own invite", "cancelled", "expired", "used", "no link pairing", "peers file", "no random source"); since v9.8u (round 962, 3b.10 rule 4) `said` "other" beside a `why` that the other side told ("too many friends", "old owner", "clocks apart": its refusal, not this side's own finding; absent otherwise); `friend` (done alone: the other owner's key). Never the invite's text, its secret or a name | an invite's run changes state (`dir friend invite-new`, `invite-take`, `invite-cancel`, `invite-status`); at `done` the engine asks `dir friend list` |
   | `recnew` | (mt-node v9.8o, directory-spec 3b.11) `what` "waiting", "applied" or "cancelled"; since v9.8u (round 962) a "cancelled" carries `why`: "stop" (another computer said no), "stop-here" (this computer's own no), "removed" (this computer was removed), "recovery" (a SUCCEED of the owner is held), "owner" (paired to another owner); no key and no hash (the engine then asks `dir owner recstat`); "cancelled" also when a SUCCEED of the owner is taken while one waits | the owner's change of recovery words moved on this device: one without the current words began its two days here, the new record was taken, or a computer of the owner said no |
-  | `pay` | (mt-node v9.8s, economy-protocol-spec 15.6; built, not run; only in a build that holds the path to the ledger of credits) `what` "balance", "history" or "stale", with nothing else; or `what` "send" with `id` (the first 16 hex of the transfer's id), `state` "waiting", "registered", "applied", "dropped", "refused" or "dead", and `code` (the ledger's refusal number of economy-protocol-spec 14.5 when refused, else 0). Never a key, an address or an amount | the owner's figures at the ledger changed on a proven answer (the engine then asks `dir pay status`); a page of the history asked by `dir pay history` came (the engine asks the same line again); an answer was refused because it proves an older root, or another root of the same epoch, than the one held (the figures stay); a transfer made by `dir pay send` moved on |
+  | `pay` | (mt-node v9.8s, economy-protocol-spec 15.6; built, not run; only in a build that holds the path to the ledger of credits) `what` "balance", "history" or "stale", with nothing else ((round 971, mt-node v9.8x; directory-spec 3b.13) also `what` "floor" and "removed" with nothing else, "penalty" with `n`, "tickets" with `n` or `code`, "work" with `epoch`, `accepted`, `refused`); or `what` "send" with `id` (the first 16 hex of the transfer's id), `state` "waiting", "registered", "applied", "dropped", "refused" or "dead", and `code` (the ledger's refusal number of economy-protocol-spec 14.5 when refused, else 0). Never a key, an address or an amount | the owner's figures at the ledger changed on a proven answer (the engine then asks `dir pay status`); a page of the history asked by `dir pay history` came (the engine asks the same line again); an answer was refused because it proves an older root, or another root of the same epoch, than the one held (the figures stay); a transfer made by `dir pay send` moved on |
   | `fallback` | `state` "used" or "unused", `why` (for people) | the public address server (link-path-spec 22b's fallback) starts or stops being asked: "used" when no member can be asked (each period once), "unused" when the members answer again (v9.6k) |
   | `stop` | `why` "quit"; or (v9.6r, 16 (f)) `why` "port_held" with `which` "udp" or "control" | a clean stop, the last event; or a port the engine named that cannot be had: the last event before exit 4 (13, 16) |
   | `pake` | (v9.8a, link-pake-spec 12.3) `side` "home" or "new", `state` "showing", "looking", "found", "confirm", "pairing", "done" or "failed"; `tries_left` (home), `dropped` (new), `why` (failed: one of link-pake-spec 12.3's words; since v9.8j an own pairing's four more, 12.8: "no owner step", "another owner", "owner refused", "owner unanswered"); since v9.8n (directory-spec 3b.10) every event of a friend's code with its step carries `kind` "friend" (the pairing code's events carry no `kind`), its `state` is also "signing" (the friend's step), its `why` also "your own code", "bad offer", "clocks apart", "old owner", "too many friends" or "no answer", since v9.8u (round 962) with `said` "other" when that word is the other side's refusal told to this one (directory-spec 3b.10 rule 4), and its "done" carries `friend`, the new friend's owner key in full (64 hex) | a pairing by a short code changes state or count; never the code, the new device's name or system (`pake status` answers those to the engine) |
@@ -456,6 +456,54 @@ Every edge is a log line, as before.
   option twice; `-` and an empty value start with none); OP9 a lab node with no token takes the command; OPF ten flips of a
   door, added and removed, each within 1 s (the timing part: ten passes). On v9.6m (`--old`: OP1 and OP2), the measure of
   what was wrong: the command answered `?` and the added door refused.
+
+### 15a. The store door: `store-port N|-` (mt-node v9.8x; round 971, 9 Dec 2026; program-spec 147.5 part 1; specified before its code; BUILT, NOT RUN)
+The program serves its store's files on a loopback door of its own (program-spec 147) and draws that door's port at
+each opening. For a far computer's dial to reach it, the holder's node must admit the port as it admits a member's
+door. A line of its own, so that the store never takes one of the members' 16 places.
+- **The line (the program's token, as `open-ports`):** `store-port N` (N: 1 to 65535, written as an entry of
+  `open-ports` is: no sign, no space, no leading zero) or `store-port -`. Answers: `ok N`, `ok -`; `err ` and why:
+  `store-port takes one port (1 to 65535) or - for none`; `a port is a number from 1 to 65535, without sign, space or
+  leading zero`; `port N is this node's own control port`; `port N is this node's own status port`; `port N is one of
+  the open ports (a member's door)`. And `open-ports` refuses a list that names the store door: `port N is the store
+  door (store-port)`. One port at most; a new N replaces the old one.
+- **What it admits:** a stranger's session (a dial by card, 19) may open a stream to 127.0.0.1:N exactly as to a port
+  of its list: the same `F_OPEN`, the same checks before it (the card, the proofs, the session's bounds), the same
+  connection to this device alone. Nothing else changes: no card field names the door, no announcement is made, the
+  lab's partners (`seek`, `peer`) and our own dials are untouched.
+- **Only while the program says so (SP-I2).** The node forgets the door 180 s after the last `store-port N` (the
+  program says it again every 60 s while its door is open; the same N again changes nothing and closes nothing). A
+  door forgotten, replaced or set to `-` closes at once every stranger's stream to it, as `open-ports` does for a
+  port that left its list, before the answer is queued. So a program that died leaves no port of this device open
+  to strangers for longer than 3 minutes, and another local program that later listens on that port is not reached.
+- **The status:** the `DIAL` line gains `store=N|-` at its end, then `store_set=`, `store_closed=`, `store_refused=`,
+  `store_lapsed=` (counts).
+- **Invariants.** **SP-I1** a stranger's session opens a local connection only to a port of its list or to the one
+  store door, as each is when its `F_OPEN` is read (OP-I1 with one more port). **SP-I2** the store door is admitted
+  only between a `store-port N` and the first of: `store-port -`, another N, 180 s without the line. **SP-I3** an
+  `err` changes nothing. **SP-I4** the store door is never one of the open ports, nor this node's own control or
+  status port.
+- **Failure cases.** The program dies: the door lapses in 180 s; a stream open then is closed. The program draws a
+  port that is a member's door: refused; it draws another. `open-ports` later names the store door: refused, the
+  list unchanged. A node before v9.8x answers `?` to the line: the program reads that as "not admitted" and serves
+  this computer alone, as today.
+- **Parts 2 and 3 of program-spec 147.5 are NOT built. Part 2, designed here:** a fetching computer must learn who
+  holds a file and at which door. As a field of the member's card: **field 21, the store door** (u16, the port a
+  dialer names in `dial CARD PORT` for the store, beside field 18's member door), present only while the node holds
+  a `store-port` and the card is issued again when it changes (at most once in 60 s, 10.2's rule for a card's
+  re-issue). The holder of a block's layers holds that block's units, so the card already says WHAT it holds
+  (field 6); the field says only where. Against a record of holders by hash (a second way): the card costs no new
+  message, no new store and no new lookup, and a fetching head already holds the cards of the members it would ask;
+  the record would serve files no member's card names (a manifest, a release), which the publisher serves today.
+  Named with it: the program draws a new port at each opening, so the field changes at each start of the program
+  (a card a start: within 10.2's bound); and a card names a door that may have lapsed (the dial then finds the port
+  refused and takes the next holder). Part 3 (a peer source made from the dial's address) is the program's.
+- **Tests (written, not run but the selftest's).** The selftest's line M971: the line's forms, each refusal, a
+  stranger's stream to the door kept by `open-ports`' change and closed by `-`, by another N and by the lapse; a lab
+  partner's stream untouched; `open-ports` naming the door refused. tools\mt-link\test\test_openports.py **OP10**
+  (on the control port alone: the line's answers, six refusals, `open-ports` naming the door refused, the DIAL
+  line's `store=` and counts, and with MTL_TEST_STORE_LIFE_S=3 the door gone after 3 s of silence). OWED and not
+  written: a stranger's dial through the door with real processes (a dialed pair as OP1's, a listener on the door).
 
 ## 16. Small mends of the status, the control port and a stream's count (mt-node v9.6r; open items G.28 (a), B.52 (c), (f), G.27 (bu); round 430, 27 Nov 2026; specified before its code)
 - **(a) The status's version.** Read in v9.6q: the status's block of the node's own figures says `VERSION v6.4` whatever the

@@ -1038,6 +1038,7 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
     due. The floor forgotten at a restart: one question below it more.
   - **Named, not built.** `dir pay penalties` and part 13; the confirmation by exams (round L7's rows); a removed
     computer's page (the program's); the floor across a restart; no emulation of any of this has run.
+    **(round 971, mt-node v9.8x)** `dir pay penalties`, part 13 and the floor across a restart are built: 3b.13.
   - **Tests (written, not run).** The selftest's PAY line (pure parts: a removal is this computer's only by both
     keys; the removed state's line and the eleven-word line made and read back, each wrong form refused; when the
     home's record is due; a work entry's fields; the rows' lines; next= at the floor). tools\mt-link\test\test_pay.py
@@ -2230,6 +2231,268 @@ the DHT, as every first contact.
     restart: "used"); **FI18** `takers` (B stopped while `looking`, A started later than B's stop, B started
     again without a new take: both done; `invite.take` gone on B); **FI19** `lines` (after FI1: neither peers
     file holds a line of the invite's role; a home B knew before under its own role keeps its line).
+
+### 3b.13 The node's half of earning: tickets, kept counts, bundles, the penalties' view (mt-node v9.8x; round 971, 9 Dec 2026; economy-protocol-spec 4, 15, 17, 18; block-layer-spec 8l.7; program-spec 148.5; specified before its code; BUILT, NOT RUN)
+*The block layer counts work between a head and its members (block-layer-spec 8l) and the ledger pays by those counts
+(economy-protocol-spec 17, 18). Between them stands the node: it gives the block layer what it must know of the ledger,
+gets a head its tickets, and carries a member's kept counts to the ledger. This section is that half. **Everything of it
+is off unless the node is started with `--pay-work DIR`** (DIR: the block layer's folder, its MT_BLOCK_ECONOMY_DIR):
+without the option a node of v9.8x says nothing new, sends nothing new, writes no new file and reads no new frame
+(WK-I1). **Nothing here stops work (the owner, 9 Dec 2026):** a folder that cannot be written, a ledger that does not
+answer, a home that is not reached, a ticket that is refused, each leaves its part idle, said in one status word, and a
+head or a member then works uncounted exactly as block-layer-spec 8l already says (WK-I2). No economy number is decided
+here: every value is the ledger's, as the node hears it, or an option's (named where one is).*
+
+- **On, and what it needs.** `--pay-work DIR` with the path to the ledger on (`--pay-signers`, economy-protocol-spec 15.1)
+  and a `--dir` folder D. With the option and no signers file, or no D, or a build without the pay path: one log line,
+  the part is off, the node starts as before. `--pay-tickets LIMIT,STOCK` (LIMIT: a ticket's limit in millionths of a
+  credit, 1 to 2^40; STOCK: 1 to 64) is the head's side and the home's word for its other computers; without it this
+  computer asks for no ticket and a home signs no request. **The limit is an option because no answer of the ledger
+  carries TICKET_LIMIT today** (its META names the ticket keys and V, not the limit): a named gap, see "Named".
+- **The folder, the node's half (block-layer-spec 8l.7 gives the forms).**
+  - `rules.txt`, written whole (a file beside it, renamed over it) at the start and whenever its text would change:
+    a comment line; `net CLUSTER POOL` from the signers file; one `tkey EPOCH KEY` for each epoch whose ticket key a
+    PROVEN answer's META named (the META of epoch e names the keys of e + 1 and e + 2; the header's `ticket_key_for`),
+    the sixteen newest, kept in `D\pay\work\tkeys` across a restart; `intake KEY`, the intake this computer's kept
+    counts are sealed to (below); `xkey KEY` (block-layer-spec 8l.7, round 972), the X25519 key a member seals a
+    witness's record to (8l.9): its secret is made from the device key's secret by a keyed BLAKE2b under a text of
+    the node's own, at each use, and is written nowhere (WK-I5), so the same device has the same `xkey` after a
+    restart and a file sealed before it still opens; then every line of `DIR\active.txt` when that file is of the
+    right form.
+    **`active.txt`** is written by the program from the release's table of active parameters (lines `active MODEL A0
+    A1 ...` exactly as 8l.7 reads them; 64 models, 1,024 figures a line, 250,000 bytes); a file of any other form adds no line
+    and is said once. The node knows no active parameter by itself: no answer of the ledger carries the table.
+    Never written: `tkey 0` (the lab's one key for every epoch) and `m LO HI` (block-layer-spec 8l.5: the band has
+    no source yet).
+  - **A ticket whose epoch's key the node does not hold** (a lab whose roots are made by hand, days apart; the first
+    hours of a new computer): the member's block layer finds no `tkey` line for it and serves that head uncounted; the
+    head's node keeps such a ticket by its form alone, counts it `unchecked`, and checks it when the key comes (a
+    ticket that then fails leaves the stock). Nothing is guessed: a key is written only from a proven META.
+  - `tickets.txt`, written whole whenever the stock changes: one line a ticket (230 hex) that this computer holds, that
+    is valid today or later, and that no head of this computer has shown (`used\<ID>` does not exist). It is the node's
+    own record too: read back at the start (each line by its form, its head hash this computer's, its signature when
+    the epoch's key is held). Emptied when the computer is removed by its owner or its owner changes.
+  - `used\`: read (a folder a shown ticket); the node makes none and removes none.
+  - `counts\<EPOCH>\<CHANNEL>.wc`: read every 30 s for today's and yesterday's epochs, every 10 minutes for the older
+    ones. A file whose hash fails is a write that did not finish: read again at the next look.
+  - `claims\<EPOCH>\<ID>.xc`: an exams' item, **read exactly as block-layer-spec 8l.9 (round 972) gives it** (the
+    block lane's form; this lane defines none): `"DNXI1"` | epoch | tag | form | len | the item | BLAKE2b-256; a
+    claim (tag 1) plain, a witness's record (tag 2) sealed to `xkey` and opened with its secret; the file's name
+    the first 16 bytes of BLAKE2b-256(tag | the plain item). Not taken, and read again at the next look: a hash
+    that fails, another epoch than the folder's, a name that is not the item's, a sealed claim, a plain witness's
+    record, a seal that does not open, an EXCLAIM `exclaim_read` refuses, a record that is not 448 or 87 bytes.
+    Read at the same looks as the counts. With no such folder this path is idle.
+- **Which intake.** A kept count is sealed by the block layer to the key of `rules.txt`'s `intake` line and opens for
+  that intake alone. The node names ONE intake for all its counts: with several signers the one at index (the first 8
+  bytes of BLAKE2b-256 of this computer's device key, little-endian) modulo their number, in the order the node holds
+  them (the signers file's, as the header reads it);
+  under the lab's direct shortcut, that option's intake. It does not move from day to day, so the node knows which
+  intake every kept count was sealed to; the key is written as the first line of the epoch's record (below), and an
+  epoch whose intake is no longer in the signers file is not sent (`no-intake`, kept until its time runs out).
+- **The member's side: from a kept count to a BACK.**
+  - **Kept, per epoch.** Each `.wc` that reads (its hash, its sizes, its epoch the folder's, its channel the file's
+    name) goes into the epoch's counts file by the header's `counts_file_put` (the newest count of a channel: a higher
+    seq, never a lower amount), written as `D\pay\work\<EPOCH>.counts` in economy-protocol-spec 17.2's form. The
+    plain fields are the owner's (`dir pay counts`); no head's key is readable in either file (ECO-I19).
+  - **When.** An epoch's counts are sent after the epoch ended, 10 minutes (a head's final count may still come), and
+    a wait of 0 to 6 hours that is this computer's own for that epoch (the first 4 bytes of a keyed BLAKE2b of the
+    epoch under the device key's secret, modulo 21,600 s: the same after a restart, unknown to anyone else), and
+    within the seven epochs after it. After that an epoch is void (`late`) and two epochs later it leaves the
+    node's attention. **The node removes no file (WK-I7):** a `.wc` stays where the block layer wrote it, D's two
+    records of an epoch stay; an exams' item's file whose bundle was answered for good is renamed `<ID>.xc.done`
+    (8l.9 asks that it leave; the node reads `.xc` alone). Cleaning old epochs' folders is named, not built.
+  - **The bundle** is the header's `bundle_make7`: this computer's device key, its field 13 (the home's own is made
+    with the owner key), its payee id (kept from the last proven leaf in `D\pay\work\payee`, so that a computer
+    removed since can still send what it earned before), sealed entries as stored, the exams' part. **Counts and
+    exams' items never share a bundle** (a refusal of one kind then never costs the other). It is sealed to the
+    epoch's intake and carried as every statement is (economy-protocol-spec 15.2), one exchange at a time, its
+    answer opened with that try's secret and checked with `back_check7`.
+  - **How many a bundle: THE LIMIT, IN NUMBERS.** Through a forwarder a sealed input is one datagram of 1,024 bytes
+    at most, so a bundle is 976 plain bytes: **one count of chain work a bundle** (636 or 676 bytes), two of the other
+    kinds, or exams' items whose bytes and 3 an item are 735 at most (one witness's record of 448 bytes; eight of
+    87; a claim of 732). Under the lab's direct shortcut the intake's own wire bounds it: 2,000 plain bytes, four
+    counts of chain work, six of the other kinds, an item of 1,756 bytes (8l.9's bound). An item above 1,756 bytes
+    is counted `items-large` and waits in its file; one between 733 and 1,756 waits too on a node that goes through
+    a forwarder, which is every claim with a full witness (8l.9: 327 + 361 a witness). Both wait for the larger
+    carriage below. One bundle in 4 seconds after a BACK: 900 channels an hour, a full counts file
+    (4,096 channels) in 4.6 hours; the forwarder's own bound (one request in 2 s a partner) and the intake's (30 a
+    minute from one address, which is the forwarder's and is shared by everyone behind it) are above that for one
+    device and below it for many. This is the simple way; the larger carriage is designed below and not built.
+  - **The answer.** BACK with `accepted` equal to the entries sent: each is `accepted`, its seq and the BACK kept (a
+    line of `D\pay\work\<EPOCH>.done`, a text file added to and never rewritten: `intake KEY` first, then `a
+    CHANNEL SEQ BACK` with the BACK's 117 bytes in hex, `r CHANNEL SEQ CODE`, `xa ID`, `xr ID CODE`). BACK with
+    fewer: a bundle of one entry is `refused` (the intake could not open or read it: sealed to another intake, or out
+    of form); a bundle of several is sent again one entry at a time, so that each entry gets its own answer. A BACK
+    for a bundle of items alone counts 0 entries by the ledger's rule and marks the items `accepted`. The refusal
+    (kind 8): 2 (the epoch has not ended: the clocks differ) again in 10 minutes; 3 (too late) every entry of the
+    epoch `refused` for good; 1, 4 and 5 (a form or signature, earning off, no payee for this owner key) again in an
+    hour, doubling to 6 hours, while the epoch's time lasts; 6 (the exams' part out of form) those items `refused`
+    for good; 7 (no entry checks) those entries `refused` for good; 8 (exams off in the rules) the items wait 6
+    hours. No answer, or one that does not open or check: the next partner, then again after 60 s doubling to an
+    hour (a new seal each try). **What is compared:** `sent`, `accepted` and `refused` are counted and said; a count
+    that the BACK took is still only registered: the root shows what it earned (economy-protocol-spec 17.2), and a
+    higher seq of a channel that arrives after its bundle was accepted is sent again (the ledger takes the highest of
+    one run; across two runs the first stands: named).
+  - **A removed computer** (3b.9, PAYR-I2) asks the ledger nothing more, and still sends the bundles of what it kept;
+    which of them the ledger pays is the ledger's rule (named: economy-protocol-spec says nothing of a removed
+    worker's counts).
+- **The head's side: the stock of tickets.**
+  - **When.** Every 30 s the stock is counted (tickets held, valid today, not shown). Below half of STOCK (rounded
+    up) and no request under way: a request for STOCK less the stock, each of LIMIT, at most one in 10 minutes. Needs:
+    a payee proven for this owner key, this computer not removed, `--pay-tickets`.
+  - **The request (TREQ, the header's bytes).** Its reply key's secret is made from the device key's secret, the
+    request's time, n and the limit (a keyed BLAKE2b under a text of the node's own), so the same request can be
+    sent again after a restart and its answer still opened, and no secret is written: `D\pay\work\treq` holds the
+    request's 375 signed bytes alone. A request sent twice reserves once (the ledger's rule), so a lost answer costs
+    nothing; a request is dropped unanswered after 6 days.
+  - **On the home** both signatures are made in the node (`treq_make`: the owner key, then the device key).
+  - **On a paired computer: the home signs, over an own session (the question economy-protocol-spec 17.4 left to
+    this lane).** The owner key is on the home alone (ECO-I46), and the ledger asks for its signature because a
+    ticket spends the owner's credits. Two NEW directory datagrams (user 1, as 0x71; v9.8w drops both as unknown):
+    **PAY_TSQ 0x75:** type | 8 zero bytes | request id (8 random bytes) | the request's first 247 bytes (everything
+    the owner key signs). **PAY_TSA 0x76:** type | 8 zero bytes | request id (8) | status (u8) | the owner key's
+    signature (64) when status is 0. The paired computer sends PAY_TSQ over every session that is up and proven its
+    owner's own (3b.9's mark; it does not know which computer is the home), again after 10 s, then 60 s doubling
+    to an hour; a request older than 5 minutes is made again with a new time before it is sent again. It takes an answer
+    only from an own session, for the id it sent, whose signature checks under its owner's key over those bytes; it
+    then adds its device key's signature (`treq_add_sig`), checks the whole with `treq_check`, and carries the
+    request sealed through any forwarding partner, as the home does.
+  - **The home's rules for a PAY_TSQ (TS-I1), in this order; it signs nothing else and nothing twice a different
+    way.** The frame came over a session proven its owner's own, not keys-only, for a device key that is not removed;
+    a node that holds no owner key answers status 1 (`not the home`) when its own earning is on, and nothing
+    otherwise. 2 (`refused`): the bytes are not 247, the magic, the owner key is not this home's, the head device key
+    is not that session's proven key, the field 13 does not check for it under this owner key, the payee id is not
+    the one this home proved, n is 0, the limit is 0, or the time is more than 10 minutes from this home's clock. 3
+    (`over the bound`): this home was given no `--pay-tickets`; the limit is above its own LIMIT or n above its own
+    STOCK; or it already signed 4 other requests for that device in this epoch (`D\pay\work\signed`: the epoch, the
+    device key and the BLAKE2b-256 of the bytes, so that the SAME bytes are signed again free: a lost answer). 4
+    (`not covered`): the home's last proven leaf is in debt, or its credits less reserved, debt and withheld do not
+    cover n x limit (said before the ledger would say it). 0: the signature. So a paired computer that is stolen
+    and not yet removed can have at most 4 x STOCK x LIMIT of its owner's credits reserved in a day, by the home's
+    own option; a removed computer gets none (and the ledger refuses its request, 6).
+  - **The answer.** Opened with the request's reply secret. The n tickets: checked with `treq_answer_read` under the
+    key held for their epoch (or by their form alone when none is held: `unchecked`); added to the stock, 1,024 at
+    most; `tickets.txt` written; the event `pay` with `what` "tickets" and `n`. The refusal (kind 7), read with
+    `back_check7`: 1 again in an hour (a new request); 2 and 3 a new request in 10 minutes; 4 (tickets off) and 8
+    (in debt) in 6 hours; 5 and 9 (no payee; too few credits) in an hour; 6 (this head was removed) in 6 hours, and none
+    once the ledger's answer says so (3b.9); 7 (the limit is above the ledger's) none until the node is started again with another
+    limit, said; 10 (round L8: not this payee's home intake) the same request to the next signer's intake at once,
+    once around the set, then in 10 minutes. The refusal is said: `treq=refused code=N` and the event with `code`.
+    The home's statuses 2 to 4 are said as codes 22 to 24 (a status 1, "not the home", is not a refusal: another
+    of the owner's computers may be the home).
+- **Exams' items (economy-protocol-spec 18.1; block-layer-spec 8l.9).** Items of the folder `claims\<EPOCH>` (256 an
+  epoch) go in bundles of that epoch with no count, by the same clock, intake and answers as counts, each under the
+  tag its file gives, signed by this device's key. A claim and its witnesses' records meet at the ledger only when
+  their bundles are registered in the same run (the ledger judges a run's claims with that run's records): with the
+  0 to 6 hours' wait that is the day after the epoch for all of them; a late one loses its verdict, and a witness's
+  record kept seconds after a midnight its head's record lies before rides in the next epoch's bundle (8l.9 names
+  it; the ledger's side decides what it then does).
+- **The penalties' view (program-spec 148.5; economy-protocol-spec 18.5, 18.6). Not behind `--pay-work`: it is the
+  ledger's answer read, as 3b.9's other parts.**
+  - PAYA's part 13 is checked by the header's `pens_part_check` (inside `paya_check5`) against the proven leaf of
+    format 5, and kept in `D\pay\pens` (the part's bytes in hex; read back only if it still checks against the kept
+    leaf). The `PAY` line gains at its end, in this order, `kept-out=EPOCH|0 penalties=N`: N is the proven leaf's
+    count of records; `kept-out` is the header's `penalty_keeps_out` for THIS computer's device key at today's epoch
+    (the epoch until which a level 3 record keeps it out; 0: none).
+  - NEW `dir pay penalties`: a line a record, `PEN device=<64 hex|-> level=3|4 state=held|returned|released
+    withheld=<millionths> until=<unix s> applied=<epoch> changed=<epoch>`, then `ok`. `device`: the device key among
+    this computer's own and its owner's computers (3b.9's records) whose 16-byte hash the record names, `-` when
+    none is known; `until` is the record's epoch x 86,400. `err pay penalties: not read yet` when the leaf counts
+    records and the last answer carried none.
+  - The history's kinds 6 to 9 by words: `held`, `given-back`, `split`, `share`. After `id=-`: for the first three
+    `pen=<32 hex> device=<64 hex|-> level=N until=<unix s>`; for a share `share=finders|harmed|honest pen=<32 hex>`.
+    A tail out of form adds nothing. (v9.8w said the numbers 6 to 9.)
+  - The event `pay` with `what` "penalty" and `n` when the leaf's commitment to its records changes (a record
+    appears, changes its state, or leaves), beside `balance`.
+  - **`penalty_keeps_out`: read and said, and NOTHING ELSE.** v9.8x refuses no JOIN and changes no choice of a member
+    by it. Doing so changes who serves, and waits for the owner's word and a run. Named besides: a node holds the
+    records of its OWN owner's payee alone (part 13 is given to no one else), so "the directory's choice of members"
+    cannot read another member's record from anything that exists; that needs a public form of a level 3 record.
+- **The ledger's floor and a removed computer across a restart (round 969's leftovers).** The history's floor is kept
+  in `D\pay\floor` (the owner key and the first kept entry) and read at the start for the same owner. The removed
+  state was already kept (`D\pay\state`); what is new is above: its bundles still go, its tickets are emptied.
+- **Control lines (the program's token), each `err pay work: not on` without `--pay-work`.**
+  - `dir pay work`: `WORK folder=ok|missing rules=BYTES tkeys=N tkey-today=0|1 intake=1|0 active=N (models; -1: `active.txt` is of another form) tickets=N stock=N
+    shown=N unchecked=N limit=MICRO|- want=N treq=none|signing|waiting|refused code=N epochs=N counts=N waiting=N
+    sent=N accepted=N refused=N items=N items-large=N bundles=N signed=N`, then `ok`.
+  - `dir pay counts`: a line an epoch held, the newest first: `COUNTS epoch=E channels=N wu=MICRO accepted=N
+    refused=N waiting=N from=UNIX state=open|waiting|sending|done|late|no-intake`, then `ok` (`open`: the epoch has
+    not ended; `waiting`: before `from`; `late`: its seven epochs passed).
+  - The event `pay`: `what` "tickets" with `n` (tickets taken) or `code` (a request refused); `what` "work" with
+    `epoch`, `accepted` and `refused` when an epoch has nothing more to send. No key, no address, no amount (EV-I2).
+- **Failure cases.**
+
+  | Case | Seen | Done |
+  |---|---|---|
+  | the folder cannot be made or written | `folder=missing` | no file is written; the block layer finds no rules and counts nothing; the node goes on |
+  | `--pay-work` with no signers file, no D, or in a build without the pay path | one log line | the part is off; the node starts |
+  | no proven answer of the ledger yet | no `tkey` line | every join is uncounted (8l.3); tickets asked for only once a payee is proven |
+  | `active.txt` missing or out of form | `active=0` | no `active` line: the block layer counts no slice (8l.3's row) |
+  | no session of the owner's own is up, or none is the home | `treq=signing` | asked again, 60 s doubling to an hour; the head runs uncounted |
+  | the home refuses (2, 3, 4) | `treq=refused code=22|23|24` | a new request in an hour |
+  | a PAY_TSA from a session that is not the owner's own, for another id, or whose signature fails | nothing | dropped; the wait goes on |
+  | a PAY_TSQ from a stranger, a friend, a removed computer, a keys-only session | nothing | dropped, nothing answered |
+  | the request's answer is lost | no answer in time | the same bytes again (the ledger reserves once) |
+  | the node stops with a request on its way | `treq` on the disk | taken up at the start; its answer still opens |
+  | a ticket whose key is not held | `unchecked=N` | kept by its form; checked when the key comes |
+  | a `.wc` half written | its hash | read again later |
+  | the intake's key in the signers file changed after counts were sealed | `no-intake` | those counts cannot be opened by anyone the node knows: kept until late, then removed (named) |
+  | a forwarder drops a bundle | no BACK | the next partner in the same try, then again later |
+  | the BACK counts fewer entries than sent | `accepted` | one entry a bundle from then on for that epoch |
+  | the node stops between a BACK and its record | the entry is sent again | the ledger takes a channel once (ECO-I67) |
+  | the clock is wrong by a day | refusal 2 or 3 | 2: again in 10 minutes; 3: the epoch is void |
+  | an item above 1,756 bytes, or above 732 through a forwarder | `items-large` (the first) | not sent; it waits in its file for the larger carriage |
+  | a witness's record sealed to another `xkey` (a device key changed) | nothing | not taken; the file stays |
+  | the owner changes (a new pairing) | the state's owner | the stock and the request are dropped, `tickets.txt` emptied; kept counts of before stay and are sent under the new owner's field 13 (the ledger judges them: named) |
+- **Invariants.** **WK-I1** without `--pay-work` nothing of this section but the penalties' view and the floor's file
+  exists: no folder read, no file written, no PAY_TSQ sent or answered, no TREQ, no BUNDLE. **WK-I2** no failure here
+  ends the node, a session, a member or a head. **WK-I3** a ticket key, an active parameter and a limit are never
+  made up: a key from a proven META, the table from the release's file, the limit from the option. **WK-I4** the
+  owner key signs a request only on the home, only for a device key proven its owner's own over that session, only
+  within the home's own option, and at most 4 different requests a device an epoch. **WK-I5** no secret is written:
+  the request's reply secret and the wait of an epoch are made again from the device key. **WK-I6** an entry is
+  `accepted` only by a BACK that opens with that try's secret, names that try's sealed bytes and is signed by the
+  key the signers file gives for that intake. **WK-I7** the node removes no file: an answered item's file is renamed, nothing
+  else in the folder is touched but `rules.txt` and `tickets.txt`, each written whole beside itself and renamed. **WK-I8** `penalty_keeps_out` changes nothing a node does.
+- **The larger carriage (designed as an option; NOT built).** One count a bundle is heavy for a busy day
+  (economy-protocol-spec 17.2 named it). Two steps, each alone useful: (A) **a sealed input in parts toward the
+  intake:** PAY_FWDL 0x77: type | 8 zero bytes | request id (8) | the intake's key (32) | part (u8) | parts (u8, 2 at
+  most) | bytes (1,024 at most a part). A forwarder gathers the parts of one id from one session for 5 s at most (2
+  gatherings a partner, 8 in all, else status 3), then makes the one exchange as for 0x71; a lost part costs the
+  try. It lifts a bundle to the intake's own 2,000 bytes: four chain counts, or a claim with its witness. (B) **a
+  day's counts as one input:** the intake's wire grows a second request form whose sealed input may be 2 MiB (a
+  whole counts file's entries in one signed bundle), and the device's leg to its forwarder becomes a stream of the
+  link in place of datagrams (the forwarder still dials only its own signers file's address: ECO-I57 holds). (B)
+  changes the intake and the bundle's bound of six entries: the ledger lane's first.
+- **Named, not built.** The larger carriage. TICKET_LIMIT, the release's active parameters and the denied list in an
+  answer of the ledger (three lines the economy's spec owes; until then: the option, `active.txt`, nothing). `m LO
+  HI`. A per-channel list on the control port (`dir pay counts` says an epoch a line). The intake of the day's first
+  minutes after a signers file changed. Tickets of a removed head still stand at the ledger until their time. A
+  proof of fault from a kept BACK (economy-protocol-spec 9.5) needs the sealed bundle too, which is not kept.
+  `used\`, old epochs' folders and D's records of them are never cleaned. Another forwarder at each new try (within one try every partner is asked in turn).
+- **Tests (written, not run).** The selftest's NEW line EARN, on values made in memory with the ledger's own header
+  (no socket, no file): `rules.txt`'s text and `active.txt`'s forms; a kept count's file read and each wrong form
+  refused; an exams' item's file by 8l.9, a claim plain and a witness's record sealed to the `xkey`; the wait of an epoch within its bounds and the same twice; the reply secret the
+  same twice and another for another time; a home's request through the intake's own decision, its tickets read,
+  a count signed by that head under one of them, sealed, bundled, taken with a BACK that checks, a second entry
+  that does not fit a forwarder's bundle and fits the direct one; the home's rules for a PAY_TSQ, each refusal;
+  a paired computer's request put together from the home's signature; a penalty made by the ledger's lab line,
+  part 13 checked, the `PEN` line, `kept-out`, the history's words. tools\mt-link\test\test_pay.py (each needs
+  `--ledger-exe` of round L7 or later; none in the default list): **PY16** `--only workoff` (no option: `dir pay
+  work` answers `not on`, D holds no `pay\work`, the PAY line ends with `kept-out=` and `penalties=`; `--pay-work`
+  with no signers file: the node starts, says so, makes no folder). `--only earn`, one chain on a ledger of its own
+  with tickets and work on by TEST values and a home that dials the intake itself: **PY17** (`rules.txt` before a
+  proven answer and after two epochs: its net, tkey, intake and xkey lines); **PY18** (`tickets.txt` fills to the
+  stock, `reserved=` shows it, `used\<ID>` folders made by hand lower the stock and a new request refills it);
+  **PY20** (a kept count's file put in the folder for today's epoch by the test as a head, with a ticket of a TEST
+  key: a day on and past its wait, a BUNDLE line at the ledger, `accepted=1`, the `.done` line with its BACK; the
+  earned entry in a root needs a ticket of the ledger's and mt-block's own count, and is owed with the block
+  layer's run); **PY21** (the lab's line makes a record: `penalties=1`, `kept-out=`, the `PEN` line, the event; the
+  same after a restart with no question); **PY22** (the floor's file for this owner: a page below it refused
+  after a restart with no question sent; under another owner key not). **PY19** `--only tsq` (a paired computer's
+  request signed by its home over their own session, its tickets its own as a head; a second pair whose home has
+  no `--pay-tickets`: `treq=refused code=23`). Not written: the exams' items with real processes (the block
+  layer's one-shot `xc` makes the files), a removed computer's bundles, two signers.
 
 ## 4. Cards
 - **The fields:**
@@ -9894,7 +10157,12 @@ owner's program asks for it; nothing changes for a member that does not.
   asking, its OBSERVEs and their renewals, is unchanged: the view's periods are held by its sources' rules). The
   `DIR` status line gains `quiet=0|1` at its end. With `--relay-offer` as well the node still offers, but its field
   14 needs a dial-back and a quiet node still asks one (13.2); a quiet relay is a contradiction the program's
-  profile should not make (named, not refused).
+  profile should not make (named, not refused). **(round 971, mt-node v9.8x)** It is refused now: `--dir-quiet`
+  with `--relay-offer KBIT`, `--relay-serve` or `--intro-serve` ends the start with exit 2 and the line `--dir-quiet with a relay
+  offer: a quiet member carries nothing for others (directory-spec 13.8); give --relay-offer off, or leave
+  --dir-quiet out`. `--dir-quiet` with `--relay-offer off` starts; `--dir-quiet` with no `--relay-offer` at all
+  starts with the offer off (the default offer is not a quiet member's), said in one line. **DQ-I4** a quiet node
+  never holds a relay offer above 0.
 - **Invariants.** **DQ-I1** the quiet mode changes no value another member's rule waits on (the selftest holds the
   list). **DQ-I2** a quiet member never takes a neighbour DEAD sooner than a full member would. **DQ-I3** a quiet
   member serves no observer and announces at no meeting point.
