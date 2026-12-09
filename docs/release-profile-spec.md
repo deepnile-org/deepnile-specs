@@ -72,6 +72,15 @@
   rows round 385 changed read at 2da1ed0. Every file:line below is the code as
   read on 26 Nov 2026: mt-node.cpp at
   a50071d, mt-block.cpp at 5de4d57, tools\engine in the work tree (its uncommitted edits of 26 Nov included).
+- **The final versions (round 985, 9 Dec):** mt-node v9.8ze and mt-block v2.246 (round 984's sources: one SHA-256 and one random source
+  in tools\crypto, no byte of a frame changed), the versions section 6's Read-at lines and the profile's three `version`
+  fields name; beside them, not children: mt-card r984, dir-emu v50j (a lab tool) and the engine 0.1.108 (the windows'
+  frames unchanged). **How the profile cites a binary:** by its version line alone (4.1's `version`, checked at each start, RP-I5),
+  never by a digest: a release's binaries are known by the signed `bin` targets made at the ceremony (4.3, program-spec
+  97), and none exists yet. Round 984's builds (tools\mt-link\out\mt-node-v98ze.exe; mt-block-r984.exe and its form
+  without the path to the ledger, mt-block-r984-nopay.exe) are lab builds:
+  none is built by the release's call (update-trust-spec 4e), none carries a release key; their SHA-256 digests are in the
+  round's result, not here, so that no lab digest is ever read as a release's. The profile stays release 0.0.0, unsigned.
 - **Terms:** a *child* is a process the engine starts and watches (program-spec 1); a *switch* is an environment
   variable or a command-line option a child reads; the *profile* is `profile.json`; a *placeholder* is a `{name}` in a
   profile's value that the engine fills at each start (section 4.2); a *role* is one way a binary is started (mt-node's
@@ -424,7 +433,7 @@ A child:
 | `name`, `role` | its name; `node`, `member`, `head` or `head-serve` |
 | `program`, `binary` | `mt-node` or `mt-block`; the file under `{bin}` for `windows`, `linux`, `macos` |
 | `version` | the binary's own version line, as its source's constant begins (`mt-node v9.6j`, `mt-block v2.141`) |
-| `sources` | the files of the source whose switches it reads (the check's input) |
+| `sources` | the files of the source whose switches it reads (the check's input); since round 985 every file its sources include, directly or through another, that reads the environment (C15, RP-I13): mt-block's entries name mt-draw.h, mt-wc.h and mt-inlog.h too |
 | `state` | `ready`, or `in_progress` (built, its own tests owed; the engine starts it only with a test switch of its own, `--test`) |
 | `kind` | `server` (watched, started again), `once` (one question), `conversation` (one conversation) |
 | `argv` | the role's words after the binary (mt-block's subcommand and positional arguments); `[]` for mt-node |
@@ -498,13 +507,24 @@ A child:
   check the very file it uses at each start, offline, by the locally trusted targets (signatures checked against the
   local root, the expiry not: update-trust-spec 4f's rule), and one MSI's hash cannot say which bytes inside it are the
   profile's.
+- **Since program-spec 97: the `bin` kind's file (round 985, 9 Dec; open item G.49 (b) and (d)).** The profile is no target of
+  a kind of its own: it is `bin/<form>/<version>/profile.json`, one file of the release's `bin` set (program-spec 97.1,
+  round P89; D22 is closed that way, and the bullet above is the proposal's history). `dn_release.py targets --set DIR
+  --set-files FILES.txt --form F` signs it with the set and refuses, before anything is written: a set whose profile names
+  another release (BN-I1); a folder that holds anything but profile.json, the binaries its children name and FILES.txt's
+  names, each with its line's size and SHA-256 (BN-I2); a set that fails `check_profile.py --outside --set DIR` (BN-I3).
+  The set's two reports, FILES.txt and DEPENDS.txt (the check step's list of what each file imports, round 948), are never
+  among its files: the staging takes FILES.txt's names alone, and a folder that holds either is refused by BN-I2's closed
+  list, so neither is ever signed or installed.
 - A build with no trusted root (every lab build: program-spec 42.1) uses the profile unsigned and says so once ("an
   unsigned profile: a lab build"); such a build never leaves the lab.
 
 ### 4.4 The engine's check before use (at every start, before any child)
 1. Read `{bin}/profile.json` (256 KiB at most); parse it strictly (a key twice, a depth over 16, a number out of range:
    refused).
-2. With a trusted root: its length and SHA-256 equal the trusted target's, else refused.
+2. With a trusted root: its length and SHA-256 equal the trusted target's, else refused. (Round 985: since program-spec
+   97.3 this is the install check's line for profile.json, `bin/<form>/<version>/profile.json`, made at every start before
+   the profile is read; while that check holds, no profile is read and no child starts.)
 3. Its form: `form`, `form_version` 1, `release` equal to the engine's own release (or "0.0.0" in a lab build only),
    every child's fields of 4.1 with their types, every placeholder in 4.2's list, every action in 3.6's list,
    `guard_margin_mb` within its bounds.
@@ -556,6 +576,13 @@ A child:
 - **RP-I11** (round 931) every line section 6 cites as where a switch is read holds that switch's name in its code, in the sources of the versions the profile names; no citation carries another version (C14).
 - **RP-I7 widened (round 394, 4.7):** LLAMA_MT_ is one of its prefixes: every LLAMA_MT_* name the release's libraries read
   has a row too.
+- **RP-I12 (round 985)** an option of mt-node is one its `main` loop compares, or one a function that loop hands the
+  argument to compares (an option reader: mt-node v9.8z's five and v9.8zb's one); RP-I3 and RP-I7 hold for both kinds.
+- **RP-I13 (round 985)** every file a child's sources include, directly or through another, that reads the environment is
+  one of that child's `sources`: no switch is read out of the check's sight (C15).
+- **RP-I14 (round 985)** nothing untried is on in a release: no profile names an option or a variable of section 10's
+  table whose trial is owed, whatever class a row of section 6 gives it (C5, the check's list of untried names); and
+  nothing that could change a person's answer is turned on without the owner's word.
 
 ### 4.7 The binaries, as released (round 394; open item E.14 (b))
 - **How they are built:** update-trust-spec 4e's "The release build of mt-block and the fork's libraries" (RB-I1 to RB-I8):
@@ -598,6 +625,31 @@ A child:
   (`tools/release/llama/llama-8bed7cf-<round>.patch`) in `sources` in place of src/mt-current's two copies (the live copy
   kept untouched by decision 118, not the release's source); check_profile.py reads a `.patch` source as the added lines of
   the files above (section 8).
+- **mt-node's release build line, and the builds' defines (round 985; open item E.8 (a)).** mt-node is built for a release by
+  `tools\mt-link\build-msvc.ps1 -Name <name> -Repro -ReleaseKeys <the ceremony's release-keys.txt>` (update-trust-spec
+  4e; repro-check.ps1 builds it twice from one commit and compares). The defines its source tests, and who gives each:
+  `MT_RELEASE_KEYS_BUILTIN` (given by -ReleaseKeys; without it the built-in list is empty, every lab build's);
+  `MT_NO_PAY` (given by -NoPay: the path to the ledger of credits left out; a tree with no tools\ledger\dn-econ.h builds
+  that form by itself, which is the published tree's; with the header and without the define the path is compiled in and
+  still off without its options, section 10); `MTL_MAC_POWER` (the Mac's build line alone, when asked: the suspend notice,
+  never compiled); `MTL_GATE_TEST_SWITCHES` (link-spec 14a: every `MTL_TEST_` and `MTD_TEST_` name reads as not set unless
+  MTL_TEST is set), **given by no build script**. The release line that gives it is the same call with
+  `/DMTL_GATE_TEST_SWITCHES` among cl's defines for mt-node.cpp (`-DMTL_GATE_TEST_SWITCHES` on Linux and the Mac); it is
+  not added in this round: link-spec 14a makes it a decision with the whole emulation list run behind it (about 55 test
+  frames set MTL_TEST=1 first), and the gated build's own selftest has never run. Until then a release's mt-node is the
+  ungated form, and these 24 test switches are read without MTL_TEST, owed to that gate: MTD_TEST_ADVICE_NOW,
+  MTD_TEST_AGG_EPOCH_S, MTD_TEST_CLOCK_OFFSET_S, MTD_TEST_DIALBACK_PORT, MTD_TEST_DIALBACK_S, MTD_TEST_NOT_YOUNG,
+  MTD_TEST_REGION, MTL_TEST_FD_NOSTUN, MTL_TEST_GLARE_WINDOW_S, MTL_TEST_IDLE_S, MTL_TEST_LOOPBACK_CARDS,
+  MTL_TEST_MAP_POOL, MTL_TEST_MONTH, MTL_TEST_MV_HOLD_S, MTL_TEST_NET4_BITS, MTL_TEST_NO_FCARD, MTL_TEST_PAIR_DIE,
+  MTL_TEST_PUBLIC, MTL_TEST_PV, MTL_TEST_RELAY_ANN_S, MTL_TEST_RELAY_PROOF_S, MTL_TEST_RELAY_RETRY_S,
+  MTL_TEST_RELAY_TRIAL_S, MTL_TEST_V6. What keeps them out of a device meanwhile: each is a T row of section 6, so no
+  profile names one (C5), and the child's environment is the profile's alone (RP-I1).
+  mt-block's release line (build-block.ps1) gives `MT_BLOCK_REPRO`, `MT_DRAW_BLST` when the source names it, and
+  `MT_RELEASE_KEYS_BUILTIN` with -ReleaseKeys; never `MT_BLOCK_WITH_FAKE` (RB-I2); it gives no `MT_NO_PAY`, so a commit
+  whose include closure holds tools\ledger\dn-econ.h builds the counts of work in (`MT_WC_PAY`, set by mt-wc.h itself),
+  off without MT_BLOCK_ECONOMY and its folder. Named, the release lane's with the release's commit: which of the two forms
+  a release ships is not decided here; repro-check.ps1's mt-node copy takes no tools\ledger, so the form it builds twice
+  is the one without the path.
 
 ## 5. Choices made here, and what is proposed
 **Decided here (delegated; none changes what a user sees):** the form (4.1); the placeholders and how the engine fills
@@ -649,12 +701,13 @@ The task's four classes: (a) the release profile = P (with R and W, the release'
 
 | What | P | O | R | W | T | I | X | All |
 |---|---|---|---|---|---|---|---|---|
-| mt-block variables | 23 | 4 | 41 | 10 | 138 | 3 | 8 | 227 |
+| mt-block variables | 26 | 4 | 42 | 17 | 143 | 3 | 8 | 243 |
 | the llama.cpp copy's variables (llama.dll; round 394) | 2 | 0 | 0 | 0 | 72 | 1 | 0 | 75 |
-| mt-node variables | 1 | 0 | 5 | 0 | 59 | 0 | 0 | 65 |
-| mt-node options | 19 | 6 | 5 | 2 | 16 | 8 | 0 | 56 |
-| all | 45 | 10 | 51 | 12 | 285 | 12 | 8 | 423 |
+| mt-node variables | 1 | 0 | 5 | 0 | 76 | 0 | 0 | 82 |
+| mt-node options | 19 | 6 | 6 | 21 | 17 | 8 | 0 | 77 |
+| all | 48 | 10 | 53 | 38 | 308 | 12 | 8 | 477 |
 
+(Round 985, 9 Dec: recomputed from the rows, for mt-node v9.8ze and mt-block v2.246. Fifty-one rows are new: thirteen of mt-block (the three test switches rounds 964 and 966 left without a row, MT_BLOCK_TEST_DFIN_REFUSE, MT_BLOCK_TEST_NOWIPE_OWN and MT_BLOCK_TEST_SLOT_EST_MS; the three lab switches of the exams, MT_BLOCK_EXAM_PROJECTS, MT_BLOCK_EXAM_OUTCOME and MT_BLOCK_EXAM_CHOOSE, class W; and seven names two of its headers read, which no profile source named before: mt-wc.h's MT_BLOCK_ECONOMY, MT_BLOCK_ECONOMY_DIR and MT_BLOCK_ECONOMY_REQUIRE, W, and its two test switches, mt-inlog.h's MT_BLOCK_INLOG_DIR, W, and MT_BLOCK_INLOG_MB, R), seventeen test switches of mt-node (T) and twenty-one of its options (nineteen W, --opener-ttl R, --pay-intake-direct T), thirteen of them parsed by the option readers main's loop calls, which the check reads since this round (section 8). The table had also stayed three short since rounds P146 and P148 added MT_BLOCK_OWN_KEYS, MT_BLOCK_KEY_AGES and MT_BLOCK_PROVEN_FILE (P) without recounting. No row's class or value changed; no P or O row is new: section 10 holds the release value of every name added since the profile's last versions.)
 (Round P98, 4 Dec, program-spec 98.6: MT_BLOCK_RELEASE_KEYS and MTL_RELEASE_KEYS made P with the data folder's release-keys.txt by tools/release/patches/p98-profile-unapplied.py, recomputed from the rows; no row added.)
 (Recomputed from the rows by round 579's patch, 2 Dec: the program session's twelve T rows of P69 and round 579's thirteen rows in; round 762's two test switches by r579-profile2.py; the two of rounds 767 and 770 (MT_BLOCK_TEST_DECOY, MT_BLOCK_TEST_SLOT_MISMATCH) by round 793's r793-profile-spec.py, their rows and MT_BLOCK_TEST_HPARK_FAIL's read at v2.201's lines; round 777's MT_BLOCK_TEST_ANSWER_DELAY_MS by round 797's r797-profile-spec.py; round 798's LLAMA_MT_SETTINGS_FILE (the llama.cpp copy's lab switch of D26) by round 799's r799-spec.py; both plain rows since round 850 (HEAD cbcf9241 holds mt-block v2.205, and the profile's sources the r798 patch since dae65aae); rounds 779 and 782's MT_BLOCK_TEST_GATE_FREE_MB, MT_BLOCK_TEST_HELLO_DELAY_MS and MT_BLOCK_TEST_TIME_S (T) and MT_BLOCK_EXAM_FIGURES (W) by round 850's r850-profile-spec.py, with MT_BLOCK_OFFER's head-serve read, each at v2.205's lines; MT_BLOCK_EXAM_FIGURES made P head-serve and head-serve added to MT_BLOCK_OFFER's roles by round 851's r851-profile-vars-unapplied.py, after the program session took both; rounds 857, 859 and 860 by round 860's r860-profile-block.py: MTL_PAKE_LIFE_S (T, round 857) and --peers from T to P (round 859), which those two rounds left out of this table, and MT_BLOCK_TEST_METER_S and MT_BLOCK_TEST_READ_KBS (T, round 832's, read at v2.211's lines); round 862 by its r862-profile-block.py: MT_BLOCK_TEST_OWN_ONE (T, round 835's) and MT_BLOCK_TEST_PROMPT_HOLD_MS (T, round 842's), read at v2.213's lines; round 868 by its r868-profile-block.py: MT_BLOCK_TEST_KEEP_FAIL (T, round 886's), read at v2.220's line; round 933 by its r933-profile-block.py: MT_BLOCK_TEST_BUFS (T, round 913b's), read at v2.226's line; round 937 by its r937-profile-spec.py: DN_TEST_TPM_SOCKET (T, P101's mt-id.h), one row in mt-block's table and one in mt-node's, read at 6e72fd0f's line; round 953 by its r953-profile-spec.py: MT_BLOCK_TEST_FALLBACK (T, round 951's), read at v2.232's line.) (mt-node's variables 60 and T 54 since rounds 437-440's four test switches, 28 Nov, the manager; 56 and T 50 since round 392's four MTL_TEST_GB_* rows, committed in e5d2597 after round 394's count:
 the line set to the rows again at 17:03 on 27 Nov by round 394's helper.) Round 394's count is the rows' own, recomputed when its
@@ -674,8 +727,8 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 
 | Name | Child | Class | Roles | Value | Read at | Why, or the test that uses it |
 |---|---|---|---|---|---|---|
-| `DN_TEST_SECRET_LIB` | mt-block | T | - |  | mt-id.h:109 | mt-id.h's test switch (KR6); no release sets it; used by mt-block/test/test_keyring.sh |
-| `DN_TEST_TPM_SOCKET` | mt-block | T | - |  | mt-id.h:290 | mt-id.h's test switch of the TPM-sealed key file (P101; link-security-spec 9e.1, program-spec 102), Linux only: the TPM's commands go to the Unix socket it names (swtpm's raw channel) in place of /dev/tpmrm0; set but empty, off; no release sets it (P-I14); used by engine/test/test_tpm_linux.sh |
+| `DN_TEST_SECRET_LIB` | mt-block | T | - |  | mt-id.h:111 | mt-id.h's test switch (KR6); no release sets it; used by mt-block/test/test_keyring.sh |
+| `DN_TEST_TPM_SOCKET` | mt-block | T | - |  | mt-id.h:310 | mt-id.h's test switch of the TPM-sealed key file (P101; link-security-spec 9e.1, program-spec 102), Linux only: the TPM's commands go to the Unix socket it names (swtpm's raw channel) in place of /dev/tpmrm0; set but empty, off; no release sets it (P-I14); used by engine/test/test_tpm_linux.sh |
 | `LLAMA_MT_AHEAD` | mt-block | T | - |  | llama.cpp/src/llama-context.cpp:511, llama.cpp/src/llama-context.cpp:1082 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/r204-08b-network.ps1 |
 | `LLAMA_MT_ASYNC` | mt-block | T | - |  | llama.cpp/src/llama-moe-cache.cpp:1517 | the expert cache's (llama-moe-cache, the lab's 122B on one PC): inert in mt-block, which never sets moe_cache_size; unset in the release; used by chat/settings/Qwen3.5-122B-A10B-UD-Q4_K_XL-MTP.gguf.mt |
 | `LLAMA_MT_DRAFT_SYNC_OWN` | mt-block | T | - |  | llama.cpp/src/llama-context.cpp:1082 | the lab's llama-server runs, round 118 (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/r52-tail-samples.ps1 |
@@ -719,7 +772,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `LLAMA_MT_OPTIME` | mt-block | T | - |  | llama.cpp/src/llama-context.cpp:2706, llama.cpp/src/llama-context.cpp:2873 | a lab measure or dump (timings or rows to the log or a file); unset in the release; used by experiments/r52-tail-samples.ps1 |
 | `LLAMA_MT_OUTPUTS_MAX` | mt-block | T | - |  | llama.cpp/src/llama-context.cpp:4341 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by chat/settings/Qwen3.5-122B-A10B-UD-Q4_K_XL-MTP.gguf.mt |
 | `LLAMA_MT_PART` | mt-block | P | member | `4:{first}:{end}` | llama.cpp/src/llama-context.cpp:246 | the llama.cpp copy's: the context is the member's part from its start (round 142b); as the suite's members are started (run_suite.py's Member) |
-| `LLAMA_MT_PART_LAYERS` | mt-block | P | member | `{part_layers}` | mt-block.cpp:6249, llama.cpp/src/llama-model-loader.cpp:1134 | the llama.cpp copy's: a part file holds only [first, end) (round 142): {first}:{end} for a part file, left out for a whole model file (the suite's rule) |
+| `LLAMA_MT_PART_LAYERS` | mt-block | P | member | `{part_layers}` | mt-block.cpp:6473, llama.cpp/src/llama-model-loader.cpp:1134 | the llama.cpp copy's: a part file holds only [first, end) (round 142): {first}:{end} for a part file, left out for a whole model file (the suite's rule) |
 | `LLAMA_MT_PEEK` | mt-block | T | - |  | llama.cpp/src/llama-moe-cache.cpp:2283 | the expert cache's (llama-moe-cache, the lab's 122B on one PC): inert in mt-block, which never sets moe_cache_size; unset in the release; no script of the lab names it now (its round set it by hand) |
 | `LLAMA_MT_PEEK_CAND` | mt-block | T | - |  | llama.cpp/src/llama-moe-cache.cpp:2286 | the expert cache's (llama-moe-cache, the lab's 122B on one PC): inert in mt-block, which never sets moe_cache_size; unset in the release; no script of the lab names it now (its round set it by hand) |
 | `LLAMA_MT_PREFILL` | mt-block | T | - |  | llama.cpp/src/llama-moe-cache.cpp:2703 | the expert cache's (llama-moe-cache, the lab's 122B on one PC): inert in mt-block, which never sets moe_cache_size; unset in the release; no script of the lab names it now (its round set it by hand) |
@@ -740,7 +793,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `LLAMA_MT_RS_SEQ` | mt-block | T | - |  | llama.cpp/src/llama-context.cpp:288 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/r07-7-draft-local.ps1 |
 | `LLAMA_MT_SETTINGS_FILE` | mt-block | T | - |  | llama.cpp/src/llama.cpp:388 | the lab switch of D26 (round 502's change, built in round 798; in the release's llama patch since its version r798, tools/release/llama/llama-8bed7cf-r798.patch, which the profile's sources name since dae65aae; the same four lines in its version r913, named since round 873): llama.dll reads `<model file>.mt` beside a model it loads, and sets each LLAMA_MT_* line of it the environment does not set, only when this is exactly 1; never in a profile (it would reopen D26 past RP-I1), unset in the release by the clean environment; set by the lab's chat scripts (chat/*.ps1, round 798) |
 | `LLAMA_MT_SPIN` | mt-block | T | - |  | llama.cpp/src/llama-context.cpp:3262 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/r52-tail-samples.ps1 |
-| `LLAMA_MT_SPLIT` | mt-block | I | - |  | llama.cpp/src/llama-context.cpp:4343, llama.cpp/src/llama-model.cpp:2010, mt-block.cpp:358 | set to 0 by mt-block itself before every load (load(): the llama-server chain's expert split never in mt-block); the lab's chat settings set it for llama-server |
+| `LLAMA_MT_SPLIT` | mt-block | I | - |  | llama.cpp/src/llama-context.cpp:4343, llama.cpp/src/llama-model.cpp:2010, mt-block.cpp:383 | set to 0 by mt-block itself before every load (load(): the llama-server chain's expert split never in mt-block); the lab's chat settings set it for llama-server |
 | `LLAMA_MT_THREADS` | mt-block | T | - |  | llama.cpp/src/llama-moe-cache.cpp:1520 | the expert cache's (llama-moe-cache, the lab's 122B on one PC): inert in mt-block, which never sets moe_cache_size; unset in the release; used by experiments/M253-rows-chain.ps1 |
 | `LLAMA_MT_VISITORS` | mt-block | T | - |  | llama.cpp/src/llama-moe-cache.cpp:2289 | the expert cache's (llama-moe-cache, the lab's 122B on one PC): inert in mt-block, which never sets moe_cache_size; unset in the release; no script of the lab names it now (its round set it by hand) |
 | `LLAMA_MT_WAKE` | mt-block | T | - |  | llama.cpp/src/llama-context.cpp:3279, llama.cpp/src/llama-context.cpp:3283 | the lab's llama-server runs, round 127b (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/M253-rows-chain.ps1 |
@@ -751,355 +804,406 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `LLAMA_MT_WIRE` | mt-block | T | - |  | llama.cpp/src/models/qwen35moe.cpp:218 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/M253-rows-chain.ps1 |
 | `LLAMA_MT_WIRE_PROMPT` | mt-block | T | - |  | llama.cpp/src/models/qwen35moe.cpp:224 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; used by experiments/M253-rows-chain.ps1 |
 | `LLAMA_MT_WIRE_PROMPT_MIN` | mt-block | T | - |  | llama.cpp/src/models/qwen35moe.cpp:225 | the lab's llama-server runs (the chain over RPC, its draft, the rows between devices, the card kept awake): mt-block carries its own rows; unset in the release; no script of the lab names it now (its round set it by hand) |
-| `MT_BLOCK_BATCH` | mt-block | R | - | `unset (off)` | mt-block.cpp:6221 | batching off by default (round 177, open item E-05) |
-| `MT_BLOCK_BEACON` | mt-block | P | member, head-serve | `{files}/beacon.json` | mt-block.cpp:3268 | the release's beacon file (block-layer-spec 8p, 8n.1; hs-o3-design 11.4): the chains and keys a member's witness and head-serve check a beacon round by, read with each configuration (64 KiB at most); a file not there or not readable: the configuration without it; shipped in the CPU set since round 790 (the commit's tools\release\beacon.json, taken by mtwit::cfg_of and blst's key checks at the collect; unsigned until the release is signed); round 579; `{files}` since round P98 (program-spec 98.2: a Mac bundle's Contents/Resources, `{bin}` elsewhere) |
-| `MT_BLOCK_BUDGET_MS` | mt-block | R | - | `unset (0: no budget)` | mt-block.cpp:9628, mt-block.cpp:11078 | the chooser's step budget; the speeds' budgets are stage B (program-spec 9.1b) |
-| `MT_BLOCK_CANDIDATES` | mt-block | T | - |  | mt-block.cpp:9583, mt-block.cpp:10016 | the lab's candidates file; the network's candidates are mt-node's cards; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_CARDS` | mt-block | P | head-serve | `{data}/D/cards` | mt-block.cpp:9583, mt-block.cpp:9617 | the node's --dir-cards view; since round 450 (v2.163, HS-O1) read by head-serve only for an open with `choose` (HS-I24): its cards within the reach are the candidates (HS-I23) |
-| `MT_BLOCK_CARDS_POLL_MS` | mt-block | R | - | `unset (1000)` | mt-block.cpp:10398 | the cards folder read every second (directory-spec 10.3) |
-| `MT_BLOCK_CARD_D` | mt-block | T | - |  | mt-block.cpp:3810 | the lab's proof difficulty; the network's D_MIN_NET otherwise; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_CARD_DMIN` | mt-block | T | - |  | mt-block.cpp:9318, mt-block.cpp:10382 | the lab's card minimums; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_CARD_KIND` | mt-block | T | - |  | mt-block.cpp:3811, mt-block.cpp:9319 | the lab's proof kind (with MT_BLOCK_CARD_D); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_CARD_MARGIN_MB` | mt-block | R | - | `unset (320)` | mt-block.cpp:3384 | the card's own margin (plan 07.13; 320 MB until plan 01.5's G4); not the RAM guard's figure |
-| `MT_BLOCK_CARD_OUT` | mt-block | P | member | `{card_out}` | mt-block.cpp:3802 | the member's hand-over card for mt-node's --dir-own (directory-spec 10.1); since round 389 `{card_out}` (4.2): empty for a member for asking whose offer says public true, so it writes none (LA-R1) |
-| `MT_BLOCK_CARD_RESERVE_MB` | mt-block | T | - |  | mt-block.cpp:3437 | stands for the card's measured reserve (plan 07.13); used by mt-block/patches/r07-13-card-budget.py and mt-block/suite/test_own_card.py (EC2, round 846) |
-| `MT_BLOCK_CARD_TTL` | mt-block | T | - |  | mt-block.cpp:3813 | the card's life; 300 s is the rule; used by mt-block/patches/r03-3-dmin.py |
-| `MT_BLOCK_CHEAT` | mt-block | T | - |  | mt-block.cpp:6362 | a member that cheats, for the head's checks; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_CHECK` | mt-block | T | - |  | mt-block.cpp:11185 | the check's draw forced (always, never, a chance); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_CHECK_SEED` | mt-block | T | - |  | mt-block.cpp:11186 | the check's draw seeded; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_CHOOSE` | mt-block | R | - | `unset (0)` | mt-block.cpp:9616, mt-block.cpp:11053 | the chooser (chain-spec 19.3): since round 450 head-serve's open with `choose` turns it on itself (19.3c); the variable stays `mt-block head`'s lab switch |
-| `MT_BLOCK_CHOOSE_BAND` | mt-block | R | - | `unset (0.05)` | mt-block.cpp:9627, mt-block.cpp:11077 | the chooser's band |
-| `MT_BLOCK_CHUNK` | mt-block | R | - | `unset (64)` | mt-block.cpp:6222 | a fixed chunk (D4, 14 Nov: never by load) |
-| `MT_BLOCK_CMP` | mt-block | T | - |  | mt-block.cpp:9687, mt-block.cpp:9978 | a lab measure (refused with a tail); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_COUNTERS` | mt-block | W | - | `{data}/D/counters` | mt-block.cpp:14452 | the means' counters (latency-observability B4.3); waits for the engine's agg.in writer (runner-spec 12) |
-| `MT_BLOCK_CPU_ONLY` | mt-block | O | member, head-serve | `{cpu_only}` | mt-block.cpp:337 | 1 on a device whose owner said not to use its card (decision 232; round 409, block-layer-spec 8c, CB-I4: NGL 0, the CPU library alone, nothing registered); left out otherwise |
-| `MT_BLOCK_CTX` | mt-block | R | - | `unset (2048)` | mt-block.cpp:10101, mt-block.cpp:10827 | the conversation's positions; its length is open item G.31 (HOLD); since v2.213 also read at the card event for its more_mb (round 842, block-layer-spec 8q HS3.3e1 (6)) |
-| `MT_BLOCK_CUTS` | mt-block | T | - |  | mt-block.cpp:9582, mt-block.cpp:9582 | the layout's cuts, every block's first layer but the first's (SC-1); head-serve takes them in `open`; SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:4849, mt-block.cpp:6058 | a slow member (tiers T1-T3); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_DISK_PARTS` | mt-block | W | - |  | mt-block.cpp:3870 | the lab's stand-in for the program's D\disk.txt (block-layer-spec 8e); load_on_ask is 0 by default |
-| `MT_BLOCK_EVIDENCE` | mt-block | R | - | `unset (MT_BLOCK_TRUST + .evidence.jsonl)` | mt-block.cpp:10346, mt-block.cpp:10388 | the outvotes' record, beside the trust file |
-| `MT_BLOCK_EVENTS` | mt-block | P | member | `1` | mt-block.cpp:6175 | the member's EV1 state lines (block-layer-spec 8j, N5; EVM-I1 to EVM-I5): one line a change, no address or word; the lines for people unchanged (EVM-I5) |
-| `MT_BLOCK_EVIDENCE_DIR` | mt-block | P | head-serve | `{data}/D/evidence` | mt-block.cpp:10350 | the network's penalties from the records (plan 06.9); mt-node's --dir-evidence fills it; since v2.195 (round 767, block-layer-spec 8q HS3.3c1, CO-I9) a decoy forced by MT_BLOCK_TEST_DECOY writes its log and record under its `decoys\<id>\` (v2.201's mt-block.cpp:11815): a test switch only, so a release writes nothing there |
-| `MT_BLOCK_EXAM` | mt-block | P | head-serve | `0` | mt-block.cpp:9583, mt-block.cpp:9677 | a named gap: closed before any device outside the lab serves real conversations (INV-13). Served conversations draw no exams yet (HS-O3); the one-shot head's draw is its own random, which decisions 162 (2) and 167 (4) rule out |
-| `MT_BLOCK_EXAM_CHILD` | mt-block | I | - |  | mt-block.cpp:9557 | set by the head on its own decoy (child_env) |
-| `MT_BLOCK_EXAM_FIGURES` | mt-block | P | head-serve | `{data}/D/exam-figures.txt` | mt-block.cpp:10104 | head-serve's figures of its person's use (round 782, v2.204, block-layer-spec 8q HS3.3c3b1 and 8o; hs-o3-design 3.6, 8.3): the DNFIG1 file read before ready (missing: the prior alone; over 1 MB or not DNFIG1: moved to `<path>.bad`, said) and written once at the process's end through a temporary file moved over it; counts only (FIG-I10 to FIG-I12), since v2.205 (round 783) with the keyed tags of a new conversation's first turn and system text when the open carries `tagkey` (FIG-I13); unset, nothing is counted or written; its folder must exist; one head-serve at a time (AS-E2), one writer. In head-serve's entry since round 851's tools/release/patches/r851-profile-vars-unapplied.py, after the program session took the variable (hs-o3-design 8.3, 11.4); used by mt-block/suite/test_exams.py SX45a-SX45d and SX38a-SX38c |
-| `MT_BLOCK_EXAM_KEEP_GB` | mt-block | T | - |  | mt-block.cpp:14504 | a lab switch: the RAM kept free before a decoy (8 GB); no decoy runs while MT_BLOCK_EXAM is 0; used by mt-block/patches/r06-5-schedule.py |
-| `MT_BLOCK_EXAM_SEED` | mt-block | T | - |  | mt-block.cpp:10043, mt-block.cpp:14492 | the decoy's draws seeded; since v2.195 (round 767) also the turns of the decoy MT_BLOCK_TEST_DECOY forces (v2.201's mt-block.cpp:11826); used by mt-block/suite/run_suite.py and test_exams.py |
-| `MT_BLOCK_EXAM_SEED_FILE` | mt-block | W | - |  | mt-block.cpp:10041, mt-block.cpp:14495 | the decoy generator's seed file; waits with the exams (HS-O3, decisions 162 (2) and 167 (4)); the file itself ships in the CPU set since round 790 (`{bin}/decoy-seed.txt`, the commit's tools\integrity\decoy-seed.txt, taken by DecoySeed::load and its slot checks at the collect), so the exams' release names it with no other build; since v2.195 (round 767) the decoy MT_BLOCK_TEST_DECOY forces takes its turns from it too (v2.201's mt-block.cpp:11815; not run without it) |
-| `MT_BLOCK_EXAM_SHARE` | mt-block | P | head-serve | `{exam_share}` | mt-block.cpp:9450, mt-block.cpp:9846 | head-serve's exam share (hs-o3-design 8.3, block-layer-spec 8n; program-spec 81.2): the engine gives the release's {bin}/exam-share.txt when it is 1 to 600 characters of digits, `:` and `,`, else `0` (no exams); a text mt-block's parse refuses: no exams, said once (EXAM share refused); round 579; since v2.213 also read at the card event: more_mb is 0 with the share off (round 842, block-layer-spec 8q HS3.3e1 (6)) |
-| `MT_BLOCK_EXAM_TEXT` | mt-block | T | - |  | mt-block.cpp:10036, mt-block.cpp:10037 | a decoy's turn from a file; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_EXAM_THIRD_S` | mt-block | R | - | `unset (60)` | mt-block.cpp:10034 | a decoy's third's wait (integrity-spec 9.5) |
-| `MT_BLOCK_EXAM_THREE` | mt-block | I | - |  | mt-block.cpp:10033 | set by the draw on its own decoy (or by a test) |
-| `MT_BLOCK_EXPERTS_CPU` | mt-block | R | - | `unset (on: the experts in RAM; the own run (head "-"): decision 268's rule, block-layer-spec 8r)` | mt-block.cpp:214, mt-block.cpp:247, mt-block.cpp:356, mt-block.cpp:9776 | a planner's choice later for the network's paths (plan 07.13); 0 puts them on the card; given, it wins over decision 268's rule (EXC-I3, round 846) |
-| `MT_BLOCK_FAKE` | mt-block | T | - |  | mt-block.cpp:6235, mt-block.cpp:6237 | the fake member (a test build only: /DMT_BLOCK_WITH_FAKE); used by run/test_run.py |
-| `MT_BLOCK_FAKE_KIND` | mt-block | T | - |  | mt-block.cpp:6155 | the fake member's kind; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_FAKE_MS` | mt-block | T | - |  | mt-block.cpp:6154 | the fake member's figures; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_FAKE_NOISE` | mt-block | T | - |  | mt-block.cpp:6156 | the fake member's noise; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_FLUSH` | mt-block | T | - |  | mt-block.cpp:9980 | SC-1: the engine follows the out file for the words, so every line is flushed; head-serve's words go on its standard output; SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_FORCE` | mt-block | T | - |  | mt-block.cpp:10288, mt-block.cpp:11030 | forced words (write-correct-spec 5); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_FREEZE_CMD` | mt-block | T | - |  | mt-block.cpp:10802 | round 169's fault hook (the lab's Mac); used by experiments/r169-mac-member.sh |
-| `MT_BLOCK_OWN_KEYS` | mt-block | P | member | `{own_keys_file}` | mt-block.cpp:2609 | v2.235 (block-layer-spec 8s, decision 236): a member whose card backend cannot wipe serves its own key and this file's keys alone; given since the engine writes the file (program-spec 146, round P146); left out on a computer with no owner, and the member then serves its own key alone |
-| `MT_BLOCK_FRIENDS` | mt-block | P | member, head-serve | `{friends_file}` | mt-block.cpp:2522, mt-block.cpp:10010 | the friends' keys: since v2.142 the member's while its offer says public false (member-offer-spec 18, O-R1), given since the engine's friends file (e1fe204); since round 450 head-serve's too: the reach `friends` takes these keys' cards (block-layer-spec 7z, HS-I23); the head's use for a tier (tiers-fairness-spec 7, stage B) waits for that stage |
-| `MT_BLOCK_FULL_IDLE_S` | mt-block | T | - |  | mt-block.cpp:5778 | a full member's idle time shortened; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_GAPS` | mt-block | T | - |  | mt-block.cpp:11024 | the steps' gaps written (the suite's NT2); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_HEAD_NGL` | mt-block | O | head-serve | `{head_ngl}` | mt-block.cpp:9769 | 0 on a device whose owner said not to use its card (decision 232; round 407); left out otherwise: the head on the card when its room allows (plan 07.13) |
-| `MT_BLOCK_HEAD_RAM_KEEP_GB` | mt-block | R | - | `unset (3)` | mt-block.cpp:9843 | the head's own RAM kept free (07.15, HR-I1); the guard's margin is chosen to match it (section 7) |
-| `MT_BLOCK_HEAD_WARM` | mt-block | R | - | `unset (1: on)` | mt-block.cpp:9919 | the head's warm-up (HW-I1) |
-| `MT_BLOCK_ID` | mt-block | T | - |  | mt-block.cpp:9968 | 0: members named by address (the lab's old members; KEY-I4); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_IDLE_S` | mt-block | R | - | `unset (120)` | mt-block.cpp:4823, mt-block.cpp:5774 | an idle session's end |
-| `MT_BLOCK_INFLIGHT` | mt-block | R | - | `unset (1)` | mt-block.cpp:6219 | the member's pipeline copies (M250); the pipeline waits for its runs (decision 188) |
-| `MT_BLOCK_JOIN` | mt-block | T | - |  | mt-block.cpp:10783 | a test hook: a member joined at a step; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_JOURNAL` | mt-block | T | - |  | mt-block.cpp:10290, mt-block.cpp:10842 | the lab's resume across head restarts; head-serve refuses it and resumes from the engine's history (`resume`); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_KEEP_WARM` | mt-block | R | - | `unset (on with a card)` | mt-block.cpp:6315 | the card kept awake (plan 07.12); the offer's keep_warm false stops it |
-| `MT_BLOCK_KEY_AGES` | mt-block | P | member | `{key_ages_file}` | mt-block.cpp:2850 | v2.238 (round 970; directory-spec 10.16): the days each key was seen, read from the file this computer's node writes in place of this run's own memory; given since round P148 (program-spec 157); without MT_BLOCK_NEWCOMERS (not in the profile: A9 off) no age decides whom the member serves first |
-| `MT_BLOCK_KEY_FILE` | mt-block | P | member, head-serve | `{data}/keys/device.key` | mt-block.cpp:2687, mt-block.cpp:3814 | one device key (P-I15; link-security-spec 9d-9e: the protected form) |
-| `MT_BLOCK_KILL_CMD` | mt-block | T | - |  | mt-block.cpp:10802 | round 169's fault hook (the lab's Mac); used by experiments/r169-checks.sh |
-| `MT_BLOCK_LAG` | mt-block | R | - | `unset (4)` | mt-block.cpp:9977 | the followers' lag |
-| `MT_BLOCK_LAST_WAIT_MS` | mt-block | R | - | `unset (5000)` | mt-block.cpp:8122 | the last word's wait |
-| `MT_BLOCK_LAYOUT` | mt-block | T | - |  | mt-block.cpp:9562 | the model's layout file (plan 04.7; SC-1); head-serve takes it in `open`; SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_LINE_LEAD` | mt-block | T | - |  | mt-block.cpp:10562 | a lab switch, never set by the program (chain-spec 21.7); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_LINE_MB` | mt-block | T | - |  | mt-block.cpp:2787 | stands for the line's commitment C; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_LOCAL` | mt-block | T | - |  | mt-block.cpp:9605, mt-block.cpp:9676 | the lab's fallback (refused with a layout); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_LOCAL_CARDS` | mt-block | P | member, head-serve | `{local_cards}` | mt-block.cpp:3802, mt-block.cpp:10419 | the local cards' folder, {data}/D/local (decision 260, block-layer-spec 8m; program-spec 81.1): a member writes its local card there, head-serve's choose reads them beside the view's; the block-id one-shot gets none; round 579 |
-| `MT_BLOCK_MAX` | mt-block | R | - | `unset (3)` | mt-block.cpp:8720, mt-block.cpp:10013 | the live members a block at most |
+| `MT_BLOCK_BATCH` | mt-block | R | - | `unset (off)` | mt-block.cpp:6445 | batching off by default (round 177, open item E-05) |
+| `MT_BLOCK_BEACON` | mt-block | P | member, head-serve | `{files}/beacon.json` | mt-block.cpp:3391 | the release's beacon file (block-layer-spec 8p, 8n.1; hs-o3-design 11.4): the chains and keys a member's witness and head-serve check a beacon round by, read with each configuration (64 KiB at most); a file not there or not readable: the configuration without it; shipped in the CPU set since round 790 (the commit's tools\release\beacon.json, taken by mtwit::cfg_of and blst's key checks at the collect; unsigned until the release is signed); round 579; `{files}` since round P98 (program-spec 98.2: a Mac bundle's Contents/Resources, `{bin}` elsewhere) |
+| `MT_BLOCK_BUDGET_MS` | mt-block | R | - | `unset (0: no budget)` | mt-block.cpp:10384, mt-block.cpp:11866 | the chooser's step budget; the speeds' budgets are stage B (program-spec 9.1b) |
+| `MT_BLOCK_CANDIDATES` | mt-block | T | - |  | mt-block.cpp:10339, mt-block.cpp:10773 | the lab's candidates file; the network's candidates are mt-node's cards; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_CARDS` | mt-block | P | head-serve | `{data}/D/cards` | mt-block.cpp:10339, mt-block.cpp:10373 | the node's --dir-cards view; since round 450 (v2.163, HS-O1) read by head-serve only for an open with `choose` (HS-I24): its cards within the reach are the candidates (HS-I23) |
+| `MT_BLOCK_CARDS_POLL_MS` | mt-block | R | - | `unset (1000)` | mt-block.cpp:11175 | the cards folder read every second (directory-spec 10.3) |
+| `MT_BLOCK_CARD_D` | mt-block | T | - |  | mt-block.cpp:3938 | the lab's proof difficulty; the network's D_MIN_NET otherwise; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_CARD_DMIN` | mt-block | T | - |  | mt-block.cpp:10074, mt-block.cpp:11159 | the lab's card minimums; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_CARD_KIND` | mt-block | T | - |  | mt-block.cpp:3939, mt-block.cpp:10075 | the lab's proof kind (with MT_BLOCK_CARD_D); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_CARD_MARGIN_MB` | mt-block | R | - | `unset (320)` | mt-block.cpp:3512 | the card's own margin (plan 07.13; 320 MB until plan 01.5's G4); not the RAM guard's figure |
+| `MT_BLOCK_CARD_OUT` | mt-block | P | member | `{card_out}` | mt-block.cpp:3930 | the member's hand-over card for mt-node's --dir-own (directory-spec 10.1); since round 389 `{card_out}` (4.2): empty for a member for asking whose offer says public true, so it writes none (LA-R1) |
+| `MT_BLOCK_CARD_RESERVE_MB` | mt-block | T | - |  | mt-block.cpp:3565 | stands for the card's measured reserve (plan 07.13); used by mt-block/patches/r07-13-card-budget.py and mt-block/suite/test_own_card.py (EC2, round 846) |
+| `MT_BLOCK_CARD_TTL` | mt-block | T | - |  | mt-block.cpp:3941 | the card's life; 300 s is the rule; used by mt-block/patches/r03-3-dmin.py |
+| `MT_BLOCK_CHEAT` | mt-block | T | - |  | mt-block.cpp:6593 | a member that cheats, for the head's checks; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_CHECK` | mt-block | T | - |  | mt-block.cpp:11992 | the check's draw forced (always, never, a chance); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_CHECK_SEED` | mt-block | T | - |  | mt-block.cpp:11993 | the check's draw seeded; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_CHOOSE` | mt-block | R | - | `unset (0)` | mt-block.cpp:10372, mt-block.cpp:11841 | the chooser (chain-spec 19.3): since round 450 head-serve's open with `choose` turns it on itself (19.3c); the variable stays `mt-block head`'s lab switch |
+| `MT_BLOCK_CHOOSE_BAND` | mt-block | R | - | `unset (0.05)` | mt-block.cpp:10383, mt-block.cpp:11865 | the chooser's band |
+| `MT_BLOCK_CHUNK` | mt-block | R | - | `unset (64)` | mt-block.cpp:6446 | a fixed chunk (D4, 14 Nov: never by load) |
+| `MT_BLOCK_CMP` | mt-block | T | - |  | mt-block.cpp:10443, mt-block.cpp:10734 | a lab measure (refused with a tail); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_COUNTERS` | mt-block | W | - | `{data}/D/counters` | mt-block.cpp:15418 | the means' counters (latency-observability B4.3); waits for the engine's agg.in writer (runner-spec 12) |
+| `MT_BLOCK_CPU_ONLY` | mt-block | O | member, head-serve | `{cpu_only}` | mt-block.cpp:362 | 1 on a device whose owner said not to use its card (decision 232; round 409, block-layer-spec 8c, CB-I4: NGL 0, the CPU library alone, nothing registered); left out otherwise |
+| `MT_BLOCK_CTX` | mt-block | R | - | `unset (2048)` | mt-block.cpp:10859, mt-block.cpp:11604 | the conversation's positions; its length is open item G.31 (HOLD); since v2.213 also read at the card event for its more_mb (round 842, block-layer-spec 8q HS3.3e1 (6)) |
+| `MT_BLOCK_CUTS` | mt-block | T | - |  | mt-block.cpp:10351, mt-block.cpp:10351 | the layout's cuts, every block's first layer but the first's (SC-1); head-serve takes them in `open`; SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:5009, mt-block.cpp:6280 | a slow member (tiers T1-T3); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_DISK_PARTS` | mt-block | W | - |  | mt-block.cpp:3998 | the lab's stand-in for the program's D\disk.txt (block-layer-spec 8e); load_on_ask is 0 by default |
+| `MT_BLOCK_ECONOMY` | mt-block | W | - | `unset (off)` | mt-wc.h:65 | v2.237 (round 968; block-layer-spec 8l): 1 turns the signed counts of work between a head and its members on, only with MT_BLOCK_ECONOMY_DIR and in a build that holds the path to the ledger (4.7); unset, no statement of it is reached. Waits: never tried, its values the rules' (section 10); no profile names it |
+| `MT_BLOCK_ECONOMY_DIR` | mt-block | W | - | `unset (off)` | mt-wc.h:66 | v2.237 (round 968; block-layer-spec 8l): the folder mt-block and its node share for the counts (the node's --pay-work names the same one); empty, the counts stay off whatever MT_BLOCK_ECONOMY says. Waits with it |
+| `MT_BLOCK_ECONOMY_REQUIRE` | mt-block | W | - | `unset (a join with no ticket is served, uncounted)` | mt-wc.h:68 | v2.237 (round 968; block-layer-spec 8l): 1 refuses a join with no ticket or a failed one; the owner's question (open items, section I, 17). Waits with MT_BLOCK_ECONOMY; used by mt-block/suite/test_wc.py |
+| `MT_BLOCK_EVIDENCE` | mt-block | R | - | `unset (MT_BLOCK_TRUST + .evidence.jsonl)` | mt-block.cpp:11123, mt-block.cpp:11165 | the outvotes' record, beside the trust file |
+| `MT_BLOCK_EVENTS` | mt-block | P | member | `1` | mt-block.cpp:6399 | the member's EV1 state lines (block-layer-spec 8j, N5; EVM-I1 to EVM-I5): one line a change, no address or word; the lines for people unchanged (EVM-I5) |
+| `MT_BLOCK_EVIDENCE_DIR` | mt-block | P | head-serve | `{data}/D/evidence` | mt-block.cpp:11127 | the network's penalties from the records (plan 06.9); mt-node's --dir-evidence fills it; since v2.195 (round 767, block-layer-spec 8q HS3.3c1, CO-I9) a decoy forced by MT_BLOCK_TEST_DECOY writes its log and record under its `decoys\<id>\` (v2.201's mt-block.cpp:11815): a test switch only, so a release writes nothing there |
+| `MT_BLOCK_EXAM` | mt-block | P | head-serve | `0` | mt-block.cpp:10339, mt-block.cpp:10433 | a named gap: closed before any device outside the lab serves real conversations (INV-13). Served conversations draw no exams yet (HS-O3); the one-shot head's draw is its own random, which decisions 162 (2) and 167 (4) rule out |
+| `MT_BLOCK_EXAM_CHILD` | mt-block | I | - |  | mt-block.cpp:10313 | set by the head on its own decoy (child_env) |
+| `MT_BLOCK_EXAM_CHOOSE` | mt-block | W | - | `unset (off)` | mt-block.cpp:7008 | v2.243 (round 978; block-layer-spec 8q, HS3.4b): "1" lets a decoy choose its own members from its block's candidates in place of his given ones; a lab switch until the exams run. Waits: never tried; used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_EXAM_FIGURES` | mt-block | P | head-serve | `{data}/D/exam-figures.txt` | mt-block.cpp:10862 | head-serve's figures of its person's use (round 782, v2.204, block-layer-spec 8q HS3.3c3b1 and 8o; hs-o3-design 3.6, 8.3): the DNFIG1 file read before ready (missing: the prior alone; over 1 MB or not DNFIG1: moved to `<path>.bad`, said) and written once at the process's end through a temporary file moved over it; counts only (FIG-I10 to FIG-I12), since v2.205 (round 783) with the keyed tags of a new conversation's first turn and system text when the open carries `tagkey` (FIG-I13); unset, nothing is counted or written; its folder must exist; one head-serve at a time (AS-E2), one writer. In head-serve's entry since round 851's tools/release/patches/r851-profile-vars-unapplied.py, after the program session took the variable (hs-o3-design 8.3, 11.4); used by mt-block/suite/test_exams.py SX45a-SX45d and SX38a-SX38c |
+| `MT_BLOCK_EXAM_KEEP_GB` | mt-block | T | - |  | mt-block.cpp:15470 | a lab switch: the RAM kept free before a decoy (8 GB); no decoy runs while MT_BLOCK_EXAM is 0; used by mt-block/patches/r06-5-schedule.py |
+| `MT_BLOCK_EXAM_OUTCOME` | mt-block | W | - | `unset (off)` | mt-block.cpp:7007 | v2.243 (rounds 978 and 979; block-layer-spec 8q, HS3.5a's wiring): "1" keeps a decoy's outcome (its end's counts in a file of its folder before anything is signed, the states KEPT, OPEN, RECORDED, DONE) and starts the helper that takes up an outcome a process left unfinished; a lab switch until the exams run. Waits: never tried; used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_EXAM_PROJECTS` | mt-block | W | - | `unset (off)` | mt-block.cpp:13486 | v2.242 (round 976; block-layer-spec 8q HS3.3e3 (2), PRJ-I1): "1" gives a decoy a project and an opening from the registry, with a generator of its own; a lab switch until the exams run. Waits: never tried; MT_BLOCK_EXAM is 0 in the profile (INV-13); used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_EXAM_SEED` | mt-block | T | - |  | mt-block.cpp:10800, mt-block.cpp:15458 | the decoy's draws seeded; since v2.195 (round 767) also the turns of the decoy MT_BLOCK_TEST_DECOY forces (v2.201's mt-block.cpp:11826); used by mt-block/suite/run_suite.py and test_exams.py |
+| `MT_BLOCK_EXAM_SEED_FILE` | mt-block | W | - |  | mt-block.cpp:10798, mt-block.cpp:15461 | the decoy generator's seed file; waits with the exams (HS-O3, decisions 162 (2) and 167 (4)); the file itself ships in the CPU set since round 790 (`{bin}/decoy-seed.txt`, the commit's tools\integrity\decoy-seed.txt, taken by DecoySeed::load and its slot checks at the collect), so the exams' release names it with no other build; since v2.195 (round 767) the decoy MT_BLOCK_TEST_DECOY forces takes its turns from it too (v2.201's mt-block.cpp:11815; not run without it) |
+| `MT_BLOCK_EXAM_SHARE` | mt-block | P | head-serve | `{exam_share}` | mt-block.cpp:10206, mt-block.cpp:10602 | head-serve's exam share (hs-o3-design 8.3, block-layer-spec 8n; program-spec 81.2): the engine gives the release's {bin}/exam-share.txt when it is 1 to 600 characters of digits, `:` and `,`, else `0` (no exams); a text mt-block's parse refuses: no exams, said once (EXAM share refused); round 579; since v2.213 also read at the card event: more_mb is 0 with the share off (round 842, block-layer-spec 8q HS3.3e1 (6)) |
+| `MT_BLOCK_EXAM_TEXT` | mt-block | T | - |  | mt-block.cpp:10793, mt-block.cpp:10794 | a decoy's turn from a file; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_EXAM_THIRD_S` | mt-block | R | - | `unset (60)` | mt-block.cpp:10791 | a decoy's third's wait (integrity-spec 9.5) |
+| `MT_BLOCK_EXAM_THREE` | mt-block | I | - |  | mt-block.cpp:10790 | set by the draw on its own decoy (or by a test) |
+| `MT_BLOCK_EXPERTS_CPU` | mt-block | R | - | `unset (on: the experts in RAM; the own run (head "-"): decision 268's rule, block-layer-spec 8r)` | mt-block.cpp:214, mt-block.cpp:247, mt-block.cpp:381, mt-block.cpp:10532 | a planner's choice later for the network's paths (plan 07.13); 0 puts them on the card; given, it wins over decision 268's rule (EXC-I3, round 846) |
+| `MT_BLOCK_FAKE` | mt-block | T | - |  | mt-block.cpp:6459, mt-block.cpp:6461 | the fake member (a test build only: /DMT_BLOCK_WITH_FAKE); used by run/test_run.py |
+| `MT_BLOCK_FAKE_KIND` | mt-block | T | - |  | mt-block.cpp:6379 | the fake member's kind; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_FAKE_MS` | mt-block | T | - |  | mt-block.cpp:6378 | the fake member's figures; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_FAKE_NOISE` | mt-block | T | - |  | mt-block.cpp:6380 | the fake member's noise; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_FLUSH` | mt-block | T | - |  | mt-block.cpp:10736 | SC-1: the engine follows the out file for the words, so every line is flushed; head-serve's words go on its standard output; SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_FORCE` | mt-block | T | - |  | mt-block.cpp:11064, mt-block.cpp:11817 | forced words (write-correct-spec 5); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_FREEZE_CMD` | mt-block | T | - |  | mt-block.cpp:11579 | round 169's fault hook (the lab's Mac); used by experiments/r169-mac-member.sh |
+| `MT_BLOCK_OWN_KEYS` | mt-block | P | member | `{own_keys_file}` | mt-block.cpp:2601 | v2.235 (block-layer-spec 8s, decision 236): a member whose card backend cannot wipe serves its own key and this file's keys alone; given since the engine writes the file (program-spec 146, round P146); left out on a computer with no owner, and the member then serves its own key alone |
+| `MT_BLOCK_FRIENDS` | mt-block | P | member, head-serve | `{friends_file}` | mt-block.cpp:2571, mt-block.cpp:10767 | the friends' keys: since v2.142 the member's while its offer says public false (member-offer-spec 18, O-R1), given since the engine's friends file (e1fe204); since round 450 head-serve's too: the reach `friends` takes these keys' cards (block-layer-spec 7z, HS-I23); the head's use for a tier (tiers-fairness-spec 7, stage B) waits for that stage |
+| `MT_BLOCK_FULL_IDLE_S` | mt-block | T | - |  | mt-block.cpp:5961 | a full member's idle time shortened; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_GAPS` | mt-block | T | - |  | mt-block.cpp:11811 | the steps' gaps written (the suite's NT2); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_HEAD_NGL` | mt-block | O | head-serve | `{head_ngl}` | mt-block.cpp:10525 | 0 on a device whose owner said not to use its card (decision 232; round 407); left out otherwise: the head on the card when its room allows (plan 07.13) |
+| `MT_BLOCK_HEAD_RAM_KEEP_GB` | mt-block | R | - | `unset (3)` | mt-block.cpp:10599 | the head's own RAM kept free (07.15, HR-I1); the guard's margin is chosen to match it (section 7) |
+| `MT_BLOCK_HEAD_WARM` | mt-block | R | - | `unset (1: on)` | mt-block.cpp:10675 | the head's warm-up (HW-I1) |
+| `MT_BLOCK_ID` | mt-block | T | - |  | mt-block.cpp:10724 | 0: members named by address (the lab's old members; KEY-I4); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_IDLE_S` | mt-block | R | - | `unset (120)` | mt-block.cpp:4983, mt-block.cpp:5957 | an idle session's end |
+| `MT_BLOCK_INFLIGHT` | mt-block | R | - | `unset (1)` | mt-block.cpp:6443 | the member's pipeline copies (M250); the pipeline waits for its runs (decision 188) |
+| `MT_BLOCK_INLOG_DIR` | mt-block | W | - | `{inlog_dir}` | mt-inlog.h:53 | v2.240 (round 973; chain-spec 27.10 (2)): the folder of the head's sealed spill of its kept input; a folder given turns the spill on, none keeps every row in RAM as before. Waits for its trial and the owner's word: 4.2 holds the placeholder since round P149 and no row of the profile uses it; used by mt-block/suite/test_inlog.py |
+| `MT_BLOCK_INLOG_MB` | mt-block | R | - | `unset (256)` | mt-inlog.h:52 | v2.240 (round 973; chain-spec 27.10 (2)): the kept input's bound in RAM, an equal share a block; it acts only with MT_BLOCK_INLOG_DIR (no folder: nothing is spilled, whatever the figure) |
+| `MT_BLOCK_JOIN` | mt-block | T | - |  | mt-block.cpp:11560 | a test hook: a member joined at a step; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_JOURNAL` | mt-block | T | - |  | mt-block.cpp:11066, mt-block.cpp:11619 | the lab's resume across head restarts; head-serve refuses it and resumes from the engine's history (`resume`); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_KEEP_WARM` | mt-block | R | - | `unset (on with a card)` | mt-block.cpp:6539 | the card kept awake (plan 07.12); the offer's keep_warm false stops it |
+| `MT_BLOCK_KEY_AGES` | mt-block | P | member | `{key_ages_file}` | mt-block.cpp:2816 | v2.238 (round 970; directory-spec 10.16): the days each key was seen, read from the file this computer's node writes in place of this run's own memory; given since round P148 (program-spec 157); without MT_BLOCK_NEWCOMERS (not in the profile: A9 off) no age decides whom the member serves first |
+| `MT_BLOCK_KEY_FILE` | mt-block | P | member, head-serve | `{data}/keys/device.key` | mt-block.cpp:2759, mt-block.cpp:3942 | one device key (P-I15; link-security-spec 9d-9e: the protected form) |
+| `MT_BLOCK_KILL_CMD` | mt-block | T | - |  | mt-block.cpp:11579 | round 169's fault hook (the lab's Mac); used by experiments/r169-checks.sh |
+| `MT_BLOCK_LAG` | mt-block | R | - | `unset (4)` | mt-block.cpp:10733 | the followers' lag |
+| `MT_BLOCK_LAST_WAIT_MS` | mt-block | R | - | `unset (5000)` | mt-block.cpp:8863 | the last word's wait |
+| `MT_BLOCK_LAYOUT` | mt-block | T | - |  | mt-block.cpp:10318 | the model's layout file (plan 04.7; SC-1); head-serve takes it in `open`; SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_LINE_LEAD` | mt-block | T | - |  | mt-block.cpp:11339 | a lab switch, never set by the program (chain-spec 21.7); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_LINE_MB` | mt-block | T | - |  | mt-block.cpp:2907 | stands for the line's commitment C; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_LOCAL` | mt-block | T | - |  | mt-block.cpp:10361, mt-block.cpp:10432 | the lab's fallback (refused with a layout); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_LOCAL_CARDS` | mt-block | P | member, head-serve | `{local_cards}` | mt-block.cpp:3930, mt-block.cpp:11196 | the local cards' folder, {data}/D/local (decision 260, block-layer-spec 8m; program-spec 81.1): a member writes its local card there, head-serve's choose reads them beside the view's; the block-id one-shot gets none; round 579 |
+| `MT_BLOCK_MAX` | mt-block | R | - | `unset (3)` | mt-block.cpp:9476, mt-block.cpp:10770 | the live members a block at most |
 | `MT_BLOCK_MEM_MARGIN_GB` | mt-block | R | - | `unset (0.8)` | mt-block.cpp:252 | the member's fit margin on the card (round 170); not the RAM guard's figure |
-| `MT_BLOCK_MINVER` | mt-block | P | member, head-serve | `{data}/D/minver.txt` | mt-block.cpp:764 | the network's minimum-version statement's file, shared with mt-node's --minver (link-security-spec 9c) |
-| `MT_BLOCK_MIN_RATE_KBS` | mt-block | R | - | `unset (64)` | mt-block.cpp:1889 | a message's slowest rate (I14) |
-| `MT_BLOCK_MODELS_STATUS` | mt-block | P | head-serve | `{data}/D/models.status` | mt-block.cpp:9721 | mt-node's models.status (directory-spec 12b; block-layer-spec 9b) |
-| `MT_BLOCK_MSG_FLOOR_S` | mt-block | R | - | `unset (10)` | mt-block.cpp:1888 | a message's floor (I14) |
-| `MT_BLOCK_MTP` | mt-block | P | head-serve | `auto` | mt-block.cpp:366, mt-block.cpp:9626 | the guesser on the asking device (decisions 103-105); its count chosen at the chain's start (plan 07.11); k = 2 while the program's table is empty |
-| `MT_BLOCK_MTP_FLIP` | mt-block | T | - |  | mt-block.cpp:11014 | PM2 (write-correct-spec 10.11): the answer's word numbers at which MTP's fresh guess is replaced, each once; since round 952 (v2.231) the value "every" replaces every fresh guess, each time it is made, with one line "PIPE: MT_BLOCK_MTP_FLIP=every (a test switch): ..."; used by mt-block/suite/test_pipe_head.py (PM2, FB1-FB4) |
-| `MT_BLOCK_MTP_P` | mt-block | W | - |  | mt-block.cpp:10744 | the program's table of MTP hits, owed by plan 07.4 (block-layer-spec 7) |
-| `MT_BLOCK_NETS` | mt-block | T | - |  | mt-block.cpp:7225 | the lab's networks file; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_NEWCOMERS` | mt-block | T | - |  | mt-block.cpp:2683 | a lab switch, off until round 196's verdict; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_NGL` | mt-block | O | member | `{ngl}` | mt-block.cpp:6185, mt-block.cpp:6241 | the planner's: 99 with a usable card, 0 without (F40) |
-| `MT_BLOCK_NODE_CTL` | mt-block | P | member, head-serve | `{ctl}` | mt-block.cpp:3940, mt-block.cpp:11833 | the node's control address: the member's meter, the head's region step and its load-ask at a pause; with a token a loopback address only (block-layer-spec 8h; round 382, N7) |
-| `MT_BLOCK_NODE_CTL_TOKEN` | mt-block | P | member, head-serve | `{ctl_token_file}` | mt-block.cpp:2596 | the node's control token, the engine's file of this start (link-spec 11; block-layer-spec 8h: TOK-I1 to TOK-I3; round 382, N7); read again at each control connection from v2.144 (round 386, b3edb44) |
-| `MT_BLOCK_NOROOM_S` | mt-block | T | - |  | mt-block.cpp:10019 | the rule is 30 s; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_OBSERVE` | mt-block | T | - |  | mt-block.cpp:6364 | plan 06.6; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_OFFER` | mt-block | P | member, head-serve | `{data}/keys/device.key.offer` | mt-block.cpp:6193, mt-block.cpp:12691 (v2.205; 4927 at v2.141) | the owner's offer, read every 2 s (member-offer-spec 12); the key file's .offer is also the default. Since v2.203 (round 779, block-layer-spec 8q HS3.3c3a (1) (b), hs-o3-design 3.4 (3)) head-serve reads it too, its name once a process, for its decoy gate: the file's stop_why (battery, temperature, full_screen and meter close the gate; pause, idle, window and schedule hold; stop_now with no stop_why closes), its stat at every read and its bytes on a change or every 2 s; there no key file's .offer default (unset or no file: the gate holds); reached only under MT_BLOCK_TEST_DECOY=1 until HS3.3c3b2. head-serve's entry since round 851's tools/release/patches/r851-profile-vars-unapplied.py, after the program session took the variable (hs-o3-design 8.3, 11.4, read only); used at head-serve by mt-block/suite/test_exams.py SX44a-SX44f, SX18a and SX22a |
-| `MT_BLOCK_OPENINGS` | mt-block | R | - | `unset (0: off)` | mt-block.cpp:6220 | off by default, a decision (plan 05.11) |
-| `MT_BLOCK_OPENINGS_FILE` | mt-block | W | - |  | mt-block.cpp:10309 | the release's openings until 05.9's targets carry them (a named stand-in); openings are off |
-| `MT_BLOCK_OWN_EVERY_H` | mt-block | R | - | `unset (6)` | mt-block.cpp:4806 | the member's own test every 6 h (10.6) |
-| `MT_BLOCK_PAGING_PAGES` | mt-block | R | - | `unset (100)` | mt-block.cpp:3958 | the paging watch (member-offer-spec 14b); 0 would turn it off: never in a profile |
-| `MT_BLOCK_PARK_RAM` | mt-block | R | - | `unset (on)` | mt-block.cpp:14047, mt-block.cpp:14343 | T_PARK sent (decision 143); 0 sends none |
-| `MT_BLOCK_PARK_RAM_S` | mt-block | R | - | `unset (600)` | mt-block.cpp:4867 | a member's RAM park (chain-spec 25) |
-| `MT_BLOCK_PARK_S` | mt-block | R | - | `unset (300)` | mt-block.cpp:12335 | a member's wait between turns (chain-spec 23.6) |
-| `MT_BLOCK_PARTS` | mt-block | T | - |  | mt-block.cpp:9981 | an observability switch (plan 07.5); used by mt-block/suite/test_pipe_head.py |
-| `MT_BLOCK_PAUSE_KEEP_S` | mt-block | R | - | `unset (110)` | mt-block.cpp:11201 | a pause's keep (chain-spec 23.3) |
-| `MT_BLOCK_PAUSE_MAX_S` | mt-block | R | - | `unset (600)` | mt-block.cpp:11202 | a pause's end: not available (chain-spec 23.3) |
-| `MT_BLOCK_PER_HEAD` | mt-block | R | - | `unset (2)` | mt-block.cpp:2246 | one head key's places at a member (I17) |
-| `MT_BLOCK_PIPE` | mt-block | R | - | `unset (1)` | mt-block.cpp:9582, mt-block.cpp:9675 | D = 1; the pipeline waits for its runs (decision 188); head-serve refuses 2 or more |
-| `MT_BLOCK_PLACES` | mt-block | R | - | `unset (4)` | mt-block.cpp:6189 | the owner's offer gives the places at the start and every 2 s |
-| `MT_BLOCK_PLACE_CTX` | mt-block | R | - | `unset (MT_BLOCK_CTX's when above 2048, else 2048)` | mt-block.cpp:6180 | a member's positions a place, C_place (chain-spec 27.4, round 517): a multiple of 256 from 2,048 to 262,144 or the member does not start; the release names neither it nor MT_BLOCK_CTX; used by mt-block/suite/run_suite.py; round 579 |
-| `MT_BLOCK_PREEMPT` | mt-block | T | - |  | mt-block.cpp:2684 | a lab switch, off until round 196's verdict; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_PREFIX_FILE` | mt-block | T | - |  | mt-block.cpp:10275, mt-block.cpp:10292 | the lab's fixed prefix; head-serve refuses it; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_PRESSURE_S` | mt-block | T | - |  | mt-block.cpp:10023 | the rule is 60 s; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_PROBE` | mt-block | T | - |  | mt-block.cpp:9583, mt-block.cpp:10018 | D1's probe, a lab discovery source; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_PROMOTE` | mt-block | R | - | `unset (on)` | mt-block.cpp:10014 | R2 |
-| `MT_BLOCK_PROMPT_FILE` | mt-block | T | - |  | mt-block.cpp:10065, mt-block.cpp:14568 | SC-1: the whole conversation as its prompt, in {data}/run (its plain text on disk while the head reads it: a named cost of SC-1; head-serve refuses it); SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_PROMPT_MARKS` | mt-block | T | - |  | mt-block.cpp:10063 | a lab switch (round 382, HS-O4): a prompt file read with the template's special words, as v2.141 read it; never with an exam or head-serve; used by mt-block/suite/test_public.py (T1) |
-| `MT_BLOCK_PROVEN_FILE` | mt-block | P | head-serve | `{proven_file}` | mt-block.cpp:7125 | v2.238 (round 970): the head's file of the keys whose proofs it checked, read at its start and written as it checks; given since round P148 (program-spec 157) as the head's own file in the data folder, never the node's own D/proven |
-| `MT_BLOCK_REDO_INFLIGHT` | mt-block | W | - |  | mt-block.cpp:14282 | decision 188: the fixed path, off until its runs pass |
-| `MT_BLOCK_REGION_MS` | mt-block | R | - | `unset (40)` | mt-block.cpp:11833 | the core plan's 40 ms |
-| `MT_BLOCK_RELEASE_KEY` | mt-block | T | - |  | mt-block.cpp:745, mt-block.cpp:761 | the lab's and the tests' key (update-trust-spec 3d); a release takes release-keys.txt and the built-in list; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_RELEASE_KEYS` | mt-block | P | member, head-serve | `{data}/updates/release-keys.txt` | mt-block.cpp:762 | the release-keys file's path (update-trust-spec 3d): the engine writes it there after each verified refresh since dn-engine 0.1.86 (program-spec 98.5, MB-I4: never beside the program, where it broke a Mac bundle's seal and an update took it away; mt-block's own folder cannot be read on the Mac); a file not there: the built-in list (CK-4); round P98 |
-| `MT_BLOCK_REPLAY_AHEAD` | mt-block | R | - | `unset (8)` | mt-block.cpp:11191 | the journal's steps ahead |
-| `MT_BLOCK_REPROBE_S` | mt-block | T | - |  | mt-block.cpp:10020 | the rule is 60 s; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_RESUME` | mt-block | T | - |  | mt-block.cpp:10291, mt-block.cpp:10843 | the lab's resume from a journal; head-serve refuses it; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_RING` | mt-block | T | - |  | mt-block.cpp:9631, mt-block.cpp:9951 | a lab switch; the star is the default (plan 04.4); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_RING_WAIT` | mt-block | T | - |  | mt-block.cpp:11937 | a lab switch with the ring: FORMING, 5 s at most, before step 0 (chain-spec 17.9c; round 466 removed step 4's stale "not built" line); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_ROUTES` | mt-block | T | - |  | mt-block.cpp:5004 | a lab file of routes; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_RPC` | mt-block | T | - |  | mt-block.cpp:249, mt-block.cpp:379 | the lab chain's RPC device (the Mac); not the network's member (runner-spec 11); used by experiments/r154c-ten.sh |
-| `MT_BLOCK_RS` | mt-block | P | member | `3` | mt-block.cpp:450, mt-block.cpp:4930 | guesses taken back at the member: the head's auto count is at most rs - 1, and k = 2 while the program's table is empty (D.11); the head raises its own to 8 |
-| `MT_BLOCK_SELFTEST_UNSET` | mt-block | I | - |  | mt-block.cpp:15087 | the selftest's own check of mt_unsetenv |
+| `MT_BLOCK_MINVER` | mt-block | P | member, head-serve | `{data}/D/minver.txt` | mt-block.cpp:805 | the network's minimum-version statement's file, shared with mt-node's --minver (link-security-spec 9c) |
+| `MT_BLOCK_MIN_RATE_KBS` | mt-block | R | - | `unset (64)` | mt-block.cpp:1932 | a message's slowest rate (I14) |
+| `MT_BLOCK_MODELS_STATUS` | mt-block | P | head-serve | `{data}/D/models.status` | mt-block.cpp:10477 | mt-node's models.status (directory-spec 12b; block-layer-spec 9b) |
+| `MT_BLOCK_MSG_FLOOR_S` | mt-block | R | - | `unset (10)` | mt-block.cpp:1931 | a message's floor (I14) |
+| `MT_BLOCK_MTP` | mt-block | P | head-serve | `auto` | mt-block.cpp:391, mt-block.cpp:10382 | the guesser on the asking device (decisions 103-105); its count chosen at the chain's start (plan 07.11); k = 2 while the program's table is empty |
+| `MT_BLOCK_MTP_FLIP` | mt-block | T | - |  | mt-block.cpp:11801 | PM2 (write-correct-spec 10.11): the answer's word numbers at which MTP's fresh guess is replaced, each once; since round 952 (v2.231) the value "every" replaces every fresh guess, each time it is made, with one line "PIPE: MT_BLOCK_MTP_FLIP=every (a test switch): ..."; used by mt-block/suite/test_pipe_head.py (PM2, FB1-FB4) |
+| `MT_BLOCK_MTP_P` | mt-block | W | - |  | mt-block.cpp:11521 | the program's table of MTP hits, owed by plan 07.4 (block-layer-spec 7) |
+| `MT_BLOCK_NETS` | mt-block | T | - |  | mt-block.cpp:7866 | the lab's networks file; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_NEWCOMERS` | mt-block | T | - |  | mt-block.cpp:2755 | a lab switch, off until round 196's verdict; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_NGL` | mt-block | O | member | `{ngl}` | mt-block.cpp:6409, mt-block.cpp:6465 | the planner's: 99 with a usable card, 0 without (F40) |
+| `MT_BLOCK_NODE_CTL` | mt-block | P | member, head-serve | `{ctl}` | mt-block.cpp:4068, mt-block.cpp:12640 | the node's control address: the member's meter, the head's region step and its load-ask at a pause; with a token a loopback address only (block-layer-spec 8h; round 382, N7) |
+| `MT_BLOCK_NODE_CTL_TOKEN` | mt-block | P | member, head-serve | `{ctl_token_file}` | mt-block.cpp:2668 | the node's control token, the engine's file of this start (link-spec 11; block-layer-spec 8h: TOK-I1 to TOK-I3; round 382, N7); read again at each control connection from v2.144 (round 386, b3edb44) |
+| `MT_BLOCK_NOROOM_S` | mt-block | T | - |  | mt-block.cpp:10776 | the rule is 30 s; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_OBSERVE` | mt-block | T | - |  | mt-block.cpp:6595 | plan 06.6; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_OFFER` | mt-block | P | member, head-serve | `{data}/keys/device.key.offer` | mt-block.cpp:6417, mt-block.cpp:13525 (v2.205; 4927 at v2.141) | the owner's offer, read every 2 s (member-offer-spec 12); the key file's .offer is also the default. Since v2.203 (round 779, block-layer-spec 8q HS3.3c3a (1) (b), hs-o3-design 3.4 (3)) head-serve reads it too, its name once a process, for its decoy gate: the file's stop_why (battery, temperature, full_screen and meter close the gate; pause, idle, window and schedule hold; stop_now with no stop_why closes), its stat at every read and its bytes on a change or every 2 s; there no key file's .offer default (unset or no file: the gate holds); reached only under MT_BLOCK_TEST_DECOY=1 until HS3.3c3b2. head-serve's entry since round 851's tools/release/patches/r851-profile-vars-unapplied.py, after the program session took the variable (hs-o3-design 8.3, 11.4, read only); used at head-serve by mt-block/suite/test_exams.py SX44a-SX44f, SX18a and SX22a |
+| `MT_BLOCK_OPENINGS` | mt-block | R | - | `unset (0: off)` | mt-block.cpp:6444 | off by default, a decision (plan 05.11) |
+| `MT_BLOCK_OPENINGS_FILE` | mt-block | W | - |  | mt-block.cpp:11086 | the release's openings until 05.9's targets carry them (a named stand-in); openings are off |
+| `MT_BLOCK_OWN_EVERY_H` | mt-block | R | - | `unset (6)` | mt-block.cpp:4966 | the member's own test every 6 h (10.6) |
+| `MT_BLOCK_PAGING_PAGES` | mt-block | R | - | `unset (100)` | mt-block.cpp:4086 | the paging watch (member-offer-spec 14b); 0 would turn it off: never in a profile |
+| `MT_BLOCK_PARK_RAM` | mt-block | R | - | `unset (on)` | mt-block.cpp:15021, mt-block.cpp:15309 | T_PARK sent (decision 143); 0 sends none |
+| `MT_BLOCK_PARK_RAM_S` | mt-block | R | - | `unset (600)` | mt-block.cpp:5027 | a member's RAM park (chain-spec 25) |
+| `MT_BLOCK_PARK_S` | mt-block | R | - | `unset (300)` | mt-block.cpp:13144 | a member's wait between turns (chain-spec 23.6) |
+| `MT_BLOCK_PARTS` | mt-block | T | - |  | mt-block.cpp:10737 | an observability switch (plan 07.5); used by mt-block/suite/test_pipe_head.py |
+| `MT_BLOCK_PAUSE_KEEP_S` | mt-block | R | - | `unset (110)` | mt-block.cpp:12008 | a pause's keep (chain-spec 23.3) |
+| `MT_BLOCK_PAUSE_MAX_S` | mt-block | R | - | `unset (600)` | mt-block.cpp:12009 | a pause's end: not available (chain-spec 23.3) |
+| `MT_BLOCK_PER_HEAD` | mt-block | R | - | `unset (2)` | mt-block.cpp:2289 | one head key's places at a member (I17) |
+| `MT_BLOCK_PIPE` | mt-block | R | - | `unset (1)` | mt-block.cpp:10338, mt-block.cpp:10431 | D = 1; the pipeline waits for its runs (decision 188); head-serve refuses 2 or more |
+| `MT_BLOCK_PLACES` | mt-block | R | - | `unset (4)` | mt-block.cpp:6413 | the owner's offer gives the places at the start and every 2 s |
+| `MT_BLOCK_PLACE_CTX` | mt-block | R | - | `unset (MT_BLOCK_CTX's when above 2048, else 2048)` | mt-block.cpp:6404 | a member's positions a place, C_place (chain-spec 27.4, round 517): a multiple of 256 from 2,048 to 262,144 or the member does not start; the release names neither it nor MT_BLOCK_CTX; used by mt-block/suite/run_suite.py; round 579 |
+| `MT_BLOCK_PREEMPT` | mt-block | T | - |  | mt-block.cpp:2756 | a lab switch, off until round 196's verdict; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_PREFIX_FILE` | mt-block | T | - |  | mt-block.cpp:11050, mt-block.cpp:11068 | the lab's fixed prefix; head-serve refuses it; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_PRESSURE_S` | mt-block | T | - |  | mt-block.cpp:10780 | the rule is 60 s; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_PROBE` | mt-block | T | - |  | mt-block.cpp:10339, mt-block.cpp:10775 | D1's probe, a lab discovery source; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_PROMOTE` | mt-block | R | - | `unset (on)` | mt-block.cpp:10771 | R2 |
+| `MT_BLOCK_PROMPT_FILE` | mt-block | T | - |  | mt-block.cpp:10822, mt-block.cpp:15534 | SC-1: the whole conversation as its prompt, in {data}/run (its plain text on disk while the head reads it: a named cost of SC-1; head-serve refuses it); SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_PROMPT_MARKS` | mt-block | T | - |  | mt-block.cpp:10820 | a lab switch (round 382, HS-O4): a prompt file read with the template's special words, as v2.141 read it; never with an exam or head-serve; used by mt-block/suite/test_public.py (T1) |
+| `MT_BLOCK_PROVEN_FILE` | mt-block | P | head-serve | `{proven_file}` | mt-block.cpp:7340 | v2.238 (round 970): the head's file of the keys whose proofs it checked, read at its start and written as it checks; given since round P148 (program-spec 157) as the head's own file in the data folder, never the node's own D/proven |
+| `MT_BLOCK_REDO_INFLIGHT` | mt-block | W | - |  | mt-block.cpp:11976 | decision 188: the fixed path, off until its runs pass |
+| `MT_BLOCK_REGION_MS` | mt-block | R | - | `unset (40)` | mt-block.cpp:12640 | the core plan's 40 ms |
+| `MT_BLOCK_RELEASE_KEY` | mt-block | T | - |  | mt-block.cpp:786, mt-block.cpp:802 | the lab's and the tests' key (update-trust-spec 3d); a release takes release-keys.txt and the built-in list; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_RELEASE_KEYS` | mt-block | P | member, head-serve | `{data}/updates/release-keys.txt` | mt-block.cpp:803 | the release-keys file's path (update-trust-spec 3d): the engine writes it there after each verified refresh since dn-engine 0.1.86 (program-spec 98.5, MB-I4: never beside the program, where it broke a Mac bundle's seal and an update took it away; mt-block's own folder cannot be read on the Mac); a file not there: the built-in list (CK-4); round P98 |
+| `MT_BLOCK_REPLAY_AHEAD` | mt-block | R | - | `unset (8)` | mt-block.cpp:11998 | the journal's steps ahead |
+| `MT_BLOCK_REPROBE_S` | mt-block | T | - |  | mt-block.cpp:10777 | the rule is 60 s; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_RESUME` | mt-block | T | - |  | mt-block.cpp:11067, mt-block.cpp:11620 | the lab's resume from a journal; head-serve refuses it; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_RING` | mt-block | T | - |  | mt-block.cpp:10387, mt-block.cpp:10707 | a lab switch; the star is the default (plan 04.4); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_RING_WAIT` | mt-block | T | - |  | mt-block.cpp:12744 | a lab switch with the ring: FORMING, 5 s at most, before step 0 (chain-spec 17.9c; round 466 removed step 4's stale "not built" line); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_ROUTES` | mt-block | T | - |  | mt-block.cpp:5170 | a lab file of routes; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_RPC` | mt-block | T | - |  | mt-block.cpp:249, mt-block.cpp:404 | the lab chain's RPC device (the Mac); not the network's member (runner-spec 11); used by experiments/r154c-ten.sh |
+| `MT_BLOCK_RS` | mt-block | P | member | `3` | mt-block.cpp:486, mt-block.cpp:5096 | guesses taken back at the member: the head's auto count is at most rs - 1, and k = 2 while the program's table is empty (D.11); the head raises its own to 8 |
+| `MT_BLOCK_SELFTEST_UNSET` | mt-block | I | - |  | mt-block.cpp:16252 | the selftest's own check of mt_unsetenv |
 | `MT_BLOCK_SHARE_WEIGHTS` | mt-block | T | - |  | mt-block.cpp:298 | the lab's shared weights: a mapped file, which P-I22 and decision 200 keep out of a release; used by mt-block/suite/mem_head.py |
-| `MT_BLOCK_SHORTEN` | mt-block | R | - | `unset (on)` | mt-block.cpp:10951 | the shortened conversation (chain-spec 23.5); 0 a lab switch |
-| `MT_BLOCK_SPEC` | mt-block | X | - |  | mt-block.cpp:9936, mt-block.cpp:9937 | the old guesser (a draft model); the guesser is MTP only (decision 103). Proposal: remove it in plan 08's cleanup |
-| `MT_BLOCK_SPEC_RULE` | mt-block | X | - |  | mt-block.cpp:10957 | the old guesser's rule (round 151); dead with MT_BLOCK_SPEC |
-| `MT_BLOCK_STATUS_OUT` | mt-block | P | head-serve | `{status_file}` | mt-block.cpp:9720 | the head's status lines (block-layer-spec 9b): WRITING, PAUSED, RESUMED, ENDED, REFUSED |
-| `MT_BLOCK_STEP_IDLE_S` | mt-block | T | - |  | mt-block.cpp:5777 | a step's idle time shortened; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TAIL` | mt-block | R | - | `unset (the open's tail)` | mt-block.cpp:9581, mt-block.cpp:9596 | the model's tail on the asking device (decision 101; chain-spec 20.2); head-serve's `open` carries no tail, so it comes from here (difference D11); since the engine 0.1.41 (P35 part 3, 27 Nov) its open carries the tail, so the profile gives none (D11 closed); the fallback is used by mt-block/suite/test_child_contract.py |
-| `MT_BLOCK_TEST_ANSWER_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:6060 | a test switch of HS3.3c2's cases (round 777, v2.202, block-layer-spec 8q, BYE-I1), read by a member: MS[:N[:K]] holds the N-th joined session's answers (0: every session) from its K-th step by MS ms (1 to 600,000), or MS:N:pK (round 917, v2.228, 8q HS3.3e2d (8) (ii); K 1 or more) only its answer to that session's K-th message of more than 8 rows; a malformed value said on stderr and not used; so that a member's answer reaches a session the head has parked after its BYE, or a later turn's prompt meets his op; used by mt-block/suite/test_exams.py SX25i (tests owed 272; its ten passes, 279), SX41n (3000:2:p2) and SX41q (3000:2:p1) |
-| `MT_BLOCK_TEST_BACKDATE` | mt-block | T | - |  | mt-block.cpp:9456 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_BAD_VOTE_SIG` | mt-block | T | - |  | mt-block.cpp:5792 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_BEACON` | mt-block | T | - |  | mt-block.cpp:3262, mt-block.cpp:3306 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_BOOTID` | mt-block | T | - |  | mt-block.cpp:3283 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_BUFS` | mt-block | T | - |  | mt-block.cpp:415 | a test switch of round 913b (v2.226, block-layer-spec 7 (b) (29), (30), HR-I9), read once by a head: 1 lists in the head's log only (stderr; never an event, nothing to the program) its dry run's figures by context (compute and state bytes by buffer type, output bytes) and, when its contexts are made, at ready, at each answer's end and at a decoy's end, each context's buffers by owner (the context, compute, state or output, llama.cpp's buffer name, base and size), through llama_mt_context_buffers, the hook of round 913b's llama.dll; any other value or unset: nothing; it changes no context, event, answer or line but the listing's own; used by mt-block/suite/test_head_serve.py (HS25e) and experiments\r913b-lstall.py |
-| `MT_BLOCK_TEST_C4_P` | mt-block | T | - |  | mt-block.cpp:11378 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_CLOCK_MS` | mt-block | T | - |  | mt-block.cpp:3279 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_CONV` | mt-block | T | - |  | mt-block.cpp:9971 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_CONV_SELF` | mt-block | T | - |  | mt-block.cpp:12483 | a test switch of HS3.3b (round 762, block-layer-spec 8q): with MT_BLOCK_TEST_HPARK_SELF=1, head-serve's conversation object out and a fresh one live in each WAITING, then his back (without HPARK_SELF: ignored, said once); used by mt-block/suite/test_exams.py |
-| `MT_BLOCK_TEST_CONV_SELF_MS` | mt-block | T | - |  | mt-block.cpp:12484 | a test switch of HS3.3b (round 762): how long the fresh object is held live, 0 to 60,000 ms, the lock free; used by mt-block/suite/test_exams.py |
-| `MT_BLOCK_TEST_DAYS_LEFT` | mt-block | T | - |  | mt-block.cpp:3945 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_DECOY` | mt-block | T | - |  | mt-block.cpp:12670 (v2.205; 11806 at v2.201) | a test switch of HS3.3c1 (round 767, v2.195, block-layer-spec 8q (7)): 1 forces one decoy between his turns in head-serve, run on its own thread in his pauses (its two turns from MT_BLOCK_EXAM_SEED_FILE, their draw seeded by MT_BLOCK_EXAM_SEED when it is set; its log and record under MT_BLOCK_EVIDENCE_DIR's `decoys\<id>\`; not run, said once, without either or with the writer on); since v2.203 (round 779, 8q HS3.3c3a) its gate reads MT_BLOCK_OFFER, MT_BLOCK_TEST_GATE_FREE_MB and MT_BLOCK_TEST_TIME_S at every decoy edge; unset, v2.205 starts no decoy and runs no gate; used by mt-block/suite/test_exams.py (SX15e-SX15g, SX25e-SX25i, SX28a-SX28c, SX44a-SX44f, SX18a, SX22a) |
-| `MT_BLOCK_TEST_DIAL_DELAY_S` | mt-block | T | - |  | mt-block.cpp:5061 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_DUMP_ROWS` | mt-block | T | - |  | mt-block.cpp:5237, mt-block.cpp:6056 | a test switch: every output's rows appended to the file it names (SK1), and since round 917 (v2.228, 8q HS3.3e2d (8) (iv)) a star session's answers too, as the ring's; used by mt-block/suite/run_suite.py and mt-block/suite/test_exams.py (SX13a) |
-| `MT_BLOCK_TEST_FAKE_OK` | mt-block | T | - |  | mt-block.cpp:6669 | a test switch; used by experiments/r04-2-suite-fake.ps1 |
-| `MT_BLOCK_TEST_FALLBACK` | mt-block | T | - |  | mt-block.cpp:11169 | a test switch of write-correct-spec 10.13 (round 951, v2.230; PL-F2's test): K (a whole number, 1 or more) makes the FALLBACK fall due at the first resolved step from step K on that had a mismatch while a later step was in flight, with its copy, whatever the window says; one line at the head's start "PIPE: MT_BLOCK_TEST_FALLBACK=K (a test switch): ..." and one at its step "PIPE: FALLBACK forced at step <k> (MT_BLOCK_TEST_FALLBACK=K, a test switch): ..."; FALLBACK's own line then reads "FALLBACK forced by MT_BLOCK_TEST_FALLBACK (a test switch): ..."; any other value said once and unused; used by mt-block/suite/test_pipe_head.py (FB4) |
-| `MT_BLOCK_TEST_FLAP_S` | mt-block | T | - |  | mt-block.cpp:7314 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_FORGE` | mt-block | T | - |  | mt-block.cpp:6666 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_FREE_MB` | mt-block | T | - |  | mt-block.cpp:4226, mt-block.cpp:9844 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_GATE_FREE_MB` | mt-block | T | - |  | mt-block.cpp:12709 | a test switch of HS3.3c3a (round 779, v2.203, block-layer-spec 8q HS3.3c3a (7) (a)), read by head-serve's decoy gate alone: the free memory in MB it takes in place of the device's (hs-o3-design 3.4 (4): 3,072 MB kept plus his copy; MT_BLOCK_TEST_FREE_MB stays the start check's), reached only under MT_BLOCK_TEST_DECOY=1; used by mt-block/suite/test_exams.py SX18a |
-| `MT_BLOCK_TEST_HEAD_DECODE_FAIL` | mt-block | T | - |  | mt-block.cpp:10363 | a test switch (round 463, block-layer-spec 7, HD-I2): the head's N-th own decode fails; used by mt-block/suite/test_head_fatal.py |
-| `MT_BLOCK_TEST_HELLO_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:5839 | a test switch of HS3.3c3a's cases (round 779, v2.203, block-layer-spec 8q HS3.3c3a (7) (g)), read by a member: MS[:N] holds its HELLO_OK to its N-th joined session (0: every session) by MS ms (MT_BLOCK_TEST_ANSWER_DELAY_MS's parse with no third field; a malformed value said on stderr and not used), so that his op meets a decoy in JOINING; used by mt-block/suite/test_exams.py SX22a |
-| `MT_BLOCK_TEST_HPARK_FAIL` | mt-block | T | - |  | mt-block.cpp:12481 | a test switch of HPARK (round 694, block-layer-spec 8q): 1 his set-back fails, 3 the save refused; 2 (round 768, v2.196, 8q HS3.3c2) the decoy's own set-back fails at its wake: the decoy CLOSED "its HPARK back failed", his HPARK out and back reading it as 0, his conversation on; used by mt-block/suite/test_exams.py (SX25b, SX25c, SX25e) |
-| `MT_BLOCK_TEST_HPARK_SELF` | mt-block | T | - |  | mt-block.cpp:12480 | a test switch of HPARK (round 694, 8q, HS3.3a): HPARK with an empty decoy in each WAITING; used by mt-block/suite/test_exams.py |
-| `MT_BLOCK_TEST_ID` | mt-block | T | - |  | mt-block.cpp:4913, mt-block.cpp:5793 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_JD` | mt-block | T | - |  | mt-block.cpp:3922 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_KEEP_FAIL` | mt-block | T | - |  | mt-block.cpp:13059 | a test switch of HS3.3e2c (round 886, v2.220, block-layer-spec 8q HS3.3e2c (3)), read at a decoy's prompt's abandon (its first prompt's, and since round 917, v2.228, 8q HS3.3e2d, a later turn's prompt's): 1 forces the room's refusal of the kept rows, 2 the lock's; any other value is said once in the decoy's log and unused; the decoy's log then reads "its catch-up's rows not kept: the room (or: the lock) (MT_BLOCK_TEST_KEEP_FAIL=N, a test switch)", its end line "no T_PARK: BYE to <n> sessions, its catch-up's rows not kept (...)" and the record's end "CLOSED: its catch-up's rows not kept at its prompt's end (...)" (a later turn's: "at its turn prompt's end"); his log's count line "EXAM DECOY: N prompts' catch-up rows not kept (the room a, the lock b)"; used by mt-block/suite/test_exams.py (SX18c, SX18d; a later turn's in SX18e) |
-| `MT_BLOCK_TEST_LEAK` | mt-block | T | - |  | mt-block.cpp:6363 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_LINE_JOIN_KB` | mt-block | T | - |  | mt-block.cpp:5674 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_LOG_BOUND_MB` | mt-block | T | - |  | mt-block.cpp:5245 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_LOG_CHAIN` | mt-block | T | - |  | mt-block.cpp:5236 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_LOOPBACK_NET` | mt-block | T | - |  | mt-block.cpp:2196 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_METER_S` | mt-block | T | - |  | mt-block.cpp:7059 | a test switch of HS3.3d1 (round 832, v2.208, 8q HS3.3d1): the node reader asks `meter` every N seconds (1 to 3,600) instead of 60; a bad value said once, 60 used; used by mt-block/suite/test_exams.py (SX47c) |
-| `MT_BLOCK_TEST_MONO_MS` | mt-block | T | - |  | mt-block.cpp:3282 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_NEXT` | mt-block | T | - |  | mt-block.cpp:3863 | a test switch; used by mt-block/patches/r04-6b-headstart.py |
-| `MT_BLOCK_TEST_NONDET` | mt-block | T | - |  | mt-block.cpp:4724 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_NOTICE_S` | mt-block | T | - |  | mt-block.cpp:3334 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_NOWIPE_OK` | mt-block | T | - |  | mt-block.cpp:6353 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_NO_LINE` | mt-block | T | - |  | mt-block.cpp:2786 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_NO_NOTICE` | mt-block | T | - |  | mt-block.cpp:6665 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_NO_VOTE_SIG` | mt-block | T | - |  | mt-block.cpp:5791 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_NO_WIT` | mt-block | T | - |  | mt-block.cpp:5835 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_OWN_FAIL` | mt-block | T | - |  | mt-block.cpp:4725 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_OWN_HOLD` | mt-block | T | - |  | mt-block.cpp:4693 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_OWN_ONE` | mt-block | T | - |  | mt-block.cpp:9568 | a test switch of round 835 (v2.212, block-layer-spec 8r): 1 runs the device's own run in one context (OWN1-I1: no front, block or heads call in a step); 0 or unset, the three contexts; refused with MTP, SPEC, head-serve, JOURNAL and RESUME; used by mt-block/suite/test_own_one.py and experiments\r839-own-arms.py, r843-own-arms.py |
-| `MT_BLOCK_TEST_PAGING` | mt-block | T | - |  | mt-block.cpp:3959 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_PROMPT_HOLD_MS` | mt-block | T | - |  | mt-block.cpp:13571 | a test switch of HS3.3e1 (round 842, block-layer-spec 8q HS3.3e1) and HS3.3e2d (round 917, v2.228, 8q HS3.3e2d (8) (i)): N[:K], a decoy's turn K's prompt (K 1 to 99; 1, its first, by default) waits N ms (1 to 600,000) before the hand-over's read, so his op meets it; any other value said once in the decoy's log, not used; read by a decoy's prompts only; used by mt-block/suite/test_exams.py (SX41a-SX41f; N:2 in SX41i, SX41p and SX46h) |
-| `MT_BLOCK_TEST_PV` | mt-block | T | - |  | mt-block.cpp:760 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_RAISE_FREE_MB` | mt-block | T | - |  | mt-block.cpp:4227 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_READ_KBS` | mt-block | T | - |  | mt-block.cpp:1897 | a test switch of HS3.3d1 (round 832, v2.208, block-layer-spec 8q HS3.3d1 (g)): K[:N] makes a member read the step stream at K KB a second (N a joined session's order, 0 every one), its receive buffer 64 KB; a bad value said once, unused; unset, nothing changes; used by mt-block/suite/test_exams.py (SX47a) |
-| `MT_BLOCK_TEST_REC_MAX` | mt-block | T | - |  | mt-block.cpp:9707 | a test switch (round 481, block-layer-spec 7z, HS-O2 (2a), HS-I34): an answer's record's bound in bytes below 64 KiB; used by mt-block/suite/test_restart.py |
-| `MT_BLOCK_TEST_RESTART_PENDING` | mt-block | T | - |  | mt-block.cpp:2766 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_ROOM_FAIL` | mt-block | T | - |  | mt-block.cpp:6247 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_SAYS_REFUSED` | mt-block | T | - |  | mt-block.cpp:4907 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_SEEN_DAYS` | mt-block | T | - |  | mt-block.cpp:2701 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_SERVED_MB` | mt-block | T | - |  | mt-block.cpp:6205 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_SERVE_FAULTS` | mt-block | T | - |  | mt-block.cpp:14623 | a test switch; used by mt-block/suite/test_head_serve.py |
-| `MT_BLOCK_TEST_SHUTDOWN` | mt-block | T | - |  | mt-block.cpp:5343, mt-block.cpp:6088 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_SKIP_ENDC` | mt-block | T | - |  | mt-block.cpp:9457 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_SLOT_MISMATCH` | mt-block | T | - |  | mt-block.cpp:12883 (v2.205; 11917 at v2.201) | a test switch of HS3.3c2's D_FINISHING (round 770, v2.197, block-layer-spec 8q (5), FIN-I3): 1 changes one value of the front's rows computed again at a decoy's slot, so the byte compare with the rows sent differs and the decoy is CLOSED "slot mismatch"; used by mt-block/suite/test_exams.py SX25h (round 777: tests owed 277 done; its ten passes, 278) |
-| `MT_BLOCK_TEST_SPEEDS_MS` | mt-block | T | - |  | mt-block.cpp:11840 | a test switch: the period of head-serve's speeds.txt (the rule: 10 s; 100 ms at least); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_SQUEEZE` | mt-block | T | - |  | mt-block.cpp:3895 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_STALE_SEND` | mt-block | T | - |  | mt-block.cpp:5238 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_STEP_GAP_MS` | mt-block | T | - |  | mt-block.cpp:13567 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_T1_MS` | mt-block | T | - |  | mt-block.cpp:4906 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_TIME_S` | mt-block | T | - |  | mt-block.cpp:10074, mt-block.cpp:12683 | a test switch of HS3.3c3a and HS3.3c3b1 (rounds 779 and 782, v2.203 and v2.204, block-layer-spec 8q; hs-o3-design 7's _TIME_S), read by a head: the engine's close of a waiting head (program-spec AS-E2's 600 s) taken as N s, a number from 21 to 86,400 (else 600, said once in a decoy's log): the decoy's gate closes with under 20 s of it left (hs-o3-design 3.4 (5)), and his figures count a pause his close ends at N less 5 s or later as close600; used by mt-block/suite/test_exams.py SX44f and SX45d |
-| `MT_BLOCK_TEST_TWO_WIT` | mt-block | T | - |  | mt-block.cpp:5810 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_UPLINK_KBIT` | mt-block | T | - |  | mt-block.cpp:9630, mt-block.cpp:11080 | a test switch; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TEST_WIT_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:5945 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_WIT_NO_VS` | mt-block | T | - |  | mt-block.cpp:5835 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TEST_WREC_OUT` | mt-block | T | - |  | mt-block.cpp:3297 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
-| `MT_BLOCK_TIER` | mt-block | W | - |  | mt-block.cpp:9678, mt-block.cpp:10005 | a speed tier: stage B (program-spec 9.1b); head-serve removes it |
-| `MT_BLOCK_TIERS` | mt-block | W | - |  | mt-block.cpp:10006 | the tiers' table: stage B |
-| `MT_BLOCK_TOKENS` | mt-block | T | - |  | mt-block.cpp:12427, mt-block.cpp:14539 | M251's; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TRUST` | mt-block | P | head-serve | `{data}/D/trust.txt` | mt-block.cpp:10345 | the head's memory of members (I22: the installed program gives its place); read by mt-node's --dir-trust |
-| `MT_BLOCK_TURNS_FILE` | mt-block | T | - |  | mt-block.cpp:10281, mt-block.cpp:14567 | the lab's turns (chain-spec 19.4); SC-1 sends the whole conversation as its prompt; head-serve refuses it; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_TURN_GAP_MS` | mt-block | T | - |  | mt-block.cpp:10280, mt-block.cpp:14570 | the lab's gaps between turns; head-serve refuses it; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_UNAVAILABLE_MS` | mt-block | W | - |  | mt-block.cpp:11098 | a named parameter that plan 04.12's numbers set |
-| `MT_BLOCK_UNITS_FILE` | mt-block | P | member, head-serve | `{data}/D/units.txt` | mt-block.cpp:2100 | the release's units templates (units-spec 8d; directory-spec 14.1), the file the engine writes for mt-node: a member's card names its run by MODELHEX and its slices count from S0; head-serve takes the line of the open's `modelhex` (E.17 (a), round 480, HS-I30) |
-| `MT_BLOCK_UNITS_MODEL` | mt-block | O | member | `{modelhex}` | mt-block.cpp:2102, mt-block.cpp:9611 | the member's run's model (E.17 (a)); head-serve's is set from its open's `modelhex` (round 480), so the profile gives head-serve none |
-| `MT_BLOCK_UNIT_LAYERS` | mt-block | T | - |  | mt-block.cpp:2099 | the unit's layers overridden; used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_UPLINK_MBPS` | mt-block | W | - |  | mt-block.cpp:9629, mt-block.cpp:11079 | the chooser's uplink (the owner's up_kbit later); waits with the chooser |
-| `MT_BLOCK_V1` | mt-block | T | - |  | mt-block.cpp:687 | MTB1 heads (plan 06.4); used by mt-block/suite/run_suite.py |
-| `MT_BLOCK_VERBOSE` | mt-block | T | - |  | mt-block.cpp:6104 | more lines in the log; used by mt-block/suite/test_head_serve.py |
-| `MT_BLOCK_VERIFY_KEEP_GB` | mt-block | T | - |  | mt-block.cpp:17193 | exam-verify's RAM kept free (8 GB); exam-verify is not a child of the engine today; used by mt-block/patches/r06-7-evidence.py |
-| `MT_BLOCK_VERIFY_MSG_S` | mt-block | T | - |  | mt-block.cpp:17220 | exam-verify's deadline; used by mt-block/patches/r06-7-evidence.py |
-| `MT_BLOCK_VERIFY_START_S` | mt-block | T | - |  | mt-block.cpp:17203 | exam-verify's start; used by mt-block/patches/r06-7-evidence.py |
-| `MT_BLOCK_WAIT_S` | mt-block | R | - | `unset` | mt-block.cpp:10666 | a join's wait (plan 05.4 A3); since round 450 also the start's wait for a card within the reach (chain-spec 19.3c) |
-| `MT_BLOCK_WANT` | mt-block | R | - | `unset (2)` | mt-block.cpp:9625, mt-block.cpp:10012 | the live members a block wanted |
-| `MT_BLOCK_WIT_DIR` | mt-block | P | member | `{data}/D/wit` | mt-block.cpp:3296 | the member's witness lock files (hs-o3-design 11.4: owner-only, a day's life; block-layer-spec 8p); the engine makes D/wit before the member starts (program-spec 81.1); round 579 |
-| `MT_BLOCK_WRITER` | mt-block | X | - |  | mt-block.cpp:9583, mt-block.cpp:9674 | the writer, removed from the network (decision 105); head-serve refuses it. Proposal: plan 08's cleanup removes the writer and its six switches |
-| `MT_BLOCK_WRITER_B` | mt-block | X | - |  | mt-block.cpp:9888, mt-block.cpp:9941 | the writer's (decision 105) |
-| `MT_BLOCK_WRITER_FLIP` | mt-block | X | - |  | mt-block.cpp:11179 | the writer's test switch (decision 105) |
-| `MT_BLOCK_WRITER_LEAD` | mt-block | X | - |  | mt-block.cpp:9945 | the writer's (decision 105) |
-| `MT_BLOCK_WRITER_NGL` | mt-block | X | - |  | mt-block.cpp:8464 | the writer's (decision 105) |
-| `MT_BLOCK_WRITER_WAIT_MS` | mt-block | X | - |  | mt-block.cpp:11177 | the writer's (decision 105) |
-| `MT_BLOCK_XTOL` | mt-block | T | - |  | mt-block.cpp:9979 | a comparison tolerance; used by experiments/r191-mac-v2.sh |
-| `MT_BLOCK_ZERO_AUDIT` | mt-block | T | - |  | mt-block.cpp:4633, mt-block.cpp:4642 | the zeroing audited; used by mt-block/suite/run_suite.py |
-| `DN_TEST_SECRET_LIB` | mt-node | T | - |  | mt-id.h:109 | mt-id.h's test switch (KR6); used by mt-block/test/test_keyring.sh |
-| `DN_TEST_TPM_SOCKET` | mt-node | T | - |  | mt-id.h:290 | mt-id.h's test switch of the TPM-sealed key file (P101; link-security-spec 9e.1, program-spec 102), Linux only: the TPM's commands go to the Unix socket it names in place of /dev/tpmrm0; no release sets it (P-I14); used by engine/test/test_tpm_linux.sh |
+| `MT_BLOCK_SHORTEN` | mt-block | R | - | `unset (on)` | mt-block.cpp:11737 | the shortened conversation (chain-spec 23.5); 0 a lab switch |
+| `MT_BLOCK_SPEC` | mt-block | X | - |  | mt-block.cpp:10692, mt-block.cpp:10693 | the old guesser (a draft model); the guesser is MTP only (decision 103). Proposal: remove it in plan 08's cleanup |
+| `MT_BLOCK_SPEC_RULE` | mt-block | X | - |  | mt-block.cpp:11744 | the old guesser's rule (round 151); dead with MT_BLOCK_SPEC |
+| `MT_BLOCK_STATUS_OUT` | mt-block | P | head-serve | `{status_file}` | mt-block.cpp:10476 | the head's status lines (block-layer-spec 9b): WRITING, PAUSED, RESUMED, ENDED, REFUSED |
+| `MT_BLOCK_STEP_IDLE_S` | mt-block | T | - |  | mt-block.cpp:5960 | a step's idle time shortened; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TAIL` | mt-block | R | - | `unset (the open's tail)` | mt-block.cpp:10337, mt-block.cpp:10352 | the model's tail on the asking device (decision 101; chain-spec 20.2); head-serve's `open` carries no tail, so it comes from here (difference D11); since the engine 0.1.41 (P35 part 3, 27 Nov) its open carries the tail, so the profile gives none (D11 closed); the fallback is used by mt-block/suite/test_child_contract.py |
+| `MT_BLOCK_TEST_ANSWER_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:6282 | a test switch of HS3.3c2's cases (round 777, v2.202, block-layer-spec 8q, BYE-I1), read by a member: MS[:N[:K]] holds the N-th joined session's answers (0: every session) from its K-th step by MS ms (1 to 600,000), or MS:N:pK (round 917, v2.228, 8q HS3.3e2d (8) (ii); K 1 or more) only its answer to that session's K-th message of more than 8 rows; a malformed value said on stderr and not used; so that a member's answer reaches a session the head has parked after its BYE, or a later turn's prompt meets his op; used by mt-block/suite/test_exams.py SX25i (tests owed 272; its ten passes, 279), SX41n (3000:2:p2) and SX41q (3000:2:p1) |
+| `MT_BLOCK_TEST_BACKDATE` | mt-block | T | - |  | mt-block.cpp:10212 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_BAD_COUNT` | mt-block | T | - |  | mt-wc.h:302 | a test switch (named in the code; round 968, v2.237; block-layer-spec 8l): 1 makes every count's signature wrong; read only where the counts are on (MT_BLOCK_ECONOMY); used by mt-block/suite/test_wc.py |
+| `MT_BLOCK_TEST_BAD_VOTE_SIG` | mt-block | T | - |  | mt-block.cpp:5983 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_BEACON` | mt-block | T | - |  | mt-block.cpp:3385, mt-block.cpp:3429 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_BOOTID` | mt-block | T | - |  | mt-block.cpp:3406 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_BUFS` | mt-block | T | - |  | mt-block.cpp:451 | a test switch of round 913b (v2.226, block-layer-spec 7 (b) (29), (30), HR-I9), read once by a head: 1 lists in the head's log only (stderr; never an event, nothing to the program) its dry run's figures by context (compute and state bytes by buffer type, output bytes) and, when its contexts are made, at ready, at each answer's end and at a decoy's end, each context's buffers by owner (the context, compute, state or output, llama.cpp's buffer name, base and size), through llama_mt_context_buffers, the hook of round 913b's llama.dll; any other value or unset: nothing; it changes no context, event, answer or line but the listing's own; used by mt-block/suite/test_head_serve.py (HS25e) and experiments\r913b-lstall.py |
+| `MT_BLOCK_TEST_C4_P` | mt-block | T | - |  | mt-block.cpp:12185 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_CLOCK_MS` | mt-block | T | - |  | mt-block.cpp:3402 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_CONV` | mt-block | T | - |  | mt-block.cpp:10727 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_CONV_SELF` | mt-block | T | - |  | mt-block.cpp:13293 | a test switch of HS3.3b (round 762, block-layer-spec 8q): with MT_BLOCK_TEST_HPARK_SELF=1, head-serve's conversation object out and a fresh one live in each WAITING, then his back (without HPARK_SELF: ignored, said once); used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_TEST_CONV_SELF_MS` | mt-block | T | - |  | mt-block.cpp:13294 | a test switch of HS3.3b (round 762): how long the fresh object is held live, 0 to 60,000 ms, the lock free; used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_TEST_DAYS_LEFT` | mt-block | T | - |  | mt-block.cpp:4073 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_DECOY` | mt-block | T | - |  | mt-block.cpp:13504 (v2.205; 11806 at v2.201) | a test switch of HS3.3c1 (round 767, v2.195, block-layer-spec 8q (7)): 1 forces one decoy between his turns in head-serve, run on its own thread in his pauses (its two turns from MT_BLOCK_EXAM_SEED_FILE, their draw seeded by MT_BLOCK_EXAM_SEED when it is set; its log and record under MT_BLOCK_EVIDENCE_DIR's `decoys\<id>\`; not run, said once, without either or with the writer on); since v2.203 (round 779, 8q HS3.3c3a) its gate reads MT_BLOCK_OFFER, MT_BLOCK_TEST_GATE_FREE_MB and MT_BLOCK_TEST_TIME_S at every decoy edge; unset, v2.205 starts no decoy and runs no gate; used by mt-block/suite/test_exams.py (SX15e-SX15g, SX25e-SX25i, SX28a-SX28c, SX44a-SX44f, SX18a, SX22a) |
+| `MT_BLOCK_TEST_DFIN_REFUSE` | mt-block | T | - |  | mt-block.cpp:13934 | a test switch (named in the code; round 966, v2.236; block-layer-spec 8q HS3.3e2f (5)): 1 refuses D_FINISHING's HPARK out, nothing touched; used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_TEST_DIAL_DELAY_S` | mt-block | T | - |  | mt-block.cpp:5227 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_DUMP_ROWS` | mt-block | T | - |  | mt-block.cpp:5403, mt-block.cpp:6278 | a test switch: every output's rows appended to the file it names (SK1), and since round 917 (v2.228, 8q HS3.3e2d (8) (iv)) a star session's answers too, as the ring's; used by mt-block/suite/run_suite.py and mt-block/suite/test_exams.py (SX13a) |
+| `MT_BLOCK_TEST_FAKE_OK` | mt-block | T | - |  | mt-block.cpp:6909 | a test switch; used by experiments/r04-2-suite-fake.ps1 |
+| `MT_BLOCK_TEST_FALLBACK` | mt-block | T | - |  | mt-block.cpp:11961 | a test switch of write-correct-spec 10.13 (round 951, v2.230; PL-F2's test): K (a whole number, 1 or more) makes the FALLBACK fall due at the first resolved step from step K on that had a mismatch while a later step was in flight, with its copy, whatever the window says; one line at the head's start "PIPE: MT_BLOCK_TEST_FALLBACK=K (a test switch): ..." and one at its step "PIPE: FALLBACK forced at step <k> (MT_BLOCK_TEST_FALLBACK=K, a test switch): ..."; FALLBACK's own line then reads "FALLBACK forced by MT_BLOCK_TEST_FALLBACK (a test switch): ..."; any other value said once and unused; used by mt-block/suite/test_pipe_head.py (FB4) |
+| `MT_BLOCK_TEST_FLAP_S` | mt-block | T | - |  | mt-block.cpp:7955 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_FORGE` | mt-block | T | - |  | mt-block.cpp:6906 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_FREE_MB` | mt-block | T | - |  | mt-block.cpp:4354, mt-block.cpp:10600 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_GATE_FREE_MB` | mt-block | T | - |  | mt-block.cpp:13543 | a test switch of HS3.3c3a (round 779, v2.203, block-layer-spec 8q HS3.3c3a (7) (a)), read by head-serve's decoy gate alone: the free memory in MB it takes in place of the device's (hs-o3-design 3.4 (4): 3,072 MB kept plus his copy; MT_BLOCK_TEST_FREE_MB stays the start check's), reached only under MT_BLOCK_TEST_DECOY=1; used by mt-block/suite/test_exams.py SX18a |
+| `MT_BLOCK_TEST_HEAD_DECODE_FAIL` | mt-block | T | - |  | mt-block.cpp:11140 | a test switch (round 463, block-layer-spec 7, HD-I2): the head's N-th own decode fails; used by mt-block/suite/test_head_fatal.py |
+| `MT_BLOCK_TEST_HELLO_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:6031 | a test switch of HS3.3c3a's cases (round 779, v2.203, block-layer-spec 8q HS3.3c3a (7) (g)), read by a member: MS[:N] holds its HELLO_OK to its N-th joined session (0: every session) by MS ms (MT_BLOCK_TEST_ANSWER_DELAY_MS's parse with no third field; a malformed value said on stderr and not used), so that his op meets a decoy in JOINING; used by mt-block/suite/test_exams.py SX22a |
+| `MT_BLOCK_TEST_HPARK_FAIL` | mt-block | T | - |  | mt-block.cpp:13291 | a test switch of HPARK (round 694, block-layer-spec 8q): 1 his set-back fails, 3 the save refused; 2 (round 768, v2.196, 8q HS3.3c2) the decoy's own set-back fails at its wake: the decoy CLOSED "its HPARK back failed", his HPARK out and back reading it as 0, his conversation on; used by mt-block/suite/test_exams.py (SX25b, SX25c, SX25e) |
+| `MT_BLOCK_TEST_HPARK_SELF` | mt-block | T | - |  | mt-block.cpp:13290 | a test switch of HPARK (round 694, 8q, HS3.3a): HPARK with an empty decoy in each WAITING; used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_TEST_ID` | mt-block | T | - |  | mt-block.cpp:5079, mt-block.cpp:5984 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_JD` | mt-block | T | - |  | mt-block.cpp:4050 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_KEEP_FAIL` | mt-block | T | - |  | mt-block.cpp:13914 | a test switch of HS3.3e2c (round 886, v2.220, block-layer-spec 8q HS3.3e2c (3)), read at a decoy's prompt's abandon (its first prompt's, and since round 917, v2.228, 8q HS3.3e2d, a later turn's prompt's): 1 forces the room's refusal of the kept rows, 2 the lock's; any other value is said once in the decoy's log and unused; the decoy's log then reads "its catch-up's rows not kept: the room (or: the lock) (MT_BLOCK_TEST_KEEP_FAIL=N, a test switch)", its end line "no T_PARK: BYE to <n> sessions, its catch-up's rows not kept (...)" and the record's end "CLOSED: its catch-up's rows not kept at its prompt's end (...)" (a later turn's: "at its turn prompt's end"); his log's count line "EXAM DECOY: N prompts' catch-up rows not kept (the room a, the lock b)"; used by mt-block/suite/test_exams.py (SX18c, SX18d; a later turn's in SX18e) |
+| `MT_BLOCK_TEST_LEAK` | mt-block | T | - |  | mt-block.cpp:6594 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_LINE_JOIN_KB` | mt-block | T | - |  | mt-block.cpp:5840 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_LOG_BOUND_MB` | mt-block | T | - |  | mt-block.cpp:5411 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_LOG_CHAIN` | mt-block | T | - |  | mt-block.cpp:5402 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_LOOPBACK_NET` | mt-block | T | - |  | mt-block.cpp:2239 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_METER_S` | mt-block | T | - |  | mt-block.cpp:7652 | a test switch of HS3.3d1 (round 832, v2.208, 8q HS3.3d1): the node reader asks `meter` every N seconds (1 to 3,600) instead of 60; a bad value said once, 60 used; used by mt-block/suite/test_exams.py (SX47c) |
+| `MT_BLOCK_TEST_MONO_MS` | mt-block | T | - |  | mt-block.cpp:3405 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_NEXT` | mt-block | T | - |  | mt-block.cpp:3991 | a test switch; used by mt-block/patches/r04-6b-headstart.py |
+| `MT_BLOCK_TEST_NONDET` | mt-block | T | - |  | mt-block.cpp:4884 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_NOTICE_S` | mt-block | T | - |  | mt-block.cpp:3462 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_NOWIPE_OK` | mt-block | T | - |  | mt-block.cpp:6577 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_NOWIPE_OWN` | mt-block | T | - |  | mt-block.cpp:6578 | a test switch (named in the code; round 964, v2.235; block-layer-spec 8s): 1 stands for a card backend that cannot wipe (the lab has none), so the member serves its own key and MT_BLOCK_OWN_KEYS' keys alone; used by mt-block/suite/test_public.py |
+| `MT_BLOCK_TEST_NO_COUNT` | mt-block | T | - |  | mt-wc.h:307 | a test switch (named in the code; round 968, v2.237; block-layer-spec 8l): N sends no count after the N-th answered step; used by mt-block/suite/test_wc.py |
+| `MT_BLOCK_TEST_NO_LINE` | mt-block | T | - |  | mt-block.cpp:2906 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_NO_NOTICE` | mt-block | T | - |  | mt-block.cpp:6905 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_NO_VOTE_SIG` | mt-block | T | - |  | mt-block.cpp:5982 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_NO_WIT` | mt-block | T | - |  | mt-block.cpp:6026 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_OWN_FAIL` | mt-block | T | - |  | mt-block.cpp:4885 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_OWN_HOLD` | mt-block | T | - |  | mt-block.cpp:4853 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_OWN_ONE` | mt-block | T | - |  | mt-block.cpp:10324 | a test switch of round 835 (v2.212, block-layer-spec 8r): 1 runs the device's own run in one context (OWN1-I1: no front, block or heads call in a step); 0 or unset, the three contexts; refused with MTP, SPEC, head-serve, JOURNAL and RESUME; used by mt-block/suite/test_own_one.py and experiments\r839-own-arms.py, r843-own-arms.py |
+| `MT_BLOCK_TEST_PAGING` | mt-block | T | - |  | mt-block.cpp:4087 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_PROMPT_HOLD_MS` | mt-block | T | - |  | mt-block.cpp:14533 | a test switch of HS3.3e1 (round 842, block-layer-spec 8q HS3.3e1) and HS3.3e2d (round 917, v2.228, 8q HS3.3e2d (8) (i)): N[:K], a decoy's turn K's prompt (K 1 to 99; 1, its first, by default) waits N ms (1 to 600,000) before the hand-over's read, so his op meets it; any other value said once in the decoy's log, not used; read by a decoy's prompts only; used by mt-block/suite/test_exams.py (SX41a-SX41f; N:2 in SX41i, SX41p and SX46h) |
+| `MT_BLOCK_TEST_PV` | mt-block | T | - |  | mt-block.cpp:801 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_RAISE_FREE_MB` | mt-block | T | - |  | mt-block.cpp:4355 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_READ_KBS` | mt-block | T | - |  | mt-block.cpp:1940 | a test switch of HS3.3d1 (round 832, v2.208, block-layer-spec 8q HS3.3d1 (g)): K[:N] makes a member read the step stream at K KB a second (N a joined session's order, 0 every one), its receive buffer 64 KB; a bad value said once, unused; unset, nothing changes; used by mt-block/suite/test_exams.py (SX47a) |
+| `MT_BLOCK_TEST_REC_MAX` | mt-block | T | - |  | mt-block.cpp:10463 | a test switch (round 481, block-layer-spec 7z, HS-O2 (2a), HS-I34): an answer's record's bound in bytes below 64 KiB; used by mt-block/suite/test_restart.py |
+| `MT_BLOCK_TEST_RESTART_PENDING` | mt-block | T | - |  | mt-block.cpp:2886 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_ROOM_FAIL` | mt-block | T | - |  | mt-block.cpp:6471 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_SAYS_REFUSED` | mt-block | T | - |  | mt-block.cpp:5073 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_SEEN_DAYS` | mt-block | T | - |  | mt-block.cpp:2821 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_SERVED_MB` | mt-block | T | - |  | mt-block.cpp:6429 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_SERVE_FAULTS` | mt-block | T | - |  | mt-block.cpp:15589 | a test switch; used by mt-block/suite/test_head_serve.py |
+| `MT_BLOCK_TEST_SHUTDOWN` | mt-block | T | - |  | mt-block.cpp:5509, mt-block.cpp:6311 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_SKIP_ENDC` | mt-block | T | - |  | mt-block.cpp:10213 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_SLOT_EST_MS` | mt-block | T | - |  | mt-block.cpp:14272, mt-block.cpp:14317 | a test switch (named in the code; round 966, v2.236; block-layer-spec 8q HS3.3e2e (4)): its W holds his pause's start while a slot waits, its E forces the estimate (the slot itself is not shortened); used by mt-block/suite/test_exams.py |
+| `MT_BLOCK_TEST_SLOT_MISMATCH` | mt-block | T | - |  | mt-block.cpp:13725 (v2.205; 11917 at v2.201) | a test switch of HS3.3c2's D_FINISHING (round 770, v2.197, block-layer-spec 8q (5), FIN-I3): 1 changes one value of the front's rows computed again at a decoy's slot, so the byte compare with the rows sent differs and the decoy is CLOSED "slot mismatch"; used by mt-block/suite/test_exams.py SX25h (round 777: tests owed 277 done; its ten passes, 278) |
+| `MT_BLOCK_TEST_SPEEDS_MS` | mt-block | T | - |  | mt-block.cpp:12647 | a test switch: the period of head-serve's speeds.txt (the rule: 10 s; 100 ms at least); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_SQUEEZE` | mt-block | T | - |  | mt-block.cpp:4023 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_STALE_SEND` | mt-block | T | - |  | mt-block.cpp:5404 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_STEP_GAP_MS` | mt-block | T | - |  | mt-block.cpp:14529 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_T1_MS` | mt-block | T | - |  | mt-block.cpp:5072 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_TIME_S` | mt-block | T | - |  | mt-block.cpp:10831, mt-block.cpp:13517 | a test switch of HS3.3c3a and HS3.3c3b1 (rounds 779 and 782, v2.203 and v2.204, block-layer-spec 8q; hs-o3-design 7's _TIME_S), read by a head: the engine's close of a waiting head (program-spec AS-E2's 600 s) taken as N s, a number from 21 to 86,400 (else 600, said once in a decoy's log): the decoy's gate closes with under 20 s of it left (hs-o3-design 3.4 (5)), and his figures count a pause his close ends at N less 5 s or later as close600; used by mt-block/suite/test_exams.py SX44f and SX45d |
+| `MT_BLOCK_TEST_TWO_WIT` | mt-block | T | - |  | mt-block.cpp:6001 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_UPLINK_KBIT` | mt-block | T | - |  | mt-block.cpp:10386, mt-block.cpp:11868 | a test switch; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TEST_WIT_DELAY_MS` | mt-block | T | - |  | mt-block.cpp:6144 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_WIT_NO_VS` | mt-block | T | - |  | mt-block.cpp:6026 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TEST_WREC_OUT` | mt-block | T | - |  | mt-block.cpp:3420 | a test switch of HS-O3's exams (rounds 673-681; hs-o3-design 7); used by mt-block/suite |
+| `MT_BLOCK_TIER` | mt-block | W | - |  | mt-block.cpp:10434, mt-block.cpp:10761 | a speed tier: stage B (program-spec 9.1b); head-serve removes it |
+| `MT_BLOCK_TIERS` | mt-block | W | - |  | mt-block.cpp:10762 | the tiers' table: stage B |
+| `MT_BLOCK_TOKENS` | mt-block | T | - |  | mt-block.cpp:13236, mt-block.cpp:15505 | M251's; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TRUST` | mt-block | P | head-serve | `{data}/D/trust.txt` | mt-block.cpp:11122 | the head's memory of members (I22: the installed program gives its place); read by mt-node's --dir-trust |
+| `MT_BLOCK_TURNS_FILE` | mt-block | T | - |  | mt-block.cpp:11057, mt-block.cpp:15533 | the lab's turns (chain-spec 19.4); SC-1 sends the whole conversation as its prompt; head-serve refuses it; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_TURN_GAP_MS` | mt-block | T | - |  | mt-block.cpp:11056, mt-block.cpp:15536 | the lab's gaps between turns; head-serve refuses it; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_UNAVAILABLE_MS` | mt-block | W | - |  | mt-block.cpp:11886 | a named parameter that plan 04.12's numbers set |
+| `MT_BLOCK_UNITS_FILE` | mt-block | P | member, head-serve | `{data}/D/units.txt` | mt-block.cpp:2143 | the release's units templates (units-spec 8d; directory-spec 14.1), the file the engine writes for mt-node: a member's card names its run by MODELHEX and its slices count from S0; head-serve takes the line of the open's `modelhex` (E.17 (a), round 480, HS-I30) |
+| `MT_BLOCK_UNITS_MODEL` | mt-block | O | member | `{modelhex}` | mt-block.cpp:2145, mt-block.cpp:10367 | the member's run's model (E.17 (a)); head-serve's is set from its open's `modelhex` (round 480), so the profile gives head-serve none |
+| `MT_BLOCK_UNIT_LAYERS` | mt-block | T | - |  | mt-block.cpp:2142 | the unit's layers overridden; used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_UPLINK_MBPS` | mt-block | W | - |  | mt-block.cpp:10385, mt-block.cpp:11867 | the chooser's uplink (the owner's up_kbit later); waits with the chooser |
+| `MT_BLOCK_V1` | mt-block | T | - |  | mt-block.cpp:728 | MTB1 heads (plan 06.4); used by mt-block/suite/run_suite.py |
+| `MT_BLOCK_VERBOSE` | mt-block | T | - |  | mt-block.cpp:6328 | more lines in the log; used by mt-block/suite/test_head_serve.py |
+| `MT_BLOCK_VERIFY_KEEP_GB` | mt-block | T | - |  | mt-block.cpp:18358 | exam-verify's RAM kept free (8 GB); exam-verify is not a child of the engine today; used by mt-block/patches/r06-7-evidence.py |
+| `MT_BLOCK_VERIFY_MSG_S` | mt-block | T | - |  | mt-block.cpp:18385 | exam-verify's deadline; used by mt-block/patches/r06-7-evidence.py |
+| `MT_BLOCK_VERIFY_START_S` | mt-block | T | - |  | mt-block.cpp:18368 | exam-verify's start; used by mt-block/patches/r06-7-evidence.py |
+| `MT_BLOCK_WAIT_S` | mt-block | R | - | `unset` | mt-block.cpp:11443 | a join's wait (plan 05.4 A3); since round 450 also the start's wait for a card within the reach (chain-spec 19.3c) |
+| `MT_BLOCK_WANT` | mt-block | R | - | `unset (2)` | mt-block.cpp:10381, mt-block.cpp:10769 | the live members a block wanted |
+| `MT_BLOCK_WIT_DIR` | mt-block | P | member | `{data}/D/wit` | mt-block.cpp:3419 | the member's witness lock files (hs-o3-design 11.4: owner-only, a day's life; block-layer-spec 8p); the engine makes D/wit before the member starts (program-spec 81.1); round 579 |
+| `MT_BLOCK_WRITER` | mt-block | X | - |  | mt-block.cpp:10339, mt-block.cpp:10430 | the writer, removed from the network (decision 105); head-serve refuses it. Proposal: plan 08's cleanup removes the writer and its six switches |
+| `MT_BLOCK_WRITER_B` | mt-block | X | - |  | mt-block.cpp:10644, mt-block.cpp:10697 | the writer's (decision 105) |
+| `MT_BLOCK_WRITER_FLIP` | mt-block | X | - |  | mt-block.cpp:11986 | the writer's test switch (decision 105) |
+| `MT_BLOCK_WRITER_LEAD` | mt-block | X | - |  | mt-block.cpp:10701 | the writer's (decision 105) |
+| `MT_BLOCK_WRITER_NGL` | mt-block | X | - |  | mt-block.cpp:9213 | the writer's (decision 105) |
+| `MT_BLOCK_WRITER_WAIT_MS` | mt-block | X | - |  | mt-block.cpp:11984 | the writer's (decision 105) |
+| `MT_BLOCK_XTOL` | mt-block | T | - |  | mt-block.cpp:10735 | a comparison tolerance; used by experiments/r191-mac-v2.sh |
+| `MT_BLOCK_ZERO_AUDIT` | mt-block | T | - |  | mt-block.cpp:4793, mt-block.cpp:4802 | the zeroing audited; used by mt-block/suite/run_suite.py |
+| `DN_TEST_SECRET_LIB` | mt-node | T | - |  | mt-id.h:111 | mt-id.h's test switch (KR6); used by mt-block/test/test_keyring.sh |
+| `DN_TEST_TPM_SOCKET` | mt-node | T | - |  | mt-id.h:310 | mt-id.h's test switch of the TPM-sealed key file (P101; link-security-spec 9e.1, program-spec 102), Linux only: the TPM's commands go to the Unix socket it names in place of /dev/tpmrm0; no release sets it (P-I14); used by engine/test/test_tpm_linux.sh |
 | `MTD_TEST_ACK_DELAY_MS` | mt-node | T | - |  | mt-node.cpp (dir_ack_delay_s; round 438) | a test switch (with MTL_TEST): a core's ACKs held N ms, the slow member of directory-spec 5a.17's real-process case; used by mt-dir/test/test_dirnet.py's N5 |
-| `MTD_TEST_ADVICE_NOW` | mt-node | T | - |  | mt-node.cpp:9305 | a test switch; used by mt-link/test/test_advice.py |
-| `MTD_TEST_AGG_EPOCH_S` | mt-node | T | - |  | mt-node.cpp:9333 | a test switch; used by mt-link/patches/v95m-agg.py |
+| `MTD_TEST_ADVICE_NOW` | mt-node | T | - |  | mt-node.cpp:13493 | a test switch; used by mt-link/test/test_advice.py |
+| `MTD_TEST_AGG_EPOCH_S` | mt-node | T | - |  | mt-node.cpp:13521 | a test switch; used by mt-link/patches/v95m-agg.py |
 | `MTD_TEST_ANSWER_CAP_S` | mt-node | T | - |  | mt-node.cpp (round 438) | a test switch (with MTL_TEST): the cores' answer cap of 5a.17 (0: off, v9.6g's probe), the measure; used by mt-dir/test/test_dirnet.py's N5 |
-| `MTD_TEST_CLOCK_OFFSET_S` | mt-node | T | - |  | mt-node.cpp:5855 | a test switch; used by mt-dir/test/test_dirlocal.py |
-| `MTD_TEST_DIALBACK_PORT` | mt-node | T | - |  | mt-node.cpp:7524 | a test switch; used by mt-dir/test/test_dialback.py |
-| `MTD_TEST_DIALBACK_S` | mt-node | T | - |  | mt-node.cpp:7498 | a test switch; used by mt-dir/test/test_dialback.py |
-| `MTD_TEST_NOT_YOUNG` | mt-node | T | - |  | mt-node.cpp:6830 | a test switch; used by mt-dir/test/test_disk.py |
+| `MTD_TEST_CLOCK_OFFSET_S` | mt-node | T | - |  | mt-node.cpp:6400 | a test switch; used by mt-dir/test/test_dirlocal.py |
+| `MTD_TEST_DIALBACK_PORT` | mt-node | T | - |  | mt-node.cpp:9553 | a test switch; used by mt-dir/test/test_dialback.py |
+| `MTD_TEST_DIALBACK_S` | mt-node | T | - |  | mt-node.cpp:9526 | a test switch; used by mt-dir/test/test_dialback.py |
+| `MTD_TEST_NOT_YOUNG` | mt-node | T | - |  | mt-node.cpp:7460 | a test switch; used by mt-dir/test/test_disk.py |
+| `MTD_TEST_REACH6` | mt-node | T | - |  | mt-node.cpp:12773 | a test switch (with MTL_TEST; round 977, directory-spec 5.1d): the IPv6 door taken as proved where no third device can dial back; used by mt-link/test/test_meet6.py |
 | `MTD_TEST_REACHABLE` | mt-node | T | - |  | mt-node.cpp (dir_reachable; round 392) | a test switch (with MTL_TEST): the card's field 14 said with no third device to dial back (directory-spec 10.13); used by mt-link/test/test_friends.py's FG cases |
-| `MTD_TEST_REGION` | mt-node | T | - |  | mt-node.cpp:5957 | a test switch; used by mt-link/test/test_region.py |
+| `MTD_TEST_REGION` | mt-node | T | - |  | mt-node.cpp:6506 | a test switch; used by mt-link/test/test_region.py |
+| `MTD_TEST_SHORT_ONE_S` | mt-node | T | - |  | mt-node.cpp:9481, mt-node.cpp:16059 | a test switch (with MTL_TEST; v9.8u, directory-spec 5a.27): the cores' 2.5 s as that many seconds, 0 for off; no test file names it |
 | `MTD_TEST_VIEW_CAP` | mt-node | T | - |  | mt-node.cpp (round 438) | a test switch (with MTL_TEST): the view's size capped, so the step times' order (10.14, DIR-I71) decides who stays; used by mt-dir/test/test_disk.py's DK6 |
-| `MTL_DROP_FROM_PORTS` | mt-node | T | - |  | mt-node.cpp:13156 | used by mt-link/test/test_relay.py and test_friends.py's FD8; since v9.6r read only with MTL_TEST (link-spec 16 (c)), said either way |
-| `MTL_FIXED_PORT` | mt-node | T | - |  | mt-node.cpp:13038 | v6; a shipped node seeks no partners by secret, so its port rule is --udp and link-path-spec 23; used by mt-link/test/test_v7.py |
-| `MTL_FW6` | mt-node | T | - |  | mt-node.cpp:13087 | used by mt-link/test/test_ipv6.py |
-| `MTL_HS_LOAD` | mt-node | R | - | `unset (20)` | mt-node.cpp:1040 | the handshakes' load line (the cookie) |
-| `MTL_NATBOX` | mt-node | T | - |  | mt-node.cpp:12493 | used by mt-dir/test/test_disk.py |
-| `MTL_NO_HOME` | mt-node | T | - |  | mt-node.cpp:4201 | used by mt-link/test/test_bcast.py |
-| `MTL_NO_SPLIT` | mt-node | T | - |  | mt-node.cpp:1189 | used by mt-link/test/test_split.py |
-| `MTL_NO_V6` | mt-node | T | - |  | mt-node.cpp:11655, mt-node.cpp:13094 | used by mt-dir/test/test_owner.py |
+| `MTL_DROP_FROM_PORTS` | mt-node | T | - |  | mt-node.cpp:18568 | used by mt-link/test/test_relay.py and test_friends.py's FD8; since v9.6r read only with MTL_TEST (link-spec 16 (c)), said either way |
+| `MTL_FIXED_PORT` | mt-node | T | - |  | mt-node.cpp:18450 | v6; a shipped node seeks no partners by secret, so its port rule is --udp and link-path-spec 23; used by mt-link/test/test_v7.py |
+| `MTL_FW6` | mt-node | T | - |  | mt-node.cpp:18499 | used by mt-link/test/test_ipv6.py |
+| `MTL_HS_LOAD` | mt-node | R | - | `unset (20)` | mt-node.cpp:1361 | the handshakes' load line (the cookie) |
+| `MTL_NATBOX` | mt-node | T | - |  | mt-node.cpp:17838 | used by mt-dir/test/test_disk.py |
+| `MTL_NO_HOME` | mt-node | T | - |  | mt-node.cpp:4693 | used by mt-link/test/test_bcast.py |
+| `MTL_NO_SPLIT` | mt-node | T | - |  | mt-node.cpp:1510 | used by mt-link/test/test_split.py |
+| `MTL_NO_V6` | mt-node | T | - |  | mt-node.cpp:16889, mt-node.cpp:18506 | used by mt-dir/test/test_owner.py |
 | `MTL_PAKE_LIFE_S` | mt-node | T | - |  | mt-node.cpp (round 806) | a test switch (with MTL_TEST): a pairing code's life, and N's 5 minutes, N seconds (1 to 86,400; link-pake-spec 12.5); used by mt-link/test/test_pake.py's PK7 |
-| `MTL_PORTMAP_LEASE` | mt-node | T | - |  | mt-node.cpp:12494 | used by mt-link/test/test_portmap.py |
-| `MTL_REKEY_S` | mt-node | T | - |  | mt-node.cpp:13262 | only with MTL_TEST; used by mt-link/test/test_v7.py |
-| `MTL_RELAY_BORROW` | mt-node | R | - | `unset (on)` | mt-node.cpp:3074 | RM5, RM6; 0 a test |
-| `MTL_RELAY_QUEUE_MS` | mt-node | R | - | `unset (200)` | mt-node.cpp:3035 | the relay's queue Q (v9.3b) |
-| `MTL_RELAY_REG_LOAD` | mt-node | R | - | `unset (50)` | mt-node.cpp:2875 | the relay door's load line |
-| `MTL_RELEASE_KEY` | mt-node | T | - |  | mt-node.cpp:1585 (7a939ce) | the lab's and the tests' key (3d): when set, the only key; since v9.6l a release takes release-keys.txt and the built-in list (D14 closed); used by mt-link/test/test_minver.py |
-| `MTL_RELEASE_KEYS` | mt-node | P | node | `{data}/updates/release-keys.txt` | mt-node.cpp:1587 (7a939ce) | v9.6l (3d), as mt-block's MT_BLOCK_RELEASE_KEYS: the release-keys file's path, written there by the engine since dn-engine 0.1.86 (program-spec 98.5, MB-I4; mt-node's own folder cannot be read on the Mac); a file not there: the built-in list; also used by mt-link/test/test_startrules.py; round P98 |
-| `MTL_ROUTER` | mt-node | T | - |  | mt-node.cpp:1227, mt-node.cpp:1238 | used by mt-link/test/test_v7.py |
-| `MTL_ROUTER_TU` | mt-node | T | - |  | mt-node.cpp:1238 | MTL_ROUTER's time unit (tests only); no test file names it |
-| `MTL_STREAM_WIN` | mt-node | R | - | `unset (4 MiB)` | mt-node.cpp:1180 | a stream's window |
-| `MTL_STRICT_PORT` | mt-node | T | - |  | mt-node.cpp:1416 | used by mt-link/test/test_rebind.py |
-| `MTL_TEST` | mt-node | T | - |  | mt-node.cpp:1185, mt-node.cpp:1745, mt-node.cpp:11029 (7a939ce) | the gate of the test commands and switches (since v9.6l `testdrop` and `rebind` too, D20); used by mt-link/test/test_v7.py |
-| `MTL_TEST_BCN_SPEED` | mt-node | T | - |  | mt-node.cpp:9963 | a test switch (with MTL_TEST): every time of the beacon keeper divided by it, 1 to 1,000 (link-spec 17.2); used by mt-link/test/test_beacon.py |
-| `MTL_TEST_BS_ANY_SEEN` | mt-node | T | - |  | mt-node.cpp:2084 (round 437) | a test switch (with MTL_TEST): v9.6s's rule (every sender a path place), the measure of link-path-spec 16's B6; used by mt-link/test/test_freshdoor.py's FD6 --any-seen |
-| `MTL_TEST_BS_NEAR` | mt-node | T | - |  | mt-node.cpp:2125 | a test switch; used by mt-link/patches/v96e-node.py |
-| `MTL_TEST_CANDS_EXTRA` | mt-node | T | - |  | mt-node.cpp:1745 | a test switch; used by mt-link/test/test_forgedj.py |
-| `MTL_TEST_CWND_MAX` | mt-node | T | - |  | mt-node.cpp:2465 | a test switch (with MTL_TEST; v9.7g, link-path-spec 21b): the congestion window held at most at it; used by mt-link/test/test_v65.py |
-| `MTL_TEST_FD_NOSTUN` | mt-node | T | - |  | mt-node.cpp:3783 | a test switch; used by mt-link/test/test_freshdoor.py |
-| `MTL_TEST_FR_HELLO_S` | mt-node | T | - |  | mt-node.cpp:7855 (2da1ed0) | a test switch (with MTL_TEST): the FHELLO period (directory-spec 10.11); used by mt-link/test/test_friends.py |
+| `MTL_PORTMAP_LEASE` | mt-node | T | - |  | mt-node.cpp:17839 | used by mt-link/test/test_portmap.py |
+| `MTL_REKEY_S` | mt-node | T | - |  | mt-node.cpp:18682 | only with MTL_TEST; used by mt-link/test/test_v7.py |
+| `MTL_RELAY_BORROW` | mt-node | R | - | `unset (on)` | mt-node.cpp:3481 | RM5, RM6; 0 a test |
+| `MTL_RELAY_QUEUE_MS` | mt-node | R | - | `unset (200)` | mt-node.cpp:3434 | the relay's queue Q (v9.3b) |
+| `MTL_RELAY_REG_LOAD` | mt-node | R | - | `unset (50)` | mt-node.cpp:3274 | the relay door's load line |
+| `MTL_RELEASE_KEY` | mt-node | T | - |  | mt-node.cpp:1954 (7a939ce) | the lab's and the tests' key (3d): when set, the only key; since v9.6l a release takes release-keys.txt and the built-in list (D14 closed); used by mt-link/test/test_minver.py |
+| `MTL_RELEASE_KEYS` | mt-node | P | node | `{data}/updates/release-keys.txt` | mt-node.cpp:1956 (7a939ce) | v9.6l (3d), as mt-block's MT_BLOCK_RELEASE_KEYS: the release-keys file's path, written there by the engine since dn-engine 0.1.86 (program-spec 98.5, MB-I4; mt-node's own folder cannot be read on the Mac); a file not there: the built-in list; also used by mt-link/test/test_startrules.py; round P98 |
+| `MTL_ROUTER` | mt-node | T | - |  | mt-node.cpp:1548, mt-node.cpp:1559 | used by mt-link/test/test_v7.py |
+| `MTL_ROUTER_TU` | mt-node | T | - |  | mt-node.cpp:1559 | MTL_ROUTER's time unit (tests only); no test file names it |
+| `MTL_STREAM_WIN` | mt-node | R | - | `unset (4 MiB)` | mt-node.cpp:1501 | a stream's window |
+| `MTL_STRICT_PORT` | mt-node | T | - |  | mt-node.cpp:1737 | used by mt-link/test/test_rebind.py |
+| `MTL_TEST` | mt-node | T | - |  | mt-node.cpp:1506, mt-node.cpp:2114, mt-node.cpp:16262 (7a939ce) | the gate of the test commands and switches (since v9.6l `testdrop` and `rebind` too, D20); used by mt-link/test/test_v7.py |
+| `MTL_TEST_BCN_SPEED` | mt-node | T | - |  | mt-node.cpp:14321 | a test switch (with MTL_TEST): every time of the beacon keeper divided by it, 1 to 1,000 (link-spec 17.2); used by mt-link/test/test_beacon.py |
+| `MTL_TEST_BS_ANY_SEEN` | mt-node | T | - |  | mt-node.cpp:2459 (round 437) | a test switch (with MTL_TEST): v9.6s's rule (every sender a path place), the measure of link-path-spec 16's B6; used by mt-link/test/test_freshdoor.py's FD6 --any-seen |
+| `MTL_TEST_BS_NEAR` | mt-node | T | - |  | mt-node.cpp:2500 | a test switch; used by mt-link/patches/v96e-node.py |
+| `MTL_TEST_CANDS_EXTRA` | mt-node | T | - |  | mt-node.cpp:2114 | a test switch; used by mt-link/test/test_forgedj.py |
+| `MTL_TEST_CWND_MAX` | mt-node | T | - |  | mt-node.cpp:2841 | a test switch (with MTL_TEST; v9.7g, link-path-spec 21b): the congestion window held at most at it; used by mt-link/test/test_v65.py |
+| `MTL_TEST_FD_NOSTUN` | mt-node | T | - |  | mt-node.cpp:4273 | a test switch; used by mt-link/test/test_freshdoor.py |
+| `MTL_TEST_FRC_MEET_MAX` | mt-node | T | - |  | mt-node.cpp:8268 | a test switch (with MTL_TEST): the bound of meetings at a time, 1 to 8; used by mt-link/test/test_frcarry.py |
+| `MTL_TEST_FR_BADHASH` | mt-node | T | - |  | mt-node.cpp:15287 | a test switch (with MTL_TEST): an offer made for another session's hash, as a replayed one is (FC5); used by mt-link/test/test_frcarry.py |
+| `MTL_TEST_FR_CUT` | mt-node | T | - |  | mt-node.cpp:15284 | a test switch (with MTL_TEST): 1 and 2 send no FR_DONE, 3 ends the session at its FR_DONE (FC4); used by mt-link/test/test_frcarry.py and test_frinvite.py |
+| `MTL_TEST_FR_DROP_OFFER` | mt-node | T | - |  | mt-node.cpp:15317 | a test switch (with MTL_TEST): the failing side's own offer and refusal not sent at the failure itself (FC27); used by mt-link/test/test_frcarry.py and test_frinvite.py |
+| `MTL_TEST_FR_EARLY` | mt-node | T | - |  | mt-node.cpp:15016 | a test switch (with MTL_TEST; v9.8p): FC14 to FC16's early frames; used by mt-link/test/test_frcarry.py and test_frinvite.py |
+| `MTL_TEST_FR_HELLO_S` | mt-node | T | - |  | mt-node.cpp:9892 (2da1ed0) | a test switch (with MTL_TEST): the FHELLO period (directory-spec 10.11); used by mt-link/test/test_friends.py |
 | `MTL_TEST_FR_LIFE_SCALE` | mt-node | T | - |  | mt-node.cpp (fr_life_scale; round 390) | a test switch (with MTL_TEST): the two ages of the friends' gets' period divided by it (directory-spec 10.12a); used by mt-link/test/test_friends.py's FDP |
+| `MTL_TEST_FR_UNCONF_S` | mt-node | T | - |  | mt-node.cpp:8269 | a test switch (with MTL_TEST): the 24 hours of a FRIEND not confirmed, in seconds; used by mt-link/test/test_frcarry.py |
 | `MTL_TEST_GB_AGE_S` | mt-node | T | - |  | mt-node.cpp (gb_sc; round 392) | a test switch (with MTL_TEST): every clock of the go-between's list divided by it, the look at least 1 s (directory-spec 10.13); used by mt-link/test/test_friends.py's FG cases |
 | `MTL_TEST_GB_SESS_MAX` | mt-node | T | - |  | mt-node.cpp (gb_sess_max; round 392) | a test switch (with MTL_TEST): the go-between's client sessions, 32 by default (directory-spec 10.13); used by mt-link/test/test_friends.py's FG5 |
 | `MTL_TEST_GB_WITHHOLD` | mt-node | T | - |  | mt-node.cpp (gb_withhold; round 392) | a test switch (with MTL_TEST): a go-between that withholds its clients' puts and gets (W1, W2; directory-spec 10.13); used by mt-link/test/test_friends.py's FG4 |
-| `MTL_TEST_GLARE_WINDOW_S` | mt-node | T | - |  | mt-node.cpp:4732, mt-node.cpp:13725 | a test switch; used by mt-link/test/test_crossing.py |
-| `MTL_TEST_IDLE_S` | mt-node | T | - |  | mt-node.cpp:4401 | a test switch; used by mt-link/test/test_dial.py |
-| `MTL_TEST_IGNORE_WINDOW` | mt-node | T | - |  | mt-node.cpp:1185 | a test switch; used by mt-link/test/test_v65.py |
-| `MTL_TEST_LOOPBACK_CARDS` | mt-node | T | - |  | mt-node.cpp:6820 | a test switch; used by mt-dir/test/test_disk.py |
-| `MTL_TEST_MAP_POOL` | mt-node | T | - |  | mt-node.cpp:4402 | a test switch; used by mt-link/test/test_dial.py |
-| `MTL_TEST_MONTH` | mt-node | T | - |  | mt-node.cpp:1327 | a test switch; used by mt-link/test/test_meter.py |
-| `MTL_TEST_MV_HOLD_S` | mt-node | T | - |  | mt-node.cpp:1530 | a test switch; used by mt-link/test/test_minver.py |
-| `MTL_TEST_NET4_BITS` | mt-node | T | - |  | mt-node.cpp:4403 | a test switch; used by mt-dir/test/test_disk.py |
-| `MTL_TEST_NO_FCARD` | mt-node | T | - |  | mt-node.cpp:4833 | a test switch; used by mt-link/test/test_dial.py |
-| `MTL_TEST_OPEN` | mt-node | T | - |  | mt-node.cpp:12004 | a test switch; used by mt-link/test/test_keepport.py |
-| `MTL_TEST_PAIR_DIE` | mt-node | T | - |  | mt-node.cpp:2857 | a test switch; used by mt-link/test/test_pair.py |
-| `MTL_TEST_PUBLIC` | mt-node | T | - |  | mt-node.cpp:1410, mt-node.cpp:1444 | a test switch; used by mt-link/test/test_v7.py |
-| `MTL_TEST_PV` | mt-node | T | - |  | mt-node.cpp:1584 | a test switch; used by mt-link/test/test_minver.py |
-| `MTL_TEST_RELAY_ANN_S` | mt-node | T | - |  | mt-node.cpp:2943 | a test switch; used by mt-link/test/test_meter.py |
-| `MTL_TEST_RELAY_PROOF_S` | mt-node | T | - |  | mt-node.cpp:2943 | a test switch; used by mt-link/test/test_portmap.py |
-| `MTL_TEST_RELAY_RETRY_S` | mt-node | T | - |  | mt-node.cpp:2943 | a test switch; used by mt-link/test/test_portmap.py |
-| `MTL_TEST_RELAY_TRIAL_S` | mt-node | T | - |  | mt-node.cpp:2943 | a test switch; used by mt-link/test/test_portmap.py |
-| `MTL_TEST_UN_SLOT_S` | mt-node | T | - |  | mt-node.cpp:5587 | a test switch (with MTL_TEST; v9.7i, link-spec 17.3): the uplink meter's bucket in seconds, 300 otherwise; used by mt-link/test/test_meter.py |
-| `MTL_TEST_V6` | mt-node | T | - |  | mt-node.cpp:13087 | a test switch; used by mt-link/test/test_ipv6.py |
-| `MT_BLOCK_RELEASE_KEY` | mt-node | T | - |  | mt-node.cpp:1585 (7a939ce) | read by mt-node after MTL_RELEASE_KEY (3d's one switch for both programs); used by mt-block/suite/run_suite.py |
-| `--udp` | mt-node | P | node | `{udp_port}` | mt-node.cpp:12511 | required (exit 2 without); the engine keeps one port a device (section 5.1) |
-| `--ctl` | mt-node | P | node | `{ctl}` | mt-node.cpp:12511 | a loopback address only with a token (link-spec 11) |
-| `--ctl-token` | mt-node | P | node | `{ctl_token_file}` | mt-node.cpp:12511 | N-R1 (link-spec 11): the start's own token |
-| `--minver` | mt-node | P | node | `{data}/D/minver.txt` | mt-node.cpp:12512 | the statement's file, shared with mt-block's MT_BLOCK_MINVER |
-| `--portmap` | mt-node | O | node | `{portmap}` | mt-node.cpp:12513 | the owner's portmap (decision 89, P-I16): off unless he turned it on |
-| `--status-tcp` | mt-node | T | - |  | mt-node.cpp:12514 | answers anyone; refused with --ctl-token; no test file names it |
-| `--stun` | mt-node | P | node | `stun.l.google.com:19302` | mt-node.cpp:12514 (c120712) | the code's default, named (N-R2): since v9.6k the fallback (link-path-spec 22b), asked only while the device is short of members (3 s while one could answer, at once when none can), its name looked up only then; the privacy notice must name it (proposal F2) |
-| `--stun2` | mt-node | P | node | `stun1.l.google.com:19302` | mt-node.cpp:12514 (c120712) | the code's second default with the default --stun, named (N-R2): the fallback's second server, for the router's kind when the members cannot tell it |
-| `--stun6` | mt-node | P | node | `stun.l.google.com:19302` | mt-node.cpp:12514 (c120712) | the --stun name for IPv6 (the code's default), named (N-R2): since v9.6k asked only after 30 s with no partner's IPv6 path answering |
-| `--peer` | mt-node | T | - |  | mt-node.cpp:12515 | v4's TCP forwarding (the lab's); no test file names it |
-| `--peer-file` | mt-node | T | - |  | mt-node.cpp:12515 | v4's TCP forwarding (the lab's); no test file names it |
-| `--connect-tcp` | mt-node | T | - |  | mt-node.cpp:12516 | v4's TCP forwarding (the lab's); no test file names it |
-| `--listen-tcp` | mt-node | T | - |  | mt-node.cpp:12516 | v4's TCP forwarding (the lab's); no test file names it |
-| `--timer-ms` | mt-node | R | - |  | mt-node.cpp:12517 | the system timer's resolution (v4.10) |
-| `--protect-keys` | mt-node | I | - |  | mt-node.cpp:12518 | a one-shot command (it converts a key file and exits); the engine writes the protected form itself |
-| `--make-keys` | mt-node | I | - |  | mt-node.cpp:12552 | a one-shot command; the engine makes the device key itself |
-| `--device-key` | mt-node | P | node | `{data}/keys/device.key` | mt-node.cpp:12563 | one device key (P-I15); the engine makes it before any child (dn_engine.cpp make_device_key) |
-| `--show-keys` | mt-node | I | - |  | mt-node.cpp:12563 | a one-shot command |
-| `--router-kind` | mt-node | I | - |  | mt-node.cpp:12564 | a one-shot command |
-| `--keys` | mt-node | T | - |  | mt-node.cpp:12565 | v7's key file (the lab's); a shipped node has --device-key; no test file names it |
-| `--peers` | mt-node | P | node | `{data}/keys/peers.txt` | mt-node.cpp:12565 | the PAKE's partners file (link-pake-spec 12.1 (f), round 859): the keys of the owner's computers paired by a code; a missing file is no peer (read with fopen at the start), the node reachable by --dir; in the keys folder, so a device removed in Settings takes it with its keys |
-| `--dir` | mt-node | P | node | `{data}/D` | mt-node.cpp:12566 | the node's directory folder (directory-spec 10.1) |
-| `--dir-own` | mt-node | P | node | `{data}/D/own` | mt-node.cpp:12566 | the members' hand-over cards |
-| `--dir-cards` | mt-node | P | node | `{data}/D/cards` | mt-node.cpp:12566 | the head's view |
-| `--owner-key` | mt-node | O | node | `{owner_key}` | mt-node.cpp:12567 | the home device only (directory-spec 3b.2); left out elsewhere |
-| `--dir-show-owner` | mt-node | W | - |  | mt-node.cpp:12567 | field 13 shown: the owner's choice, not built (directory-spec 10.2's 13) |
-| `--offer` | mt-node | P | node | `{data}/keys/device.key.offer` | mt-node.cpp:12571 | the owner's offer, read only |
-| `--friends` | mt-node | P | node | `{friends_file}` | mt-node.cpp:12568 (2da1ed0) | v9.6m (directory-spec 10.11): the devices this one trusts, the member's MT_BLOCK_FRIENDS file, read only by mt-block's rule |
-| `--advice` | mt-node | I | - |  | mt-node.cpp:12571 | a one-shot command |
-| `--dir-trust` | mt-node | P | node | `{data}/D/trust.txt` | mt-node.cpp:12572 | mt-block's trust file (MT_BLOCK_TRUST), read only |
-| `--update-dir` | mt-node | P | node | `{data}/updates/metadata` | mt-node.cpp:12573 | the engine's TUF metadata folder (update.inc's up_meta); heads-heard.txt written there (difference D13) |
-| `--check-head` | mt-node | I | - |  | mt-node.cpp:12574 | a one-shot command |
-| `--dir-evidence` | mt-node | P | node | `{data}/D/evidence` | mt-node.cpp:12575 | plan 06's evidence folder, read by the head (MT_BLOCK_EVIDENCE_DIR) |
-| `--pair` | mt-node | T | - |  | mt-node.cpp:12576 | v8.2's invites (the lab's); no test file names it |
-| `--make-invite` | mt-node | I | - |  | mt-node.cpp:12577 | a one-shot command |
-| `--secret-file` | mt-node | T | - |  | mt-node.cpp:12587 | v6's shared secret (the lab's); no test file names it |
-| `--dht-boot` | mt-node | P | node | `router.bittorrent.com:6881,dht.transmissionbt.com:6881,router.utorrent.com:6881,dht.libtorrent.org:25401` | mt-node.cpp:12587 | the code's default, named: four public BitTorrent DHT servers learn the address at each start (proposal F2) |
-| `--seek` | mt-node | T | - |  | mt-node.cpp:12587 | v6's partner search by a shared secret (the lab's); no test file names it |
-| `--relay-serve` | mt-node | T | - |  | mt-node.cpp:12588 | a dedicated relay server (the lab's); no test file names it |
-| `--relay` | mt-node | T | - |  | mt-node.cpp:12588 | a relay's address (the lab's); no test file names it |
-| `--meter-ceiling-mb` | mt-node | O | node | `{month_mb}` | mt-node.cpp:12589 | the owner's month_mb; off when 0 (link-path-spec 20) |
-| `--relay-offer` | mt-node | O | node | `{relay_offer}` | mt-node.cpp:12593 | off when the owner's roles leave out relay; his up_kbit when set; else left out (the code's 4,000 kbit, a guess: B.12) |
-| `--intro-serve` | mt-node | T | - |  | mt-node.cpp:12600 | an introducer (the lab's); no test file names it |
-| `--relay-cache` | mt-node | R | - | `unset (auto)` | mt-node.cpp:12600 | beside the key file |
-| `--bind` | mt-node | R | - | `unset (every address)` | mt-node.cpp:12601 |  |
-| `--partner-cache` | mt-node | R | - | `unset (auto)` | mt-node.cpp:12601 | beside the key file |
-| `--open` | mt-node | O | node | `{open}` | mt-node.cpp:12602 | a flag: given while the device serves others (the owner shares, or has a friend: decision 168 (1)), and since v9.6m while its friends file holds a key besides its own (4.2; directory-spec 10.11); O-R1 waits |
-| `--open-ports` | mt-node | O | node | `{open_ports}` | mt-node.cpp:12603 | the members' door ports; since v9.6n by link-spec 15's rule (a bad list: exit 2; b3edb44) |
-| `--card` | mt-node | P | node | `{data}/D/day.card` | mt-node.cpp:12604 | the card the node dials with: the day card the node writes there (directory-spec 5.1); NOT VERIFIED that a head-only device dials with it end to end |
-| `--dgram` | mt-node | T | - |  | mt-node.cpp:12605 | the sealed datagrams' local program (the lab's); no test file names it |
-| `--dht6-boot` | mt-node | R | - | `unset (the --dht-boot names, for IPv6)` | mt-node.cpp:12606 |  |
-| `--dir-kind` | mt-node | T | - |  | mt-node.cpp:12607 | a test switch (named in the code); no test file names it |
-| `--dir-dmin` | mt-node | T | - |  | mt-node.cpp:12608 | a test switch (named in the code); no test file names it |
-| `--selftest` | mt-node | I | - |  | mt-node.cpp:12609 | a one-shot command: the install check and check_profile.py's version line |
-| `--beacon` | mt-node | W | - | `{bin}/beacon.json` | mt-node.cpp:12569 | v9.7k (link-spec 17.2): the release's beacon.json for the node's beacon keeper (hs-o3-design 11.4: the node's role gains it); waits for mt-node's own check of quicknet (v9.7s refuses bls-unchained-g1-rfc9380 without BLS: HS3.7's mt-node half); the file itself ships in the CPU set since round 790, unsigned until the release is signed; round 579 |
-| `--bcn-test-chain` | mt-node | T | - |  | mt-node.cpp:12570 | a test tool (v9.7k, v9.7n; block-layer-spec 8n.1): KEY_HEX FROM COUNT FILE writes a test chain and ends; used by mt-link/test/test_beacon.py and beacon_relay.py |
+| `MTL_TEST_GLARE_WINDOW_S` | mt-node | T | - |  | mt-node.cpp:5230, mt-node.cpp:19161 | a test switch; used by mt-link/test/test_crossing.py |
+| `MTL_TEST_IDLE_S` | mt-node | T | - |  | mt-node.cpp:4894 | a test switch; used by mt-link/test/test_dial.py |
+| `MTL_TEST_IGNORE_WINDOW` | mt-node | T | - |  | mt-node.cpp:1506 | a test switch; used by mt-link/test/test_v65.py |
+| `MTL_TEST_INV_LIFE_S` | mt-node | T | - |  | mt-node.cpp:15474 | a test switch (with MTL_TEST): a keyed invite's life, 1 to 86,400 s (FI5); used by mt-link/test/test_frinvite.py |
+| `MTL_TEST_INV_NO_MEET` | mt-node | T | - |  | mt-node.cpp:15472 | a test switch (with MTL_TEST): no meeting key, as v9.8r to v9.8t, FI15's baseline; used by mt-link/test/test_frinvite.py |
+| `MTL_TEST_LOOPBACK_CARDS` | mt-node | T | - |  | mt-node.cpp:7450 | a test switch; used by mt-dir/test/test_disk.py |
+| `MTL_TEST_MAP_POOL` | mt-node | T | - |  | mt-node.cpp:4895 | a test switch; used by mt-link/test/test_dial.py |
+| `MTL_TEST_MONTH` | mt-node | T | - |  | mt-node.cpp:1648 | a test switch; used by mt-link/test/test_meter.py |
+| `MTL_TEST_MV_HOLD_S` | mt-node | T | - |  | mt-node.cpp:1899 | a test switch; used by mt-link/test/test_minver.py |
+| `MTL_TEST_NET4_BITS` | mt-node | T | - |  | mt-node.cpp:4896 | a test switch; used by mt-dir/test/test_disk.py |
+| `MTL_TEST_NO_FCARD` | mt-node | T | - |  | mt-node.cpp:5331 | a test switch; used by mt-link/test/test_dial.py |
+| `MTL_TEST_OPEN` | mt-node | T | - |  | mt-node.cpp:17238 | a test switch; used by mt-link/test/test_keepport.py |
+| `MTL_TEST_PAIR_DIE` | mt-node | T | - |  | mt-node.cpp:3234 | a test switch; used by mt-link/test/test_pair.py |
+| `MTL_TEST_PAY_CLOCK_ADD` | mt-node | T | - |  | mt-node.cpp:8522 | a test switch (with MTL_TEST; the path to the ledger, economy-protocol-spec 15): seconds added to its clock; no test file names it |
+| `MTL_TEST_PAY_LIFE_S` | mt-node | T | - |  | mt-node.cpp:8524 | a test switch (with MTL_TEST; the path to the ledger): a sent entry's life in seconds; used by mt-link/test/test_pay.py |
+| `MTL_TEST_PAY_START_S` | mt-node | T | - |  | mt-node.cpp:8525 | a test switch (with MTL_TEST; the path to the ledger): the first question to the ledger after that many seconds; used by mt-link/test/test_pay.py |
+| `MTL_TEST_PAY_WATCH_S` | mt-node | T | - |  | mt-node.cpp:8526 | a test switch (with MTL_TEST; the path to the ledger): the watch's period, 1 s or more; no test file names it |
+| `MTL_TEST_PUBLIC` | mt-node | T | - |  | mt-node.cpp:1731, mt-node.cpp:1765 | a test switch; used by mt-link/test/test_v7.py |
+| `MTL_TEST_PV` | mt-node | T | - |  | mt-node.cpp:1953 | a test switch; used by mt-link/test/test_minver.py |
+| `MTL_TEST_REC_HEAR_S` | mt-node | T | - |  | mt-node.cpp:7833 | a test switch (with MTL_TEST; v9.8q, directory-spec 3b.11): the listening time in seconds (RC7, RC12, RC13); used by mt-link/test/test_recnew_node.py |
+| `MTL_TEST_REC_WAIT_S` | mt-node | T | - |  | mt-node.cpp:7830 | a test switch (with MTL_TEST; directory-spec 3b.11): the two days as that many seconds, its other waits by the same scale (RC2 to RC9); used by mt-link/test/test_recnew_node.py |
+| `MTL_TEST_RELAY_ANN_S` | mt-node | T | - |  | mt-node.cpp:3342 | a test switch; used by mt-link/test/test_meter.py |
+| `MTL_TEST_RELAY_PROOF_S` | mt-node | T | - |  | mt-node.cpp:3342 | a test switch; used by mt-link/test/test_portmap.py |
+| `MTL_TEST_RELAY_RETRY_S` | mt-node | T | - |  | mt-node.cpp:3342 | a test switch; used by mt-link/test/test_portmap.py |
+| `MTL_TEST_RELAY_TRIAL_S` | mt-node | T | - |  | mt-node.cpp:3342 | a test switch; used by mt-link/test/test_portmap.py |
+| `MTL_TEST_STORE_LIFE_S` | mt-node | T | - |  | mt-node.cpp:5514 | a test switch (with MTL_TEST): the 180 s a stored door is kept after its last line, as that many seconds; used by mt-link/test/test_openports.py |
+| `MTL_TEST_UN_SLOT_S` | mt-node | T | - |  | mt-node.cpp:6132 | a test switch (with MTL_TEST; v9.7i, link-spec 17.3): the uplink meter's bucket in seconds, 300 otherwise; used by mt-link/test/test_meter.py |
+| `MTL_TEST_V6` | mt-node | T | - |  | mt-node.cpp:18499 | a test switch; used by mt-link/test/test_ipv6.py |
+| `MT_BLOCK_RELEASE_KEY` | mt-node | T | - |  | mt-node.cpp:1954 (7a939ce) | read by mt-node after MTL_RELEASE_KEY (3d's one switch for both programs); used by mt-block/suite/run_suite.py |
+| `--udp` | mt-node | P | node | `{udp_port}` | mt-node.cpp:17856 | required (exit 2 without); the engine keeps one port a device (section 5.1) |
+| `--ctl` | mt-node | P | node | `{ctl}` | mt-node.cpp:17856 | a loopback address only with a token (link-spec 11) |
+| `--ctl-token` | mt-node | P | node | `{ctl_token_file}` | mt-node.cpp:17856 | N-R1 (link-spec 11): the start's own token |
+| `--minver` | mt-node | P | node | `{data}/D/minver.txt` | mt-node.cpp:17857 | the statement's file, shared with mt-block's MT_BLOCK_MINVER |
+| `--portmap` | mt-node | O | node | `{portmap}` | mt-node.cpp:17858 | the owner's portmap (decision 89, P-I16): off unless he turned it on |
+| `--status-tcp` | mt-node | T | - |  | mt-node.cpp:17859 | answers anyone; refused with --ctl-token; no test file names it |
+| `--stun` | mt-node | P | node | `stun.l.google.com:19302` | mt-node.cpp:17859 (c120712) | the code's default, named (N-R2): since v9.6k the fallback (link-path-spec 22b), asked only while the device is short of members (3 s while one could answer, at once when none can), its name looked up only then; the privacy notice must name it (proposal F2) |
+| `--stun2` | mt-node | P | node | `stun1.l.google.com:19302` | mt-node.cpp:17859 (c120712) | the code's second default with the default --stun, named (N-R2): the fallback's second server, for the router's kind when the members cannot tell it |
+| `--stun6` | mt-node | P | node | `stun.l.google.com:19302` | mt-node.cpp:17859 (c120712) | the --stun name for IPv6 (the code's default), named (N-R2): since v9.6k asked only after 30 s with no partner's IPv6 path answering |
+| `--peer` | mt-node | T | - |  | mt-node.cpp:17860 | v4's TCP forwarding (the lab's); no test file names it |
+| `--peer-file` | mt-node | T | - |  | mt-node.cpp:17860 | v4's TCP forwarding (the lab's); no test file names it |
+| `--connect-tcp` | mt-node | T | - |  | mt-node.cpp:17861 | v4's TCP forwarding (the lab's); no test file names it |
+| `--listen-tcp` | mt-node | T | - |  | mt-node.cpp:17861 | v4's TCP forwarding (the lab's); no test file names it |
+| `--timer-ms` | mt-node | R | - |  | mt-node.cpp:17862 | the system timer's resolution (v4.10) |
+| `--protect-keys` | mt-node | I | - |  | mt-node.cpp:17863 | a one-shot command (it converts a key file and exits); the engine writes the protected form itself |
+| `--make-keys` | mt-node | I | - |  | mt-node.cpp:17897 | a one-shot command; the engine makes the device key itself |
+| `--device-key` | mt-node | P | node | `{data}/keys/device.key` | mt-node.cpp:17908 | one device key (P-I15); the engine makes it before any child (dn_engine.cpp make_device_key) |
+| `--show-keys` | mt-node | I | - |  | mt-node.cpp:17908 | a one-shot command |
+| `--router-kind` | mt-node | I | - |  | mt-node.cpp:17909 | a one-shot command |
+| `--keys` | mt-node | T | - |  | mt-node.cpp:17910 | v7's key file (the lab's); a shipped node has --device-key; no test file names it |
+| `--peers` | mt-node | P | node | `{data}/keys/peers.txt` | mt-node.cpp:17910 | the PAKE's partners file (link-pake-spec 12.1 (f), round 859): the keys of the owner's computers paired by a code; a missing file is no peer (read with fopen at the start), the node reachable by --dir; in the keys folder, so a device removed in Settings takes it with its keys |
+| `--dir` | mt-node | P | node | `{data}/D` | mt-node.cpp:17911 | the node's directory folder (directory-spec 10.1) |
+| `--dir-own` | mt-node | P | node | `{data}/D/own` | mt-node.cpp:17911 | the members' hand-over cards |
+| `--dir-cards` | mt-node | P | node | `{data}/D/cards` | mt-node.cpp:17911 | the head's view |
+| `--owner-key` | mt-node | O | node | `{owner_key}` | mt-node.cpp:17912 | the home device only (directory-spec 3b.2); left out elsewhere |
+| `--dir-show-owner` | mt-node | W | - |  | mt-node.cpp:17912 | field 13 shown: the owner's choice, not built (directory-spec 10.2's 13) |
+| `--offer` | mt-node | P | node | `{data}/keys/device.key.offer` | mt-node.cpp:17925 | the owner's offer, read only |
+| `--friends` | mt-node | P | node | `{friends_file}` | mt-node.cpp:17920 (2da1ed0) | v9.6m (directory-spec 10.11): the devices this one trusts, the member's MT_BLOCK_FRIENDS file, read only by mt-block's rule |
+| `--advice` | mt-node | I | - |  | mt-node.cpp:17925 | a one-shot command |
+| `--dir-trust` | mt-node | P | node | `{data}/D/trust.txt` | mt-node.cpp:17926 | mt-block's trust file (MT_BLOCK_TRUST), read only |
+| `--update-dir` | mt-node | P | node | `{data}/updates/metadata` | mt-node.cpp:17927 | the engine's TUF metadata folder (update.inc's up_meta); heads-heard.txt written there (difference D13) |
+| `--check-head` | mt-node | I | - |  | mt-node.cpp:17928 | a one-shot command |
+| `--dir-evidence` | mt-node | P | node | `{data}/D/evidence` | mt-node.cpp:17929 | plan 06's evidence folder, read by the head (MT_BLOCK_EVIDENCE_DIR) |
+| `--pair` | mt-node | T | - |  | mt-node.cpp:17930 | v8.2's invites (the lab's); no test file names it |
+| `--make-invite` | mt-node | I | - |  | mt-node.cpp:17931 | a one-shot command |
+| `--secret-file` | mt-node | T | - |  | mt-node.cpp:17941 | v6's shared secret (the lab's); no test file names it |
+| `--dht-boot` | mt-node | P | node | `router.bittorrent.com:6881,dht.transmissionbt.com:6881,router.utorrent.com:6881,dht.libtorrent.org:25401` | mt-node.cpp:17941 | the code's default, named: four public BitTorrent DHT servers learn the address at each start (proposal F2) |
+| `--seek` | mt-node | T | - |  | mt-node.cpp:17941 | v6's partner search by a shared secret (the lab's); no test file names it |
+| `--relay-serve` | mt-node | T | - |  | mt-node.cpp:17942 | a dedicated relay server (the lab's); no test file names it |
+| `--relay` | mt-node | T | - |  | mt-node.cpp:17942 | a relay's address (the lab's); no test file names it |
+| `--meter-ceiling-mb` | mt-node | O | node | `{month_mb}` | mt-node.cpp:17943 | the owner's month_mb; off when 0 (link-path-spec 20) |
+| `--relay-offer` | mt-node | O | node | `{relay_offer}` | mt-node.cpp:17947 | off when the owner's roles leave out relay; his up_kbit when set; else left out (the code's 4,000 kbit, a guess: B.12) |
+| `--intro-serve` | mt-node | T | - |  | mt-node.cpp:17954 | an introducer (the lab's); no test file names it |
+| `--relay-cache` | mt-node | R | - | `unset (auto)` | mt-node.cpp:17954 | beside the key file |
+| `--bind` | mt-node | R | - | `unset (every address)` | mt-node.cpp:17955 |  |
+| `--partner-cache` | mt-node | R | - | `unset (auto)` | mt-node.cpp:17955 | beside the key file |
+| `--open` | mt-node | O | node | `{open}` | mt-node.cpp:17956 | a flag: given while the device serves others (the owner shares, or has a friend: decision 168 (1)), and since v9.6m while its friends file holds a key besides its own (4.2; directory-spec 10.11); O-R1 waits |
+| `--open-ports` | mt-node | O | node | `{open_ports}` | mt-node.cpp:17957 | the members' door ports; since v9.6n by link-spec 15's rule (a bad list: exit 2; b3edb44) |
+| `--card` | mt-node | P | node | `{data}/D/day.card` | mt-node.cpp:17958 | the card the node dials with: the day card the node writes there (directory-spec 5.1); NOT VERIFIED that a head-only device dials with it end to end |
+| `--dgram` | mt-node | T | - |  | mt-node.cpp:17959 | the sealed datagrams' local program (the lab's); no test file names it |
+| `--dht6-boot` | mt-node | R | - | `unset (the --dht-boot names, for IPv6)` | mt-node.cpp:17960 |  |
+| `--dir-kind` | mt-node | T | - |  | mt-node.cpp:17961 | a test switch (named in the code); no test file names it |
+| `--dir-dmin` | mt-node | T | - |  | mt-node.cpp:17962 | a test switch (named in the code); no test file names it |
+| `--selftest` | mt-node | I | - |  | mt-node.cpp:17963 | a one-shot command: the install check and check_profile.py's version line |
+| `--beacon` | mt-node | W | - | `{bin}/beacon.json` | mt-node.cpp:17923 | v9.7k (link-spec 17.2): the release's beacon.json for the node's beacon keeper (hs-o3-design 11.4: the node's role gains it); waits for mt-node's own check of quicknet (v9.7s refuses bls-unchained-g1-rfc9380 without BLS: HS3.7's mt-node half); the file itself ships in the CPU set since round 790, unsigned until the release is signed; round 579 |
+| `--bcn-test-chain` | mt-node | T | - |  | mt-node.cpp:17924 | a test tool (v9.7k, v9.7n; block-layer-spec 8n.1): KEY_HEX FROM COUNT FILE writes a test chain and ends; used by mt-link/test/test_beacon.py and beacon_relay.py |
+| `--pay-signers` | mt-node | W | - |  | mt-node.cpp:17914 | v9.8s (round 960; economy-protocol-spec 15.1): the ledger's signers file; without it the whole path to the ledger is off. off in a release: never tried, and not before its trial and the owner's word (section 10); used by mt-link/test/test_pay.py |
+| `--pay-forward` | mt-node | W | - |  | mt-node.cpp:17914 | v9.8s (round 960; economy-protocol-spec 15.2): this node forwards sealed entries for its link partners (with --pay-signers). off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--pay-intake-direct` | mt-node | T | - |  | mt-node.cpp:17916 | v9.8s (round 960): the lab's shortcut, named in the code (ADDRESS,KEY: the node dials the intake itself); never shipped; used by mt-link/test/test_pay.py |
+| `--pay-work` | mt-node | W | - |  | mt-node.cpp:17915, mt-node.cpp:17918 | v9.8x (round 971; directory-spec 3b.13): the block layer's work folder (mt-block's MT_BLOCK_ECONOMY_DIR): earning on, with --pay-signers and --dir; in a build without the path to the ledger the word is said and the node goes on. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--pay-tickets` | mt-node | W | - |  | mt-node.cpp:17915, mt-node.cpp:17918 | v9.8x (round 971; directory-spec 3b.13): LIMIT,STOCK, the tickets asked ahead; with --pay-work. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--pay-answers9` | mt-node | W | - |  | mt-node.cpp:11146, mt-node.cpp:11148 | v9.8z (round 977; directory-spec 3b.13b): a ledger's answer checked with its parts 14 to 16, a BACK by the newer check, the denied list and the rules' active lines from the answer. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--pay-evidence` | mt-node | W | - |  | mt-node.cpp:11146, mt-node.cpp:11148 | v9.8z (round 977; directory-spec 3b.13b): the block layer's evidence records carried to the ledger from the work folder. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--pay-fwd-large` | mt-node | W | - |  | mt-node.cpp:11146 | v9.8z (round 977; directory-spec 3b.13b): a sealed entry of 1,025 to 2,048 bytes through a forwarder in two parts (PAY_FWDL). off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--pay-answers10` | mt-node | W | - |  | mt-node.cpp:11161, mt-node.cpp:11163 | v9.8zb (round 980; directory-spec 3b.13c): every answer of the ledger by its header's newer check, the denied list by pages (--pay-answers9 is on with it). off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--pay-kinds` | mt-node | W | - |  | mt-node.cpp:11161 | v9.8zb and v9.8zd (rounds 980 and 983; directory-spec 3b.13c to 3b.13e): the counts of seeding, relay and directory work, counted and carried, nothing settled. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--suspend-notice` | mt-node | W | - |  | mt-node.cpp:17942 | v9.8v (round 965; directory-spec 5a): Linux reads the system's suspend signal from a `gdbus monitor` it starts, so every held core says its LEAVE first (Windows has the notice with no option; macOS only in a build with MTL_MAC_POWER). The owner's question (open items, section I, 23). off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--dir-quiet` | mt-node | W | - |  | mt-node.cpp:17942 | v9.8w (round 969; directory-spec 13.8, DQ-I1 to DQ-I3): a quiet member: a view of 2, its own periods ten times longer, no observer served, nothing announced; with a relay offer the node refuses its start (exit 2). The owner's question (section I, 29). off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--dir-look` | mt-node | W | - |  | mt-node.cpp:17942 | v9.8zd (round 983; directory-spec 10.17.5, DIR-I151 to DIR-I156): the look for a model's holders (`dir holders`), never a want, its cards never in the view. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--dir-dialback6` | mt-node | W | - |  | mt-node.cpp:12701 | v9.8z (round 977; directory-spec 13.6b): this computer's IPv6 door proved by a dial-back over IPv6, and a vote in others'. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--dir-meet6` | mt-node | W | - |  | mt-node.cpp:12702 | v9.8z (round 977; directory-spec 5.1e): the meeting points on the IPv6 DHT as well, announced only with a proved IPv6 door. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--relay-window-mend` | mt-node | W | - |  | mt-node.cpp:3623 | v9.8z (round 977; link-path-spec 8d): a relayed pair's bucket at half its share's Q; it changes every relay's burst (section I, 22). off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--opener-ttl` | mt-node | R | - | `unset (2 hops)` | mt-node.cpp:3625 | v9.8z (round 977; link-path-spec 8a): the hops an opener lives, 2 to 8; the code's 2 is the release's (nothing measures the hops; a value out of range: exit 2) |
+| `--loop-qos` | mt-node | W | - |  | mt-node.cpp:3624 | v9.8z (round 977; link-path-spec 21c): macOS alone, the loop's thread asks the user-interactive class; never compiled. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--dir-revoke-swarm` | mt-node | W | - |  | mt-node.cpp:8091 | v9.8z (round 977; directory-spec 5b.5, DIR-I130 to DIR-I136): kind 6, the owner's REVOKEs told in the swarms, each link acknowledged (section I, 28). off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--dir-layout-strict` | mt-node | W | - |  | mt-node.cpp:8092 | v9.8z (round 977; directory-spec 5a.31, DIR-I31): a published range off its model's units gets no swarm. off in a release: never tried, and not before its trial and the owner's word (section 10) |
+| `--dir-recover` | mt-node | W | - |  | mt-node.cpp:9496 | v9.8z (round 977; directory-spec 5c.19): LIST turns parts 1 to 4 on for every head core (`off`, the default, none). off in a release: never tried, and not before its trial and the owner's word (section 10) |
 
 ## 7. guard_margin_mb: one figure for the memory guard's margin (open item G.32 (8))
 - **What it is (program-spec 7.3):** no member or head is started unless what it will read fits the free memory less the
@@ -1155,6 +1259,23 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
   with an `other`, every child's `kind`, `state`, `out`, `program` and `check` of 4.1, the role and the program together,
   the stop's signal and wait.
 - **C14 (round 931): the lines section 6 cites.** Each `F:N` in an audit row's Read-at cell, where F is the file name of a source of the row's child (the `sources` of the profile's children of that program: mt-block.cpp, mt-id.h, mt-serve.h and mt-prompt.h for mt-block; mt-node.cpp and mt-id.h for mt-node), read as C3 reads it, or `llama.cpp/src/...`, a file of the child's `.patch` source numbered in the patched file by the hunks' new starts. Line N exists (a llama.cpp line: it is one of the patch's added lines), and its code part (the line without its `//` or `/* */` comment, strings kept) holds the row's name in double quotes. A file that is no source of the child, or a version in brackets right after a citation, is a miss too: the column has no version but the profile's. Each miss names the row, the citation and what is wrong (no such file among the child's sources, no such line, not an added line, the name not on it, a version after it). Cells other than Read-at are not read (RP-I11).
+- **Round 985: the option readers, the include closure, the untried names.** (1) *The option readers (C4, C7; RP-I12).* Since
+  mt-node v9.8z some options are compared outside `main`: its loop hands the argument to a function (`NAME(a` or `NAME(a,
+  next)`) defined as `static bool NAME(const std::string & a`, which compares it (`a == "--x"` or `a != "--x"`) and
+  answers whether it took it. The check's list of mt-node's options is the names `main`'s loop compares and the names each
+  such function compares, from its definition's line to the first line that is `}` alone; before this round thirteen options
+  had no row and no miss said so. (2) *C15, the include closure (RP-I13).* From each child's sources that are not a
+  `.patch`, every `#include "F"` is followed: F beside the including file, else under tools/crypto, tools/mt-block,
+  tools/mt-dir, tools/mt-link, tools/obs or tools/ledger, read as the sources are (the work tree, or `--rev`); a name found
+  in none of them is another tree's (llama.cpp's, zstd's) and is not followed. A file so reached whose code holds a
+  `getenv` and that is not one of the child's `sources` is a miss, named with the child. So a switch a header reads is in
+  C3's and C7's sight: mt-wc.h's five names and mt-inlog.h's two had none before. (3) *The untried names (C5; RP-I14).* The
+  check holds a closed list, UNTRIED: the options and variables of section 10 whose trial is owed. A profile that names
+  one is a C5 miss whatever section 6's row says, so a row moved to P or O by mistake does not turn one on; a name leaves
+  the list in the round that registers its trial's result and, where it changes what a person's device does, the owner's
+  word. Today's list: the twenty-one options of section 10 and MT_BLOCK_ECONOMY, MT_BLOCK_ECONOMY_DIR,
+  MT_BLOCK_ECONOMY_REQUIRE, MT_BLOCK_INLOG_DIR, MT_BLOCK_INLOG_MB, MT_BLOCK_EXAM_PROJECTS, MT_BLOCK_EXAM_OUTCOME,
+  MT_BLOCK_EXAM_CHOOSE and MT_BLOCK_NEWCOMERS.
 - **C13 (`--outside`, program-spec 85; round P74; hs-o3-design 8.3 and 11.4, INV-13, decision 224):** the profile will run
   on devices outside the lab. head-serve's environment names `MT_BLOCK_EXAM_SHARE`; with `{exam_share}` the set's
   exam-share.txt is read by the engine's rule (its first 1,024 bytes, ASCII spaces, tabs and line ends dropped at both
@@ -1177,7 +1298,8 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
   a caller takes only exit 0 with its `PASS:` line as a pass (update-trust-spec 4e's outside check does).
 - **A `.patch` source (round 394, 4.7):** a source whose path ends in `.patch` is read as the added lines (`+`, not `+++`)
   of the files under `src/` and `ggml/src/` but `ggml/src/ggml-rpc/`; its removed and context lines are not read.
-- **Its own test (`--selftest`, with `--rev` when given):** 33 lines, each PASS or FAIL, then `selftest: <passed> of 33`,
+- **Its own test (`--selftest`, with `--rev` when given):** 41 lines since round 985 (33 at round 931; counted in the code:
+  the profile as it is, thirteen C13 cases, twenty-seven changes), each PASS or FAIL, then `selftest: <passed> of <lines>`,
   exit 0 only with all. The profile as it is gives no miss. Eleven C13 cases, each with a set made in memory and C13 on:
   the share `0`, `0:0:50:5000:1000` (E_MAX 0), `150:50:50:5000:999` (a CAL below 1,000), `150:50:50:5000` (four fields),
   601 characters, no exam-share.txt, head-serve without MT_BLOCK_BEACON, a beacon that is not JSON: each a C13 miss; and
@@ -1188,7 +1310,11 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
   taken out of its role (C6), an R switch set (C5), an unknown exit action (C12), a required field missing (C1), an audit
   row taken out (C7), a llama.cpp copy's row taken out (C7; round 394), a switch in `base_env` (C10), an unknown
   subcommand (C4), a key twice (C1), a lab switch LAB_MEM_CARD in the member (C5; P69), MT_BLOCK_NGL's first mt-block.cpp line moved to line 1 (C14; round 931), LLAMA_MT_WAKE's llama.cpp line moved to line 1, off the patch's added lines (C14). The selftest reads the profile
-  and the spec as the real run does; its C13 cases need no `--outside`.
+  and the spec as the real run does; its C13 cases need no `--outside`. Added since that list was written: two C13 cases of round P88 (a good share padded past
+  1,024 bytes: a miss; padded to exactly 1,024: none), three C8 cases of rounds P146 and P148 (the own keys file's, the
+  key ages file's and the proven file's placeholder under another name), and round 985's three: an option an option reader
+  parses with its audit row taken out (C7), mt-wc.h taken out of the member's sources (C15), and --dir-quiet given to the
+  node with its row made O in memory (C5, by the untried list alone).
 - **To replay:** `python tools\release\check_profile.py` (the work tree) and `python tools\release\check_profile.py
   --selftest`; on a commit: `--rev <commit>`; for devices outside the lab: `--outside` (with `--set <the folder that will
   be {bin}>`; today one C13 miss on tools\release, the share "0" until SX27's table, G.36 (e)). The release runs it itself:
@@ -1205,4 +1331,69 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 - The network's side (N1-N8); round 382's MT_BLOCK_NODE_CTL_TOKEN.
 - head-serve's owed items HS-O1 to HS-O4 (tests-owed row 129); HS-O3's exams end MT_BLOCK_EXAM's named gap.
 - The founder's answers F1-F3: given (decisions 222-224, 27 Nov).
-- The profile's target in dn_release.py (4.3).
+- The profile's target in dn_release.py (4.3): built in round P89 as a file of the `bin` kind (4.3's round 985 bullet); its
+  first real use is the release's own set, at the ceremony.
+- Round 985 (9 Dec): the gate of mt-node's test switches in a release's build line, and the 24 names it would close (4.7; open
+  item E.8 (a)); every trial section 10 names; the engine's own compiled list of names it refuses in a profile (4.4 step 4)
+  brought to section 6's new T and W rows and section 10's options (the program's lane); check_profile.py's whole run and
+  selftest on the commit that holds this round, once at the end.
+
+## 10. What was added since the profile's last versions, and its release value (round 985, 9 Dec 2026)
+The profile last named mt-node v9.8l (round 930) and mt-block v2.232 (round 953); it now names v9.8ze and v2.246. This
+table is every option, variable and build define the sources gained between them, read in the sources (the option loop and
+its readers, every `getenv` of the children's sources and of the headers they include, every define a `#if` tests), not
+taken from the rounds' reports. **The rule:** nothing untried is on in a release, and nothing that could change a person's
+answer is on without the owner's word. Every name below is off in the source unless said otherwise, none was ever tried
+(its round built it and ran the binary's own selftest alone), so the release value of each is ABSENT: the profile gains no
+row for any of them, and check_profile's untried list refuses one that appears (section 8). The three marked GIVEN were put
+in the profile by the program's rounds P146 and P148, before this round: they are named here as found, not changed.
+
+| Name | Program | Since | What it turns on | In the source, without it | Release value |
+|---|---|---|---|---|---|
+| `--pay-signers FILE` | mt-node | v9.8s (round 960) | the path to the ledger of credits: the ledger's signers file (economy-protocol-spec 15.1) | off: no question to the ledger, nothing sent | ABSENT |
+| `--pay-forward` | mt-node | v9.8s (round 960) | this node forwards sealed entries for its link partners (15.2) | off | ABSENT |
+| `--pay-intake-direct ADDRESS,KEY` | mt-node | v9.8s (round 960) | the lab's shortcut, named in the code: the node dials the intake itself | off | ABSENT (class T: never shipped) |
+| `--suspend-notice` | mt-node | v9.8v (round 965) | Linux: the system's suspend signal read from a `gdbus monitor` the node starts, a LEAVE said first | off on Linux (Windows has the notice with no option) | ABSENT (the owner's question: open items, section I, 23) |
+| `--dir-quiet` | mt-node | v9.8w (round 969) | a quiet member: a view of 2, periods ten times longer, nothing announced, no relay offer (directory-spec 13.8) | off | ABSENT (section I, 29) |
+| `--pay-work DIR` | mt-node | v9.8x (round 971) | earning: the block layer's work folder read and carried to the ledger (directory-spec 3b.13) | off: nothing new said, sent, read or written | ABSENT |
+| `--pay-tickets LIMIT,STOCK` | mt-node | v9.8x (round 971) | tickets asked ahead of the heads' use | off | ABSENT |
+| `--pay-answers9` | mt-node | v9.8z (round 977) | the ledger's answers by the format-2 check, the denied list and the active lines from the answer (3b.13b) | off: the older checks | ABSENT |
+| `--pay-evidence` | mt-node | v9.8z (round 977) | the block layer's evidence records carried to the ledger | off | ABSENT |
+| `--pay-fwd-large` | mt-node | v9.8z (round 977) | a sealed entry of 1,025 to 2,048 bytes through a forwarder in two parts | off: 976 bytes at most | ABSENT |
+| `--dir-dialback6` | mt-node | v9.8z (round 977) | the IPv6 door proved by a dial-back over IPv6 (directory-spec 13.6b) | off: IPv4's alone | ABSENT (its trial needs two devices with global IPv6 addresses) |
+| `--dir-meet6` | mt-node | v9.8z (round 977) | the meeting points on the IPv6 DHT as well (5.1e) | off | ABSENT |
+| `--relay-window-mend` | mt-node | v9.8z (round 977) | a relayed pair's bucket at half its share's Q (link-path-spec 8d) | off: one second of its share | ABSENT (section I, 22: it changes every relay's burst) |
+| `--opener-ttl N` | mt-node | v9.8z (round 977) | the hops an opener lives, 2 to 8 (link-path-spec 8a) | 2 | ABSENT: the code's 2 (class R) |
+| `--loop-qos` | mt-node | v9.8z (round 977) | macOS: the loop's thread asks the user-interactive class (21c) | off; never compiled | ABSENT |
+| `--dir-revoke-swarm` | mt-node | v9.8z (round 977) | kind 6: an owner's REVOKEs told in the swarms (5b.5) | off: the push every 10 minutes | ABSENT (section I, 28) |
+| `--dir-layout-strict` | mt-node | v9.8z (round 977) | a published range off its model's units gets no swarm (5a.31) | off | ABSENT |
+| `--dir-recover LIST` | mt-node | v9.8z (round 977) | 5c.19's parts 1 to 4 for every head core | `off` | ABSENT |
+| `--pay-answers10` | mt-node | v9.8zb (round 980) | the ledger's answers by its header's newer check, the denied list by pages (3b.13c) | off | ABSENT |
+| `--pay-kinds` | mt-node | v9.8zb, v9.8zd (rounds 980, 983) | seeding, relay and directory work counted and carried; nothing settled (3b.13c to 3b.13e) | off | ABSENT |
+| `--dir-look` | mt-node | v9.8zd (round 983) | the look for a model's holders, `dir holders` (10.17.5) | off | ABSENT |
+| `MTL_GATE_TEST_SWITCHES` (a build define) | mt-node | v9.8z (round 977) | every test switch reads as not set unless MTL_TEST is set (link-spec 14a) | not defined: 24 test switches read without MTL_TEST | NOT GIVEN by any build line; owed (4.7) |
+| `MTL_MAC_POWER` (a build define) | mt-node | v9.8v, v9.8z (rounds 965, 977) | the Mac's suspend notice (IOKit) | not defined; never compiled | NOT GIVEN |
+| `MT_NO_PAY` (a build define) | mt-node, mt-block | v9.8s, v2.237 (rounds 960, 968) | leaves the path to the ledger out of the build; a tree without the ledger's header builds so by itself | not defined in the lab's tree | the release lane's, with the release's commit (4.7); in either form the path is off without its options |
+| `MT_BLOCK_OWN_KEYS` | mt-block | v2.235 (round 964) | a member whose card backend cannot wipe serves its own key and this file's keys alone (block-layer-spec 8s) | unset: its own key alone | GIVEN since round P146 (`{own_keys_file}`, left out on a computer with no owner); never tried |
+| `MT_BLOCK_ECONOMY` | mt-block | v2.237 (round 968) | 1: the signed counts of work between a head and its members (8l) | off: no statement of it is reached | ABSENT |
+| `MT_BLOCK_ECONOMY_DIR` | mt-block | v2.237 (round 968) | the folder of the counts, shared with the node's --pay-work | empty: the counts off | ABSENT |
+| `MT_BLOCK_ECONOMY_REQUIRE` | mt-block | v2.237 (round 968) | 1: a join with no ticket refused | off: served, uncounted | ABSENT (section I, 17) |
+| `MT_BLOCK_KEY_AGES` | mt-block | v2.238 (round 970) | the days each key was seen, from the node's file, for the newcomers' rule | unset: this run's own memory; read only inside the newcomers' rule | GIVEN since round P148 (`{key_ages_file}`); it decides nothing while MT_BLOCK_NEWCOMERS is absent, and that one stays ABSENT |
+| `MT_BLOCK_PROVEN_FILE` | mt-block | v2.238 (round 970) | head-serve's file of the keys whose proofs it checked, kept across its runs | unset: no file, each run proves anew | GIVEN since round P148 (`{proven_file}`); never tried |
+| `MT_BLOCK_INLOG_DIR` | mt-block | v2.240 (round 973) | the head's kept input spilled, sealed, to a file of this folder beyond its bound (chain-spec 27.10 (2)) | no folder: every row stays in RAM | ABSENT (4.2's `{inlog_dir}` is used by no row) |
+| `MT_BLOCK_INLOG_MB` | mt-block | v2.240 (round 973) | the bound, in MB | 256; acts only with the folder | ABSENT: the code's 256 (class R) |
+| `MT_BLOCK_EXAM_PROJECTS` | mt-block | v2.242 (round 976) | "1": a decoy's project and opening from the registry (8q HS3.3e3) | off | ABSENT |
+| `MT_BLOCK_EXAM_OUTCOME` | mt-block | v2.243, v2.244 (rounds 978, 979) | "1": a decoy's outcome kept and taken up again by a later process (8q, HS3.5a) | off | ABSENT |
+| `MT_BLOCK_EXAM_CHOOSE` | mt-block | v2.243 (round 978) | "1": a decoy chooses its own members (8q, HS3.4b) | off | ABSENT |
+
+- **Thirty-five rows:** twenty-one options and two build defines of mt-node, one define of both programs, eleven variables
+  of mt-block. **Twenty-two test switches** came in the same rounds, each a T row of section 6 and never in a profile:
+  mt-node's MTD_TEST_REACH6, MTD_TEST_SHORT_ONE_S, MTL_TEST_FRC_MEET_MAX, MTL_TEST_FR_BADHASH, MTL_TEST_FR_CUT, MTL_TEST_FR_DROP_OFFER, MTL_TEST_FR_EARLY, MTL_TEST_FR_UNCONF_S, MTL_TEST_INV_LIFE_S, MTL_TEST_INV_NO_MEET, MTL_TEST_PAY_CLOCK_ADD, MTL_TEST_PAY_LIFE_S, MTL_TEST_PAY_START_S, MTL_TEST_PAY_WATCH_S, MTL_TEST_REC_HEAR_S, MTL_TEST_REC_WAIT_S, MTL_TEST_STORE_LIFE_S (each read only with MTL_TEST); mt-block's MT_BLOCK_TEST_NOWIPE_OWN, MT_BLOCK_TEST_DFIN_REFUSE,
+  MT_BLOCK_TEST_SLOT_EST_MS, MT_BLOCK_TEST_BAD_COUNT and MT_BLOCK_TEST_NO_COUNT.
+- **Not switches, so not in the table:** the control port's new words (`dir pay ...`, `dir holders`, `dir revoke-swarm`,
+  `dir layout`, `store-port`): the engine sends a word only where its own round built the caller (program-spec), and each
+  answers `err` or nothing new while its option is absent; dir-emu's options (a lab tool, never in a release); the
+  engine's and the ledger tool's own options (not children of this profile).
+- **No row of the model's run changed:** MT_BLOCK_RS, MT_BLOCK_MTP, MT_BLOCK_CTX, MT_BLOCK_PLACE_CTX, MT_BLOCK_PIPE,
+  MT_BLOCK_BATCH, MT_BLOCK_CHUNK, MT_BLOCK_INFLIGHT, MT_BLOCK_NGL, MT_BLOCK_HEAD_NGL, MT_BLOCK_CPU_ONLY and
+  MT_BLOCK_EXPERTS_CPU keep section 6's classes and values; round 985 only carried their Read-at lines.
