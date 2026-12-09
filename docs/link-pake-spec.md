@@ -192,6 +192,13 @@ PAIRING --PAIRED--> DONE      LOOKING --the code's end (5 minutes after the firs
 - **The invite link** (`deepnile://pair/...` or `deepnile://friend/...`): a full link-pairing-spec invite (the inviter's key
   and a 32-byte secret), no PAKE needed, for the owner who can carry a link (a message to himself, a QR code between two
   screens). It works across any two routers once a relay can carry a keyed first contact.
+  **`deepnile://friend/`: designed and built in round 959 (mt-node v9.8r; built, not run): directory-spec 3b.12.** Its
+  text is `k` and 120 base32 characters (the inviting home's link key, the secret, its end, a check); one use, 24
+  hours; no code, no PAKE, no confirmation; after the link pairing, 3b.10's step. It sits beside the two codes in
+  slots of its own (one made, one taken). The relay's part is NOT built and is named there: a relay registers a
+  pair of known keys (link-path-spec 8c), and the inviting home does not know the taker's key before the first
+  message, so two homes with no direct path do not meet by an invite today; 3b.12 writes what is missing (a one-time
+  meeting key made from the secret). `deepnile://pair/` is not built.
 
 ## 10. Tests (tools\mt-link\test\test_pake.py, NEW at the code's round; natbox homes as test_pair.py)
 - **PK0** draft 21's vectors of the X25519 suite, byte for byte (tools\mt-link\mt-pake.h's selftest): A.1.2 and A.1.4

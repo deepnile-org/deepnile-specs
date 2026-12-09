@@ -920,6 +920,15 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
     every session that is up and not keys-only (OD7-OD9, OD12).
   - No counter shows ODV-I9's "one OWND_ASK a meeting" and "10 times a session": code, the selftest's bounds, no
     emulation case. A SUCCEED's change of owner drops the old owner's records: code, no emulation case.
+- **Round 959 (9 Dec 2026; mt-node v9.8r; test code WRITTEN, NOT RUN):** the cases left above, in test_owndev.py:
+  **OD15** `ask` (one OWND_ASK a meeting and ten a session; not in the default list), **OD16** `tell` (a telling's
+  bound), **OD17** `succeed` (a SUCCEED's change of owner), **OD18** `never` (two computers never on together: a
+  third carries the records; not in the default list). `--only all` runs every word. Test aids added under MTL_TEST
+  alone: `dir owner test-counts` (`TESTC ask_out= tell_out= tell_max= meets=`), MTL_TEST_ODV_NO_GONE and
+  MTL_TEST_ODV_NO_OWND (a computer that sends no GONE, no OWND). Read in the code while writing them, not mended:
+  a SUCCEED drops nothing by itself: the old owner's records go when the new owner's OWNSIG is taken at the next own
+  pairing, and until then an old DEVREC is still accepted. Not emulated: an old owner's GONE dropped at the change
+  of owner (no way to make one after the change without the old owner key's file on the test's side of the rule).
 
 ### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; built in round 956, see "As built and run" at its end)
 - **The need.** The program's place Friends (design spec 9b2; program-spec 10.7): invite a friend by a code, see him in a
@@ -1083,7 +1092,7 @@ file and renamed; a damaged line is dropped and said once, and heals at the next
 - **FRC-I8** only a node that holds the owner key makes a FRIEND, an UNFRIEND, an FRLAB or an FRDEV.
 - **FRC-I9** every frame of this section is dropped and counted outside the session kind its table names.
 
-**Named, not built here.** The invite link (`deepnile://friend/`, link-pake-spec 9). ROTATE after a changed owner key.
+**Named, not built here.** (The invite link, `deepnile://friend/`: built in round 959, 3b.12.) ROTATE after a changed owner key.
 The 30 minutes a revoked friend's device stays trusted. Free work's counts (economy-protocol-spec 4): mt-block still
 reads the friends file as its stand-in for "a friend's device" (plan 03.11), so a friend's computers are served as the
 owner's own are; the signed check at a session's start comes with the counts.
@@ -1172,6 +1181,17 @@ owner's own are; the signed check at a session's start comes with the counts.
     computers); the 8 meetings' bound; the 24 hours and the 30 days (the selftest holds the 30 days' telling); a
     v9.8m partner (it answers no tagged PKQ: the code is "not found"); FRC-I5 by a capture on the wire (FC6 reads the
     other side's files and lists).
+- **Round 959 (9 Dec 2026; mt-node v9.8r; test code WRITTEN, NOT RUN):** the cases left above, in test_frcarry.py:
+  **FC17** `clock` (clocks apart), **FC18** `old` (old owner), **FC19** `flist` (OWN_FLIST in parts; not in the default
+  list), **FC20** `meet` (the 8 meetings' bound; not in the default list; a timing case: ten passes), **FC21** `unconf`
+  (the 24 hours, by MTL_TEST_FR_UNCONF_S), **FC22** `oldm` (a v9.8m partner; `--old-m`, skipped when that binary is
+  not there), **FC23** `early2` ("too many friends" and "old owner" with an early offer). Test aids added under
+  MTL_TEST alone: `dir friend test-counts` (`TESTC meets_max= meet_held= flist_out= flist_in= flist_parts= dial_max=`),
+  MTL_TEST_FRC_MEET_MAX (1 to 8), MTL_TEST_FR_UNCONF_S. Read in the code while writing them, not mended (each an open
+  item): the meetings' bound counts the dials this node began and not those still on their way, and never an
+  incoming meeting (FC20 may show it); "old owner" is reached only through D\owner\succeeds as read at the start, and
+  that reading checks the record's size and its old key, not its signature nor a REVOKE; at "too many friends", "old
+  owner" and "clocks apart" the other side ends "no answer", not the same word.
 
 ### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; built in round 957, see "As built and run" at its end; the wait by the real date since mt-node v9.8q, round 958: "The date")
 - **The need.** An owner's recovery words make the key his OWNREC names (3b.1). New words mean a new OWNREC, signed by
@@ -1445,6 +1465,274 @@ it was off: cancelled at its start, never applied (REC-I7).
     in the code); "an unsigned one with a higher made, one an hour at most" and the cap of 8 RECNOs (the selftest
     holds both); another owner than before; a joined computer's `.owner` that cannot be written; the two real days
     and two real computers; the home's engine writing the two files.
+- **Round 959 (9 Dec 2026; mt-node v9.8r; test code WRITTEN, NOT RUN):** the cases left above, in
+  test_recnew_node.py: **RC14** `oldn` (a v9.8n node in an own session; `--old-n`; not in the default list), **RC15**
+  `again` (an unsigned one with a higher made, one an hour at most), **RC16** `nos` (the cap of 8 RECNOs), **RC17**
+  `oldp` (a v9.8p computer beside a newer one; `--old-p`; not in the default list). `--only all` runs every word. No
+  switch was added for them. Read in the code, not mended: a second unsigned RECNEW that is refused is counted in
+  `o_bad` whether its made is higher or not. Not emulated: what a v9.8n node itself counts when it drops the three
+  frames (it has no counter for an unknown type: the test reads the newer side alone).
+
+### 3b.12 A friendship from an invite: the inviting home's key and a secret, no code and no search (mt-node v9.8r; link-pake-spec 9's invite link; the program's program-spec 137; specified 9 Dec 2026 before its code; built in round 959, see "As built" at its end)
+- **The need.** A friend's code (3b.10) is nine digits that two people say to each other, alive for a day, found by a
+  search under the code's first three digits. A person who sends a link by a message needs none of that: the link can
+  carry what a pairing needs whole. link-pake-spec 9 named it on 30 Nov ("a full link-pairing-spec invite: the
+  inviter's key and a 32-byte secret, no PAKE needed"); program-spec 137 carries today the nine digits alone in
+  `deepnile://friend/` and names this as the later stage. Read in v9.8q before the design: (a) link-pairing-spec 5 and 6
+  are built since v8.2 and are what a PAKE's run ends in (link-pake-spec 12.1 (e)): an invite's secret gives both sides
+  their DHT names, the inviter a beacon and the joiner a proof inside its sealed first message; (b) the joiner must
+  hold the inviter's key before it sends anything, the inviter learns the joiner's from that first message; (c) the
+  friend's step (3b.10) asks only for a keys-only session that both static keys authenticate, and reads nothing of the
+  PAKE; (d) the relay (link-path-spec 8c) forwards between two keys that each named the other, so a side that does not
+  know its partner's key yet cannot register for it; (e) a node's pairing state is one run a slot (3b.10's two slots).
+- **The choice.** The invite is link-pairing-spec 2's, made by the inviting owner's home: its link key and 32 random
+  bytes, with the time it ends. The two homes meet by link-pairing-spec 5 (the invite's own DHT names, the inviter's
+  beacon; on one home network a query that the beacon answers), pair by link-pairing-spec 6 (PA1-PA7 unchanged), and
+  run 3b.10's step, byte for byte, in that pairing's keys-only session. Nothing of 3b.10 after the step changes: the
+  friends' meetings, an owner's own computers, the ending. No frame is added to the directory's datagrams (0x50-0x70
+  are as before); two datagrams are added outside a session (below).
+- **Rejected, with what each costs:**
+  - **(R1) The invite carried through the PAKE** (the secret as a long code): the PAKE exists to make a short code
+    safe; with 256 bits it adds two round trips, a search by three digits that a link does not need, and five tries
+    that mean nothing.
+  - **(R2) The friends' path (10.11) for the first contact:** it needs each side's device key in the other's friends
+    file before a packet is answered (FR-I1). The invited side could hold the inviter's; the inviter cannot hold the
+    key of somebody it has not met.
+  - **(R3) The inviting owner's key in the invite, signed:** the step's FR_OFFER already binds the owner key to the
+    session that the invite's link key authenticates; a signature in the text would add 96 bytes to a link and prove
+    nothing more.
+  - **(R4) The invited person's name or key asked first, the invite made for that key alone:** a stolen invite would
+    then be worth nothing, at the price of a round trip before the link exists (he sends his key, the owner sends the
+    link). Named below as the stronger form; not what a link sent in one message can be.
+  - **(R5) An approval on the inviting home before the FRIEND is signed:** 3b.10 shows nothing of the other owner
+    (its R4), so the owner would approve a blank; and a link is sent to be opened while its sender is away.
+  - **(R6) An invite of many uses, or with no end:** PA2 (one key an invite) is what keeps a copied link from making
+    a second friend.
+  - **(R7) The invite's run in the friend's code's slot:** a code shown for a day would stop every invite, and the
+    other way (FRC-I7's reason).
+
+**The invite.** 75 bytes:
+
+| bytes | what |
+|---|---|
+| 1 | the form: 0x01 (a friend's invite, this section) |
+| 32 | the inviting home's link key (the static key of its sessions, link-security-spec) |
+| 32 | the secret: random bytes from the system's source |
+| 4 | when it ends: seconds since 1970 by the inviting home's clock, u32, little-endian |
+| 6 | the check: the first 6 bytes of BLAKE2b-256 over "DNFI-CHECK1" and the 69 bytes before |
+
+**Its text:** the letter `k`, then the 75 bytes in base32 (RFC 4648's alphabet in lower case, `a`-`z` and `2`-`7`, no
+padding: 600 bits are exactly 120 characters): **121 characters, `k[a-z2-7]{120}`**. A reader takes upper case as
+lower and nothing else (no space, no hyphen). In a link the program writes `deepnile://friend/` before it: 139
+characters. It can never be read as a friend's code (nine digits): it begins with a letter and is 121 long, and base32
+holds no `0`, `1`, `8` or `9`. The check is against a text cut or changed on its way (a wrong one in 2^48 passes),
+not against a forger: whoever changes an invite harms only himself. Base32 and not base64: no `-` or `_` for a
+message program to swallow, and a text that survives a change of case.
+
+**One use, 24 hours.** As the friend's code: the first key whose proof checks takes it (PA2), and it ends 86,400 s
+after it was made, by the inviting home's clock, whether used or not; the owner may end it sooner (`invite-cancel`).
+There is no count of tries: a wrong secret cannot be told from noise by the inviter and there are 2^256 of them.
+
+**What an invite is, plainly.** The text is the whole right to become this owner's friend once, for a day. Nobody is
+asked anything on either side: the inviting owner consented when he made it, the invited one when he took it. So:
+- **Whoever holds the text first can use it.** He becomes the inviting owner's friend under the name the owner typed
+  for the person he meant. What that gives him is what any friend has (3b.10): the owner's computers serve him as a
+  friend's, he learns the owner's key, the keys of the owner's computers and when they are on. It gives him nothing
+  of the owner key's power, no history, no file, and no other friend's name or key.
+- **What limits it:** one use (the person meant then fails, and is told "used" when the inviting home is on: the
+  one sign of a theft, and the owner ends the friendship with `dir friend end`); the 24 hours; the owner's cancel;
+  and that the text never touches a log, a status line, an event or a third computer (FRI-I6).
+- **What does not limit it:** nothing shows the inviting owner who took it (3b.10's R4). A friend's code read aloud
+  has the same hole for whoever overhears it; a link in a message is as private as that message.
+- **The stronger form (named, not built):** an invite made for one owner key, which the invited person sends first.
+
+**Replay.** A first message recorded and sent again brings only the key that sent it first, and is refused by its
+time (link-pairing-spec 6, step 3); after the pairing the invite is spent. An FR_OFFER is bound to its session's
+handshake hash (3b.10 rule 1). An invite's text shown again after its use meets "used".
+
+**How the two homes meet.** By link-pairing-spec 5, as built since v8.2:
+1. Both announce and look up on the DHT under the names the secret gives (HMAC over the role, the day and an index);
+   the inviting home's role is its link key's name (`d` and 16 hex of the key's id, link-pake-spec 12.1 (e)), the
+   invited side's is the invite's own: `i` and the first 8 bytes, in hex, of BLAKE2b-256 over "DNFI-ROLE1" and the
+   secret's 64 hex characters. To every address found the inviter sends its beacon, the invited side its first
+   message with the proof.
+2. **On one home network** (two owners in one house; a router that loops nothing back): every 2 s the invited side
+   sends to UDP 41797 (the broadcast address and the group of link-pake-spec 4.1) `"DNFI1Q" | nonce (16) | tag (16)`,
+   tag the first 16 bytes of HMAC-SHA256 under the secret over "DNFI lan|" and the nonce. An inviting home that hears
+   one from a private address with a tag of its living invite answers with its beacon (link-pairing-spec 5) from its
+   own socket, 2 a second a source at most; the invited side sends its first message to a beacon's source, as always.
+3. **Through a relay: NOT POSSIBLE TODAY, named.** Where neither side can receive first (link-path-spec 8's cases: a
+   hard router facing a port filter), a pair needs a relay, and the relay's registration is by the pair (8c: its own
+   key and the partner's id, each side naming the other, R-I2). The invited side knows both; the inviting side does
+   not know its partner's key until the first message, which is what the relay would have to carry. So an invite
+   pairs every two homes that have a direct path in at least one direction (link-pairing-spec's own reach, the
+   PAKE's too after its search), and for the rest it ends "expired" on both. **What is missing, exactly:** a
+   registration that names a partner by something both sides know before the pairing. The design that closes it,
+   for its own round (link-path-spec 8c and 8d change, so their tests and the relay's doors with them): the secret
+   also gives a one-time meeting key (X25519, its private half the first 32 bytes of BLAKE2b-512 over "DNFI-MEET1" and
+   the secret); the invited side registers at the relays of the invite's DHT names as (the meeting key, the inviter's
+   id) with the meeting key's MAC, the inviter as (its key, the meeting key's id), and the first message and its
+   answer travel as that pair's packets; after PAIRED both register by their real keys and the meeting key is
+   forgotten. The invite's bytes and text do not change for it. Until then link-pake-spec 9's sentence stands as
+   written: "once a relay can carry a keyed first contact".
+
+**The slots.** A node holds, beside its pairing code and its friend's code (3b.10), **one invite it made and one
+invite it is taking**, each a run of its own: four slots, none stops another (FRC-I7 kept, FRI-I7). A second
+`invite-new` while one lives, or a second `invite-take` while one runs, answers `busy invite`. Several living invites
+of one home at once: named, not built (each is a session that announces for a day).
+
+**The states.** The side that made it: `waiting` -> `signing` -> `done` | `failed`. The side that takes it: `looking`
+-> `signing` -> `done` | `failed`. `signing` is 3b.10's step (its rules 1-6 whole: the offers, L and U, the repeats,
+what a broken step leaves, a new step between friends). The run's session is a keys-only session of a friend's
+pairing (link-pake-spec 12.7; 3b.10): it lives until the invite's end plus 90 s while nothing has paired, then 150 s
+from the pairing at most, and ends 2 s after the step.
+
+**The inviting home keeps its living invite on disk** (`D\owner\invite`, one line: the secret, its end, the run's
+name; written whole and renamed; as private as the owner key it lies beside), so a restart does not kill a link that
+was sent: at its start the home takes it up again when its time has not passed and no key was paired with it. It is
+removed when the invite is spent, cancelled or over. The taking side keeps nothing: the person opens the link again.
+
+**"Used".** An inviting home that reads a first message whose proof checks for an invite it made and has spent,
+from another key than the one that took it, or from any key when that pairing's session is gone, answers
+`"MTL3U" | time in ms (8) | tag (16)`, tag the first 16 bytes of HMAC-SHA256 under the secret over
+"MTL3 pair used|", the time, the sender's key and its own; once a second at most. The taking side, on one whose tag
+checks and whose time is within 120 s of its clock, ends `failed` "used". The home knows a spent invite until its
+24 hours end, in memory: after a restart it is silent and the taker ends "expired" at the text's time.
+
+**Control lines** (the program's token; the home alone, `--owner-key`, `--dir`, `--device-key`, `--keys` and `--peers`):
+- `dir friend invite-new NAME` -> `invite <the 121 characters> life <seconds>`. NAME is the run's session name, as
+  `pake show NAME`. Refusals: `busy invite` (one lives); `err invite needs --owner-key (the owner's home device)`;
+  `err invite needs --dir and --device-key`; `err invite needs --keys or --device-key and --peers FILE`;
+  `err NAME: 1 to 64 characters`; `err the session name is in use` (a session's, or another slot's living run's);
+  `err no random source`; `err the invite was not kept` (its file); `err no link pairing` (the session was not made).
+- `dir friend invite-take TEXT NAME` -> `ok`. Refusals: `busy invite` (a take runs); `err the invite's text does not
+  check` (not 121 characters of the form, a wrong check, an unknown form); `err the invite is over` (its time, by
+  this clock); `err your own invite` (its key is this node's); the three `needs` and the NAME lines above;
+  `err peers file`; `err no answer` (a lasting session already links the two nodes); `err no link pairing`.
+- `dir friend invite-cancel made|taken` -> `ok` (the run ends `failed` "cancelled"; a made one is spent for good) |
+  `err no invite`.
+- `dir friend invite-status` -> two lines, counts and states only: `INVITE side=made state=<waiting|signing|done|
+  failed> why=<word, spaces as _, or -> left=<seconds to its end, 0 once the run is over> fstep=<3b.10's> f_out= f_in=
+  f_bad= f_early= q_in=<queries of the home network answered> used_out=<"used" said, by this node in all>` and
+  `INVITE side=taken state=<looking|signing|done|failed> why= left= fstep= f_out= f_in= f_bad= f_early= q_out=<queries
+  sent> beacons=<beacons taken, by this node in all>`; a side with no run since the start: `INVITE side=made state=none`
+  (or `side=taken`), nothing after. The node's `status` shows one such line a slot in use. Never the text, the
+  secret, a key or a name.
+- The event `{"ev":"invite","side":"made"|"taken","state":...}`, one a change, with `"why"` when failed and, on
+  `done`, `"friend":"<the other owner's key>"` (to the program's token only, as 3b.10's `pake` done). 3b.10's
+  `friend` events follow as there.
+
+**Why's words.** 3b.10's of the step, unchanged ("no answer", "bad offer", "old owner", "too many friends", "clocks
+apart"), with "your own invite" where the code says "your own code"; and "cancelled", "expired" (the invite's time
+came with nothing paired), "used" (the taking side), "no link pairing" (the session could not be made), "peers file",
+"no random source".
+
+**Failure cases.**
+
+| case | what happens |
+|---|---|
+| a text cut, changed, of another form, or nine digits given to `invite-take` | `err the invite's text does not check`; nothing begun |
+| an invite past its time when taken | `err the invite is over`; while looking: `failed` "expired" at that time, on each side by its own clock |
+| the taker's secret wrong (a text forged with a right check) | its proof fails on the inviter (`pair_bad`), nothing answers; "expired" at its time |
+| two people take one invite | the first whose proof checks pairs; the second is told "used" |
+| a stolen invite used first | the thief is the friend; the person meant is told "used"; the owner ends it (`dir friend end`) and sends a new one |
+| the invite taken on the home that made it | `err your own invite` |
+| the invite taken on another home of the same owner key | the step fails "your own invite" on both; the invite is spent; nothing kept |
+| the inviting home off while the invite is taken | the taker looks until the invite's time; they meet when the home is on again (its invite is on disk) |
+| the inviting home restarted after PAIRED, before the step's end | the invite is spent; the taker's step fails "no answer"; 3b.10 rule 5 for what U holds |
+| the taking side restarted | nothing kept; the link is opened again: before the pairing as the first time; after it, "used" |
+| no direct path between the two homes | "expired" on both (the relay's gap, above) |
+| the step fails after the pairing (clocks apart, too many friends, old owner, a lost answer) | 3b.10's word; the invite is spent: a new one is needed |
+| `invite-cancel made` while a taker is in its step | the made side `failed` "cancelled", its session ended; the taker "no answer"; rule 5 |
+| the inviter's key already known to the taker (a pairing before), or the taker's to the inviter | the pairing is by the invite's role all the same (a key may hold two roles); the older line is untouched |
+| a lasting session already links the two nodes | the take fails "no answer" before anything is sent (3b.10: the step never over a lasting session) |
+| clocks more than 10 minutes apart | the pairing is refused (`pair_clock`, link-pairing-spec 7); "expired" at its time |
+| a "DNFI1Q" from a public address, with a wrong tag, or with no invite living | dropped; counted when an invite lives |
+| an "MTL3U" with a wrong tag or an old time | dropped |
+| `D\owner\invite` damaged, or its key already paired | removed at the start; said once; no invite lives |
+| the peers file cannot be written (either side) | the inviter refuses the pairing (`pair_nowrite`); the taker: `err peers file` |
+| a friend's code, a pairing code and both invites at once on one home | all four run; each ends by itself |
+
+**Invariants.**
+- **FRI-I1** an invite brings at most one friendship: one key is paired with it (PA2), and one step runs in that
+  pairing's session.
+- **FRI-I2** the FRIEND is signed only inside a session that the invite's link key and the taker's proof of the
+  secret made (PA1, PA6), with the owner keys bound to it by 3b.10's offers; FRC-I1 to FRC-I4 hold as there.
+- **FRI-I3** the secret never leaves the two devices: on the wire only HMACs under it (the DHT names, the beacon's,
+  the query's and "used"'s tags) and the sealed proof (PA5).
+- **FRI-I4** after its time no invite pairs anything, by the inviting home's clock; a cancelled or spent one never
+  again, a restart included.
+- **FRI-I5** nobody but a holder of the text can make the inviting home answer anything but its beacon to a
+  query's sender on its own network.
+- **FRI-I6** the invite's text and secret are given once, in `invite-new`'s answer, and are never in a log, a
+  status line or an event; no owner key, device key or name either (FRC-I6), the `done` event's `friend` aside.
+- **FRI-I7** an invite made, an invite taken, the friend's code and the pairing code never stop one another.
+- **FRI-I8** only a node that holds the owner key makes or takes an invite (FRC-I8).
+- **FRI-I9** a node that never made or took an invite sends and answers nothing of this section: its bytes on the
+  wire are v9.8q's.
+
+**Named, not built here.** The relay's gap and its meeting key (above). An invite for one owner key (R4). Several
+living invites of one home. "Used" told after the inviting home's restart. The taking side's run kept over a
+restart. `deepnile://pair/` (an own computer by a link: the same invite with 12.8's step; its form byte is free).
+An invite between two homes on one network with no internet is covered by the query; one across the internet needs
+the DHT, as every first contact.
+
+**Tests** (tools\mt-link\test\test_frinvite.py, on test_frcarry.py's frame; each timing check ten passes):
+- **FI1** two homes: `invite-new` on A, `invite-take` on B: both `done`, each lists the other `mutual` with its
+  devices, the `invite` events in order with the other owner's key on `done`, a `friend` `made` on both; A's
+  `D\owner\invite` gone;
+- **FI2** the text: 121 characters of the form; upper case taken; one character changed, one cut, nine digits, another
+  form byte: `err the invite's text does not check`;
+- **FI3** the invite taken on the home that made it: `err your own invite`; on a second home of the same owner key:
+  both "your own invite", nothing kept;
+- **FI4** a second taker (a third home) after FI1's: `failed` "used"; A's list unchanged; and the first taker's own
+  second take of the same text: "used";
+- **FI5** the life (MTL_TEST_INV_LIFE_S): nobody takes it: A `failed` "expired", the file gone; a take of the dead
+  text: `err the invite is over` (the taker's clock) or "expired";
+- **FI6** `invite-cancel made` while B looks: A "cancelled", B never pairs and ends "expired"; `invite-cancel taken`;
+  `err no invite` with none;
+- **FI7** the four slots at once on A: a pairing code, a friend's code, an invite made, an invite being taken from C:
+  each ends by itself (A2 pairs, B befriends by the code, D takes A's invite, A takes C's); `busy invite` for a second
+  of each kind;
+- **FI8** A stopped while its invite lives and started again: `waiting`, the same `left` less the stop; B takes it: done;
+- **FI9** A stopped right after PAIRED (MTL_TEST_PAIR_DIE) and started: no invite lives (the file's key is paired); B
+  ends "expired" at the text's time ("used" is not told after a restart: named above), or "no answer" when its
+  session was sealed before A stopped; nothing mutual;
+- **FI10** the step's cuts in an invite's session (MTL_TEST_FR_CUT 1-3): 3b.10 rule 5's states;
+- **FI11** each owner's second computer learns the friendship at its own session, as FC6;
+- **FI12** FRI-I6: no text, secret, key or name in any output, status line or event of the nodes (the answer of
+  `invite-new` and the `done` event's `friend` aside);
+- **FI13** a node with no owner key: both lines refused; the `needs` refusals;
+- **FI14** one home network (natbox, test_pake.py's home frame, the DHT off): the query and the beacon pair the two;
+- **FI15** two homes with no direct path (natbox's hard routers): both "expired" (the named gap, so that the day a
+  relay carries it the case turns);
+- `--selftest` INV: the text made and read back, its vector, each refusal of its form; the role, the query's and
+  "used"'s tags; the four slots kept apart; a session's life by its invite; the lines' refusals with no owner key.
+
+- **As built (round 959, 9 Dec 2026; mt-node v9.8r, tools\mt-link\out\mt-node-v98r.exe, -Repro, 5,281,280 bytes, SHA-256
+  34c241c9c6404f6b9c36d528b539eebf4f2c145db37b51dd640b88890f3331ee; results\r959\r959-node.py on v9.8q's source; BUILT,
+  NOT RUN: the owner's decision of 9 Dec 2026, every trial is gathered at the end):**
+  - What ran: the compile (the log's lines are v9.8q's: no new warning) and the binary's own `--selftest` once (exit 0,
+    140 lines, none WRONG; its INV line: the text and its vector, each refusal of its form, the role, the two tags, the
+    four slots kept apart, a session's life by its invite, the lines' refusals). A scratch build outside the tree and
+    its selftest came before the tree was touched. **Not run: test_frinvite.py and every case FI1-FI15** (written,
+    compiled by py_compile). FI14 and FI15 are outside its default list (`--only lan`, `--only hard`: natbox homes).
+  - No frame and no card message was added (mt-card.h and mt-card.cpp are untouched): the step is 3b.10's three frames
+    in a keys-only session. Two datagrams outside sessions are new, "DNFI1Q" and "MTL3U" (above). The run sits in
+    link-pake's slots: four of them (0 the pairing code, 1 the friend's code, 2 the invite made, 3 the invite taken),
+    the step's state moved into the slot so that two steps never share it.
+  - Beyond the text above. A keys-only session of an invite lives to the invite's end, not 150 s (the session's own
+    life, `ko_life`; set back to 150 s at PAIRED). A first message that names an invite's role is always read as a
+    pairing (the key's old role is not looked up first), so a home already known by another role takes the invite's
+    way. `pake show` and `pake enter` refuse a NAME a living invite uses. The disk's invite is read at the node's
+    first tick; a node not started as the owner's home leaves the file as it is.
+  - Limits, named: one invite made and one taken at a time; "used" is not told after the inviting home's restart (the
+    spent invite is in memory); the taking side's run is not kept over a restart (the person takes the text again);
+    the inviting home's peers file gains one line a used invite (`i...` and the key) and nothing removes it when the
+    friendship ends; the step's log lines of an invite's run still begin `PAKE:` (the events and the status say
+    `invite`). The relay's gap stands as written: no relay carries an invite's first contact.
+  - Test switches (under MTL_TEST alone): MTL_TEST_INV_LIFE_S (the 24 hours as that many seconds); MTL_TEST_FR_CUT and
+    MTL_TEST_PAIR_DIE are 3b.10's and link-pairing-spec's, unchanged.
 
 ## 4. Cards
 - **The fields:**
