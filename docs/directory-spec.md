@@ -799,6 +799,11 @@ A frame of another length, or over another session, is dropped and counted (`o_b
   stat=<hex or ->` (`revoked` the REVOKE's time; `seen` the seconds since the last sign of life, -1 never; `self` this
   device's own record, its `up` 1 and `seen` 0; percent-encoding as link-pake-spec 12.2's). On a device that holds a REVOKE
   of itself the first line is `REVOKED from=T`, then its records as it last held them. Unpaired: `ok 0`.
+  **(round 961, mt-node v9.8t)** each line ends with two more fields, after `stat=`: `rec=<T> rec-heard=<S>`: the made
+  time of the owner's record (OWNREC) that computer said it holds, and how many seconds ago it said so; `rec=0
+  rec-heard=-1` while it has said nothing to this node since this node started. This computer's own line carries its
+  own record's made time and `rec-heard=0`. A node older than v9.8t writes the line without the two fields. The whole
+  rule is 3b.11's "Which record each computer holds".
 - `dir owner name KEYHEX NAME SYSTEM` (the owner's node; NAME and SYSTEM percent-encoded, `-` for empty) -> `ok`, or `bad:
   ...` (no `--owner-key`; not one of this owner's computers; a revoked one; a name or system out of form).
 - `dir owner look` -> `ok`: the program is looking; the meetings' short periods for 600 s.
@@ -807,7 +812,8 @@ A frame of another length, or over another session, is dropped and counted (`o_b
 
 **The event** (EV1, link-spec 12): `{"ev":"owner","what":"devices"}` when a DEVREC, a REVOKE or a GONE is taken or made, a
 STAT of another seq is taken, or a computer's `up` changes or its `seen` crosses 660 s (90 s while looking); at most one a
-second. It holds no key and no name: the engine then asks `dir owner devices`.
+second. It holds no key and no name: the engine then asks `dir owner devices`. (round 961: also when the record a
+computer says it holds is another than the one it said before, 3b.11; never for the mere passing of `rec-heard`.)
 
 **Failure cases.**
 
@@ -1319,6 +1325,7 @@ says so, and its engine writes the two files (it always has).
 | 0x6E OWN_REC | `recs` (16) | 16 | an own session, with each OWN_SUM |
 | 0x6F OWNR_ASK | none | 0 | an own session |
 | 0x70 OWNR | flags (u8: bit 0 a last applied RECNEW follows, bit 1 a waiting one) \| those RECNEWs \| n (u8, 0 to 2) \| n RECNOs | 2-832 | an own session |
+| 0x73 OWN_HELD (round 961, v9.8t) | `made` (u64) of the OWNREC held now \| 0 to 56 bytes a later version may add, ignored | 8-64 | an own session, with each OWN_SUM and when the held OWNREC changes |
 
 `recs` = BLAKE2b-128 over the held OWNREC, the waiting RECNEW's hash or 32 zero bytes, and each held RECNO's hash in
 order. A `recs` that differs asks (OWNR_ASK, once a meeting); the OWNR's parts are judged one by one by the rules
@@ -1472,6 +1479,100 @@ it was off: cancelled at its start, never applied (REC-I7).
   switch was added for them. Read in the code, not mended: a second unsigned RECNEW that is refused is counted in
   `o_bad` whether its made is higher or not. Not emulated: what a v9.8n node itself counts when it drops the three
   frames (it has no counter for an unknown type: the test reads the newer side alone).
+
+**Which record each computer holds** (round 961, 9 Dec 2026; mt-node v9.8t; specified before its code; the program's
+program-spec 135.4; built, not run: see "As built" at this block's end).
+- **The need.** After new recovery words the program must say, for each of the owner's computers, "this computer has
+  not taken the new words yet", and say it truthfully for a computer whose program is older or whose engine is
+  silent. Until v9.8s the node said nothing per computer, and each engine guessed from the others' OWN_STAT words.
+- **Read in v9.8s before the design.** The only thing a computer tells the others about its OWNREC is `recs` (0x6E):
+  one hash over the held OWNREC, the waiting RECNEW's hash and every held RECNO's hash together. The record's `made`
+  is in no frame. A hearer could only try the records it holds itself against that hash, and a different set of
+  RECNOs (a lost frame, a meeting half done) would then read as "another record": not honest, so not used. Every
+  frame of an own session is taken at its exact length only (OWN_SUM 32, `recs` 16, the two asks empty, OWNR and OWND
+  to the byte), and OWN_STAT's tail is the engine's own words: a field added to any of them would make a v9.8m-v9.8s
+  node drop the whole frame and count it, breaking its sync. So one new frame, the next free number: 0x73 (0x71 and
+  0x72 are economy-protocol-spec 15's).
+- **The frame.** 0x73 OWN_HELD, body: `made` (u64, little-endian: the held OWNREC's own field, 3b.1) | 0 to 56 further
+  bytes. A v9.8t node sends the 8 bytes alone and ignores every byte after them, so that a later version can add to
+  this frame without a new number. Shorter than 8, longer than 64, or `made` 0: dropped and counted (`o_bad`).
+- **The rule.**
+  1. *Who says it, and when.* A computer that holds an OWNREC sends OWN_HELD over an own session (3b.9) with each
+     OWN_SUM (every meeting, and whenever its lists change), and once more over every open own session when the
+     OWNREC it holds changes (a RECNEW applied; the home's line). Nothing dials for it: a computer with no session
+     learns at the next meeting (300 s, 30 s while the program looks).
+  2. *What the hearer keeps.* For the device key the session's FHELLO proved: the `made` and the moment it came, in
+     memory only. The newest word replaces the older one, whatever its value (it says what that computer holds now).
+     Over one session a `made` lower than one this session already gave is dropped and not counted (two datagrams
+     that crossed; a computer's record never goes back while it runs); a new session's first word is taken as it is.
+  3. *What it changes.* The two fields of the DEVICE line and nothing else. No OWNREC, RECNEW, RECNO, wait, date or
+     return rule reads it; REC-I7's "heard" stays the `recs` and the OWNR.
+- **The DEVICE line** (`dir owner devices`, 3b.9), two fields at its end, after `stat=`:
+  - `rec=<T>`: the `made` (unix seconds) of the OWNREC that computer said it holds, when it last said so; `0`: it has
+    said nothing to this node since this node started (never guessed, never taken from a third computer's word);
+  - `rec-heard=<S>`: the whole seconds since it said so; `-1` with `rec=0`.
+  - This computer's own line: `rec` the `made` of the OWNREC it holds now, `rec-heard=0`.
+  - A removed computer's line keeps what was last heard before its REVOKE was held (its sessions are no longer own),
+    with `rec-heard` growing.
+  - The program's reading: against this computer's own `rec`, another computer's is lower (it has not taken the newest
+    record this computer holds), equal, or higher (this computer is the one behind); `rec=0` is "not known": the
+    program says nothing about that computer. `rec-heard` beside `up` and `seen` says how old the knowledge is. While
+    an unsigned change waits (state WAITING) every computer still holds the old record and the lines are equal: the
+    wait itself is `dir owner recstat`'s.
+- **The event.** `owner` `devices` (3b.9's, once a second at most, no field) when a computer's `rec` becomes another
+  value; not when the same value is heard again.
+- **Failure cases.**
+
+  | case | what is seen | what the node does |
+  |---|---|---|
+  | OWN_HELD from a stranger, a friend's device, a removed computer, or over a keys-only session | no own session | dropped, `o_bad`; nothing answered (REC-I3) |
+  | 7 bytes or fewer, more than 64, `made` 0 | the form | dropped, `o_bad` |
+  | bytes after the first 8 (a later version) | the length, 9 to 64 | the first 8 taken, the rest ignored |
+  | the other computer runs v9.8m-v9.8s | it never sends 0x73 | its line stays `rec=0 rec-heard=-1` for ever: not known, never guessed |
+  | a v9.8m-v9.8s node receives 0x73 | a type it does not know | dropped as an unknown datagram of the directory (its count of those rises by one a frame; `o_bad` does not move; read in v9.8s's code, no run); nothing of 3b.9, 3b.10 or 3b.11 changes for it |
+  | this node started again | memory only | every other computer `rec=0` until its next meeting (one period) |
+  | the other computer is off | no session | the last value stays, `rec-heard` grows; the program shows its age |
+  | the other computer lies about its record | its own word over its own session | believed for the line alone: nothing but the program's sentence depends on it (named: a word, not a proof) |
+  | two OWN_HELD of one session cross on the way | a lower `made` after a higher | the lower dropped, not counted |
+  | a computer's record went back between two runs (its file not written, 3b.11's start) | a new session, a lower `made` | taken: it is what that computer holds now |
+  | the owner key is replaced (a SUCCEED, another owner than before) | the records' owner | the old sessions are no longer own; a value held for a key stays until that key says another or the node starts again (named) |
+
+- **Invariants.**
+  - **REC-I8** another computer's `rec` is only a value that computer itself sent over an own session during this run
+    of the node; with none, `rec=0 rec-heard=-1`. Nothing is derived, inferred from `recs`, or relayed by a third.
+  - **REC-I9** OWN_HELD changes the DEVICE line's two fields and nothing else: no decision of 3b.11 or 3b.9 reads it.
+  - **REC-I10** a node older than v9.8t is unaffected: every frame it knows is byte for byte v9.8s's, at the same
+    moments; it drops 0x73. A node with no other computer of its owner sends nothing new (ODV-I11 stands).
+  - **REC-I11** bounded: one OWN_HELD with each OWN_SUM and one a change of the held OWNREC, a session; a body of 64 bytes
+    at most (8 are sent); one `made` and one time kept a computer.
+  - REC-I3 and REC-I6 hold for it: the frame leaves no own session; a `made` is in no log, status line or event
+    (`dir owner devices` alone gives it, to the engine: ODV-I6).
+- **Named, not built.** The knowledge is not kept across a restart of the node (a file a computer would be one more
+  thing to keep right; one meeting brings it back). A computer that is never on with this one is known only through
+  its own word, so it stays unknown here even when a third computer knows (no relaying: REC-I8). The home does not
+  tell the ledger or anyone else what it heard.
+- **Tests.**
+  - the selftest's NEW line `ORH`: the frame's number; its body made and read back; 7 and 65 bytes and `made` 0
+    refused, 64 bytes taken by their first 8; the line's two fields for this computer, for one never heard and for
+    one heard a while ago (whole seconds, rounded down);
+  - **RC18** `held` (test_recnew_node.py; a home and two computers, all met): every line on every computer shows the
+    first record's `made` with a `rec-heard` of 0 or more; one computer stopped; a signed change on the home: the
+    home's own line shows the new `made` at once, the running computer's line on the home turns to the new `made`
+    (it took the change and said so), the stopped computer's line on the home and on the other keeps the OLD `made`
+    with `rec-heard` growing and never turns while it is off; started again: its own line shows the old `made` until
+    it takes the change, then the new, and its line on the two others turns to the new; the home started again: the
+    others' lines are `rec=0 rec-heard=-1` until they meet, then the new `made`; a forged 0x73 of 7 bytes, of 65
+    bytes and with `made` 0 over an own session: `o_bad` + 1 each, the line unchanged; one of 16 bytes: taken by its
+    first 8; no log holds the word `rec=`;
+  - **RC19** `helds` (`--old-s`: a v9.8s binary as one of the two computers; not in the default list): the older
+    computer's own `dir owner devices` lines have no `rec=` and no `rec-heard=`; on the home and on the newer
+    computer its line stays `rec=0 rec-heard=-1` through a signed change that all three take (the older one by the
+    frames it knows: its `dir owner recstat` shows the new record); the newer two show each other's new `made`; the
+    older one runs on and the newer two's `o_bad` do not move.
+- **As built (round 961, 9 Dec 2026; mt-node v9.8t, tools\mt-link\out\mt-node-v98t.exe; results\r961\r961-node.py;
+  BUILT, NOT RUN: the binary's own selftest alone ran; RC18 and RC19 are written and compiled, owed to the end's
+  trials):** as written above. In the code the frame is OWN_HELD, taken by the recovery frames' reader (an own
+  session's key, else counted); the line's two fields are one pure function, read by the selftest's ORH line.
 
 ### 3b.12 A friendship from an invite: the inviting home's key and a secret, no code and no search (mt-node v9.8r; link-pake-spec 9's invite link; the program's program-spec 137; specified 9 Dec 2026 before its code; built in round 959, see "As built" at its end)
 - **The need.** A friend's code (3b.10) is nine digits that two people say to each other, alive for a day, found by a
