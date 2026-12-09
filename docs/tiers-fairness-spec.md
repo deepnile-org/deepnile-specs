@@ -73,6 +73,18 @@
 - **First, the verdict:** round 200's seeds against its four registered predictions; the founder is told the share the
   homes earned with data centers at half the places (his question of decision 86). If homefirst+pressure misses T-I2
   (80%) or T-I7, say so and stop: the rules change in the spec before any code.
+  - *The verdict (round 551, 28 Nov 2026; results\r550-r569\r200, 48 runs at 20,000 homes, seeds 1-3, on tiersim's
+    speed-only change r551, its outputs proved the registered code's byte for byte; read by experiments\r551-verdict.py; T-I2
+    read, before the runs, as the Slow, Medium and Fast work the homes had places for: that work less the place-seconds a
+    data center took while a home able to serve the request had room):* homefirst+pressure with data centers at half the
+    places holds T-I2 (1.0 at every seed, by the order's construction; 0.873-0.876 by the strict reading that counts the
+    peak's work beyond the homes' places) and T-I7 (0 samples with a request waiting while a member able to serve had
+    room); the homes earned 65.9-66.2% (Gini 0.37), at 30% data centers 67.7-67.9%. Round 200's predictions: (1), (2), (3)
+    met at every seed (random+idle: the homes 37.1-37.2%; no help from above: about 105,000 left in 3 hours while data
+    centers had room); (4) missed in its first half: data centers posing as homes did 17.5-17.8% of the work (at most 16.5%
+    of the Slow, Medium and Fast work), under T-I6's quarter; the age weight cut it to 16.4-16.7%. **The gate opens:** the
+    head's order (sections 8-9, mt-block v2.46) needs no rule changed first. Named: posing as homes, data centers take 16% of
+    the lower tiers' work while a true home has room (R2 cannot tell them; T-I2 by the same reading 0.836-0.844).
 - **The tier table (28.1: every model its own conditions):** in the model's release metadata (05.9's targets, field
   `tiers`), until then a file `MT_BLOCK_TIERS=<path>` (NEW): `{"model":"<hash>","tiers":[{"name":"max","bar_wps":40,
   "len_max":1},{"name":"fast","bar_wps":20,"len_max":2},{"name":"medium","bar_wps":8,"len_max":4},{"name":"slow",

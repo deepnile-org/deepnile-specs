@@ -185,3 +185,56 @@ after 10 s; RN6 a port held by another program: reported, that program alive; RN
   time; a server that writes 20 MB an hour keeps only its last 20 MB).
 - **Tests:** test_run.py's R1a (24 files a server, its first removed, an hour of 2 s) and R1b (never above 20 MB, the first
   removed, 1 MB a second, an hour of 10 s; the runner's own file present).
+
+## 13. A memory cap a server (open item A.18; round 967, 9 Dec 2026; written before its code; built, its tests owed)
+- **Why.** A model server that takes more memory than the device has free makes the system page to its drive (rounds 274
+  and 310: 20 GB to 0.2 GB in 11 s, faster than any poll; a drive worn by it reset 317 times in a week). A poll comes too
+  late; a cap does not. The block suite has it since round 497 (tools\mt-block\suite\memguard.py); this is the runner's.
+- **Nothing changes without it.** A config with no `mem_cap` and no server's `mem_cap_mb` or `mem_need_mb` runs exactly as
+  before: no cap, no hold, no new log line (R-M2). The release's configs name none today; the lab's do.
+- **The config.** Top level, optional: `"mem_cap": {"margin_mb": M, "min_mb": N}` (M default 6144, N default 1024): every
+  server is capped at what the device has available when that server starts, less M. A server's own, optional:
+  `"mem_cap_mb"`: a number above 0 (that many MB, whatever is available), 0 (this server has no cap), or `"avail"` (available
+  less the margin, with no top-level entry needed); `"mem_need_mb"`: what the server is known to take in all, counted before
+  it starts.
+- **The hold (every system).** Before a start: with `mem_need_mb`, available less the need must leave the margin; in the
+  `avail` way, available less the margin must be at least `min_mb`. Else the server is not started: `HELD <name> : memory:
+  <why>: not started (checked again in 30 s)`, said once until it starts; never counted as a crash (R4 untouched).
+- **The cap (Windows).** The server's job (section 3's, one a server) also carries JOB_OBJECT_LIMIT_JOB_MEMORY: the
+  committed memory of the server and of every process it starts may not pass the cap in all. An allocation over it fails
+  inside the server, which ends by its own error path; the runner sees an exit like any other (section 5). At a capped
+  server's exit the runner logs `MEM <name> : its job's peak <P> MB of its cap <C> MB`: a fact for whoever reads the log, no
+  verdict. At its start: `CAP <name> : <C> MB committed in all (<way>)`.
+- **What the cap does not count (named).** (1) A file mapped and not copied (a model mapped, weights shared between
+  processes): its pages are the device's memory but not the job's commit. `mem_need_mb` and its hold are for that; a lab
+  model server over RPC reads its file and never maps it (the guide's rule). (2) On Windows a process's card allocations are
+  charged to its commit (WDDM; round 677): a server that uses the card gets a fixed `mem_cap_mb` that holds its card bytes
+  too, or 0; the `avail` way would count memory that never pages. (3) macOS and Linux: no cap is set (a shortcut, named: the
+  watcher has no job; an address-space limit would count mapped files); the hold acts, and `NOTE <name> : no memory cap on
+  this system: the hold alone` is said once a server.
+- **Failure cases.**
+
+| Case | Action |
+|---|---|
+| a bad value (a negative number, a word that is not `avail`, a margin or a minimum under 0) | the runner refuses the config at its start (exit 2), naming the server |
+| the job cannot take the limit (Windows refuses it) | that server is not started (`ERROR`, again in 60 s): a cap asked for is never silently dropped |
+| available less the margin under `min_mb`, or available less the need under the margin | the hold: not started, checked again in 30 s |
+| a server passes its cap | its allocation fails; its exit is an exit (section 5: backoff, then the crash loop's pause); the MEM line says the peak |
+| a server's child passes the cap | the same: the job counts every process of it |
+| the device's memory is taken by another program after the start | nothing: the cap was set from what was available then (named: a cap is not a reservation) |
+| an update's trial (update-trust-spec 4) whose server has a cap | an exit at the cap counts as any crash of the trial (3 within 10 minutes: rolled back); a hold is not a crash, and the trial's hour runs on while its server is held (named: a held hour proves nothing; no release config names a cap today) |
+
+- **Invariants.** **R-M1** on Windows a server whose config asks for a cap never runs outside a job that carries it.
+  **R-M2** a config that asks for none behaves as before this section, line for line. **R-M3** a hold starts nothing and
+  kills nothing.
+- **Pure parts and their selftest** (`python dn_run.py --selftest`; no process, no job made): `mem_cfg_error` (a config's
+  bad values), `mem_plan` (none, a cap, or a hold, from the two entries and the MB available), `job_flags` (the tie alone;
+  the tie with the limit), the limit structure's size (144 bytes on 64-bit Windows).
+- **A test switch (named):** `DN_RUN_TEST_AVAIL_MB`: the MB available, in place of the system's figure: a number, or `@FILE`
+  whose number is read at each start.
+- **Tests owed (tools\run\test_run.py; written with this section, not run):** MC1 a server capped at 256 MB whose stand-in
+  takes 512 MB: it exits, the MEM line is there, it is started again by section 5; MC2 the same cap, 64 MB taken: it
+  stays up; MC3 `mem_need_mb` over what the switch says is available: HELD once, no start, then started when the switch's
+  file says more; MC4 a config with no entry: no CAP, MEM or HELD line.
+- **The lab's other half:** lib\lab-common.ps1's `Lab-MemCap` (a started process put in a capped job of its own) for the
+  scripts that start a model server themselves; its pure parts by `Lab-MemSelftest`.

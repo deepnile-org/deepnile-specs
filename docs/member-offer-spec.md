@@ -510,7 +510,14 @@ OFFERED --measured ok--> PROBATION --N hours matched--> COMMITTED --dial lowered
     got F_LINE (5 bytes, a constant beside F_SRELAYS: plan 03.8's anchor on the field enum's line left as it was).
   - *line_estimate* takes the width first: `line_estimate(n_embd, P, W, g, c, chained)` (the spec's five, with the
     block's width); steps = W + 1 at most.
-  - *Not built:* L5 (the node's count against the member's: the link's tests); the head's filter (plan 04.8).
+  - *L5, as round 964 found it (9 Dec 2026; this line said "Not built" until round 967):* the member's half is built
+    since 05.3: with MT_BLOCK_NODE_CTL set it asks the node's control port one line, `meter`, and reads the answer's
+    `used=<MB>` as its month's bytes (the node's per-partner meter, link-path-spec 20: `ceiling= used= state=`); a node
+    that does not answer three times is said once ("LINE: the node (..) does not answer `meter`") and the member goes on
+    from the node's last figure and its own count since. Case L5s is written (round 964; not run): a metered member
+    beside a stand-in node that answers `meter` with 20.0 MB: field 16 from the node's figure, the member's line naming
+    it, the stand-in asked at least once. Owed: L5 itself, with a real node (below). The head's filter is plan 04.8's
+    (the next line).
   - *Plan 04.8 (chain-spec 21.3, mt-block v2.95):* every HELLO_OK of a member with a ceiling carries `"line":{"metered":M,
     "mb":X}`, X what is left of C (C x 10^6 less the 24 h's bytes, in MB; -1 while no C is known); with no offer ceiling the
     test switch MT_BLOCK_LINE_MB=<MB> stands for C (metered, arming nothing of this section's guard: the head's rules alone act

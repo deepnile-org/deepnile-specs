@@ -121,6 +121,29 @@ any --over the share--> ERROR(BUSY, retry after)
   figure was 36-58% hoarded); build A8 only if `noa8` against `hoard` differs by more than 5 points of honest places
   (the first seed: "A8 cut it a tenth"); the puzzle always (it costs nothing at difficulty 0). Write the verdict in
   the findings before any code.
+  - *The verdict (round 550, 28 Nov 2026; results\r196 and results\r550-r569\r196, 30 runs at 100k members, seeds
+    1-3; read by experiments\r550-verdict.py; the reading registered before the last five ran: honest places = the peak of
+    honest places, a point = 1% of the same seed's base, the mean of three seeds):* hoard (A8 and A9 on) leaves the honest users 90.4, 89.9 and
+    90.9% of base's places at the peak (the mean 90.39%, over 70): **A9 is built** (as it is, behind MT_BLOCK_NEWCOMERS)
+    and stays off until a key's age outlives a member's run (its record, below); A8 buys 4.87, 4.22 and 4.75 points (the
+    mean 4.62, not over 5): **A8 is not built:** it stays behind MT_BLOCK_PREEMPT, off, a lab switch. No seed falls on the
+    other side of either line. By the other reading, which decides nothing, A8 cuts the hoarders' share of the places at the
+    peak by 12.5-15.2 points and A9 by 9.1-11.1; with both, the hoarders still hold 42% of the places at the peak (C-I7 by
+    honest places holds: 90%). Round 196's predictions: (1) PRESSURE served 1.43 times base at every seed, (2) topk 4%, (5)
+    the estimates within 50% for 21-23% (C-I3 fails: A3's estimate stays unshown), met; (3) base's members full at half
+    load 10.1-10.3% (the line under 10%), (4) C-I7 predicted to fail (it holds), (6) followers always served less than base
+    (exactly the same: D1 as first written never acts at 100k), missed. D1's PRESSURE (block-layer-spec 7, round 201) is
+    confirmed; named: the simulation's pressure is swarm-wide (the 30-s snapshot), the code's the greeted candidates' (120 s),
+    and the card carries no refusal: whether the local reading keeps the 1.43 is not measured.
+  - *The local reading as a variant (round 967, 9 Dec 2026; written, not run; open item G.41):* capsim's `pressure-local`
+    (tools\chain-sim\patches\r967-capsim-pressure-local.py) gives each head only what the candidates it greeted said: it
+    greets the cards of every view it draws and, while it holds a follower in a block, greets again every 30 s the
+    candidates it holds there (the probe's period is the simulation's assumption); a greeted candidate that refused a join
+    less than 60 s before says so, and the head is under pressure in that block for 120 s after it last heard it. A
+    follower is taken with ROOM at least 2 and no pressure of the head's own; it is released after ROOM 0 or the head's own
+    pressure lasted 30 s. `pressure-local-own` also counts a refusal of the head's own join at once. Its output says how
+    often the two readings agreed when a follower was wanted. The question it answers: served against base at round 196's
+    seeds, beside `pressure`'s 1.43; if the local reading loses it, a card bit for refusals is the directory lane's.
 - **Whose identity:** the head's key (plan 06), or, while heads have none, nothing is scored (every head is "new" for
   A9's age and score 0 for A4: named; A5 still works, it needs no identity).
 - **A5, the join puzzle:** a member's difficulty `jd` (0-22 bits) is in field 9's second byte and in HELLO_OK
@@ -202,8 +225,9 @@ any --over the share--> ERROR(BUSY, retry after)
   with jd > 0 and no valid proof never takes a place; **CAP-I12** while FULL, keys younger than 7 days hold at most
   floor(places / 4) places (at least 1); **CAP-I13** a session is preempted only between answers (10 s with no STEP).
 - **As built (18 Nov: mt-block v2.45 (plan 05.4), llama.cpp-mt-r278b\mt-block-r05-4.exe; tools\mt-block\patches\
-  r05-4-load.py and r05-4-suite.py; its tests owed: U1-U5, F5, P2, the whole suite). THE VERDICT IS MISSING:** round
-  196's three seeds are not all there (results\r196 holds part of its runs) and no verdict is in the findings, so:
+  r05-4-load.py and r05-4-suite.py; its tests owed: U1-U5, F5, P2, the whole suite). THE VERDICT WAS MISSING then:** round
+  196's three seeds were not all there (results\r196 held part of its runs); round 550 gave it (the bullet "The verdict"
+  above, 28 Nov 2026), and what follows stands as built:
   - *A5 is built and on* (it costs nothing at difficulty 0). The proof as specified (11 bytes "DNILE-JOIN1", the
     member's key, the minute as u32 little-endian, the nonce: BLAKE2b-256, Monocypher's); the refusal names the member's
     key ("a join needs a proof of %d bits for key <hex> (capacity-spec A5)"), so a head that has no card of it can make
