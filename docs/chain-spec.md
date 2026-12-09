@@ -4276,6 +4276,12 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
 - **A member's loss in a long conversation** (stage 1): the chain replay (18.5) costs w x P a hop: 256 MiB at 32,768 on the 35B;
   minutes on a home line. Named against C.0's same second: the way to keep it is a warm hold member of the block (C.3's standby: it
   takes every step's rows as the lead does and holds the session; its bytes counted as E.6's), or stage 2's head-kept input (27.10).
+  **Corrected (round 973), read in the code:** in the star this bullet's cost is not a member's loss's. The head has kept each
+  block's input since the block layer's first version (Engine::log: every message a block was sent), and a block's new member
+  (a joiner, I8's emergency joiner too) is fed that log alone by the head's pump, w x P x (1 + the refused guesses' share) on
+  ONE hop, while the other blocks' sessions stand. The chain replay costs what this bullet says only where it is reached: in
+  the ring (18.5), and in the star at a pause's resume after the other blocks' sessions were let go (23.3's
+  MT_BLOCK_PAUSE_KEEP_S). 27.10 holds what stage 2 then adds.
 
 ### 27.8 Failure cases (stage 1)
 | Case | Seen | Done |
@@ -4306,6 +4312,16 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
 - **LN-I5:** an open of C positions with its records is never refused by the line's bound.
 - **LN-I6** (stage 2): a check of a message beyond the members' window is never judged a fault.
 - **LN-I7:** a re-plan moves a long conversation only when its saving over the next answer exceeds the move's replay.
+- **LN-I8 (round 973; 27.10's, said exactly):** a block's member fed from the head's kept input is sent the messages its
+  predecessor was sent: the same rows in the same messages, refused guesses and their rollbacks included (I2's ground).
+- **LN-I10 (round 973):** a row of the kept input leaves RAM only after its sealed record is written whole to the spill; a
+  write that fails loses nothing.
+- **LN-I11 (round 973):** a row read back from the spill is byte for byte the row that was sent, in its message's place
+  (the record's number, pos0, rows and width are under the tag), or nothing is fed from it: never a changed row.
+- **LN-I12 (round 973):** the spill's key is made in the process, held in RAM alone and written nowhere; no row lies
+  readable on a disk (privacy-spec P2's rule, the head's side); a spill file left by a process that ended is opened by nobody.
+- **LN-I13 (round 973):** with no spill folder given, or a kept input under its share, a head differs from v2.239 by a
+  counter and at most one log line.
 
 ### 27.10 Stage 2: the head keeps each block's input (a member replaced without the whole replay; designed, not built)
 - In the star the head sends every block its input and receives its output, so it can keep each block's input rows (the rows it
@@ -4324,6 +4340,77 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   MT_BLOCK_INLOG_MB=1: the same, a spill file present during the run and absent after it, its bytes not the rows'); LN12 (a spill
   file whose bytes are changed: the chain replay, said).
 
+- **Stage 2 read against the code, and what of it is built (round 973), mt-block v2.240; built, not run.**
+  **(1) What the code already did.** The first bullet's "can keep" is what the star's head does and always did: Engine::log
+  holds every message a block was sent, in the messages they were sent in (its rows in plain RAM, with no bound), and a
+  joiner is FEEDING from it (the pump: the whole log from message 1, each message as it was sent, then CATCHING, then
+  FOLLOWING), the other blocks untouched. The log is emptied where every session is made again (a cut, a park's release, the
+  star's redo, the chain replay) and filled by that replay's own messages, so it always holds what the present sessions were
+  computed from. LN10 is therefore a case of today's code. Stage 2 adds two things to it, judged apart.
+  **(2) The bound and the spill: BUILT (tools/mt-block/mt-inlog.h, namespace mtil; the hooks in mt-block.cpp).**
+  - **States of a kept message's rows:** IN RAM (as sent); SPILLED (its rows in the spill file, sealed; the log's entry keeps
+    pos0, n, its input's SHA-256 (h_in, made before the rows leave: chain_at's own value) and the record's place); GONE with
+    its log (a cut, a replay, the conversation's end: the record is dead; the file is closed and removed when no record of it
+    lives).
+  - **The figure:** MT_BLOCK_INLOG_MB (default 256; 0: no bound, the log as before this round) is the conversation's; each
+    block's log has an equal share (the figure over the head's count of blocks). As built the RAM is counted, NOT locked
+    (named: the head's log was never locked; locking 256 MB moves the process's working-set limits, privacy-spec 5.4's
+    round 883, and wants a run): the rows are the asking person's own conversation on that person's own device.
+  - **The moment:** at a step's submit, after its messages are in the log: while the block's rows in RAM pass its share, the
+    OLDEST message that is not of the step being sent goes to the spill (never the step in flight). Its rows leave RAM only
+    when the sealed record is written and flushed (LN-I10).
+  - **The folder:** NEW MT_BLOCK_INLOG_DIR (no default; the program's to give: a profile row proposed to the program
+    session, not added here). Without it nothing is spilled: `INLOG: this block's kept input passed its share of
+    MT_BLOCK_INLOG_MB (%.0f MB of %.0f) and no folder is given (MT_BLOCK_INLOG_DIR): it stays in RAM (chain-spec 27.10)`,
+    once a block.
+  - **The file:** `inlog-<pid>-<16 hex>.sp` in that folder, one a head process (every block's and every parked
+    conversation's records in it), opened at the first spill. A record: the rows' bytes sealed (n x width x 4) and the
+    16-byte tag, at an offset the head keeps in RAM; nothing else is in the file (no header, no index: without the head's
+    RAM it is noise). **The cipher as built:** XChaCha20-Poly1305 (Monocypher's crypto_aead_lock, the library the tree
+    already links; this section's first text said ChaCha20-Poly1305: the same family, a 24-byte nonce), the key 32 random
+    bytes of the system's made at the first spill, the nonce the record's number (a counter from 1, never used twice, a
+    failed write's number included), the tag over the rows and `"DNIL1" | number (u64) | pos0 (u32) | n (u32) | width (u32)`.
+    The key's page is locked in RAM (a refusal is said and tolerated), wiped at the process's end; never written (LN-I12).
+    Removed: when its last record dies, at the process's end (atexit), and any `inlog-*.sp` of the folder at the next
+    head's first spill (a file another live head holds open is not removable on Windows and stays readable through its
+    handle elsewhere).
+  - **Read back** (checked, whole, into RAM for the time of its use): when a joiner is fed the message (queue_msg), when a
+    decoy's evidence takes the log's rows (exrw_make), when the lab's local fallback rebuilds its state from the log, when
+    the bait reads a sent message.
+  - **Failure cases (round 973).**
+    | Case | Seen | Done |
+    |---|---|---|
+    | no folder given | the INLOG line above | the rows stay in RAM (v2.239's behaviour) |
+    | the folder cannot be written, the disk is full, a write is short, no random bytes | `INLOG: this block's kept input is not spilled (%s): its rows stay in RAM (chain-spec 27.10)`, once a block | nothing leaves RAM; tried again after 60 s |
+    | a sealed read fails (the file changed, cut or removed) | `INLOG: message %d of this block's kept input does not read from the spill (%s): nothing is fed from it (chain-spec 27.10)` | the joiner is told BYE and released without fault (60 s); the block's other members go on; a block with none: its next candidates are released the same way, then 23.3's pause, its let-go and the chain replay (which empties the log). Named: that wait is not cut short |
+    | the same at a decoy's evidence | `EXAM EVIDENCE ...: not written: a message's kept rows do not read from the spill` | no record (decision 96: nothing stops) |
+    | the same at the local fallback | `step %d: no member left, and the kept input does not read: no local part` | as "no local part" today |
+    | the head's restart | nothing (the key is gone) | the resume's replay, as today; the old file removed at the next first spill |
+    | the ring (MT_BLOCK_RING=1) | nothing | no spill: its logs are the members' (27.6), and it refuses C above 2,048 |
+    | a parked conversation (8q) | nothing | its log's records go with it and come back with it |
+  - **Named limits.** The file only grows while any record of it lives (dead records are not reused). The share is equal a
+    block, whatever each block's width. The counter is counted again when the log's storage moves; after a log emptied and
+    filled to the same length between two steps it can be one message off (it decides when to spill, never what is fed).
+  **(3) The log made smaller, and the feed cut again: NOT BUILT, by the quality rule.** The second bullet's "refused guesses'
+  rows removed ... one row a position a block" and the first bullet's "STEPs of up to 512 rows from position 0" change the
+  messages a fed member's session is computed from: its predecessor, and every other member of its block, computed the
+  ORIGINAL messages (a prompt's messages, then a row and its guesses a step, with a rollback by the recurrent layers'
+  snapshots wherever a guess was refused); a compacted feed computes 512 rows a batch with no rollback. I2 holds "because
+  the log is replayed in its original messages", I15 compares the fed member's bytes with members holding original-message
+  sessions, and LN-I8 itself says "the same rows in the same shapes". Whether a real member's bytes are the same under both
+  shapes is not known by reading (the fork's n_kv padding is by used cells, 27.4, but a batch's arithmetic on a card and the
+  snapshots' path are not proven shape-free): it is a MEASURE (NEW LN-M5: the 35B's slice, CPU and card, one conversation
+  with refused guesses fed both ways, the session's every later answer compared byte for byte). Until it shows the bytes
+  equal, the kept input holds the original messages, refused guesses included (more bytes: the price of exactness), and
+  LN10's "one FEED line" reads as the joiner's catch-up lines. The same rule leaves out, named: feeding every block from its
+  kept log at a pause's resume in place of 23.3's chain replay (other batches than today's would reach the logits after a
+  pause). 27.6's window of the ring's logs is not touched (a lab switch).
+  **Tests (written, not run; tools/mt-block/suite/test_inlog.py):** LN10 (three blocks of fake members, a conversation of
+  several turns, block 2's only member killed between two answers: its replacement fed, no second join in blocks 1 and 3, no
+  REPLAY line, the text the uninterrupted run's); LN11 (the same with MT_BLOCK_INLOG_MB=1 and a folder: the INLOG line, a
+  spill file present during the run and absent after it, no row's bytes in it, the text the uninterrupted run's); LN11n
+  (MT_BLOCK_INLOG_MB=1 and no folder: the "stays in RAM" line, LN10's result); LN12 (LN11 with the spill file's bytes
+  changed before the kill: the "does not read" line, the joiner released, no wrong word in what was written).
 ### 27.11 Stage 3 (16-bit rows, 8-bit caches) and stage 4 (the summary before a cut); beyond 32,768 (designed, not built)
 - **Stage 3, a numerics change (the quality gate):** rows on the wire and in every log at bf16 (w halves: 4 KiB on the 35B), and the
   members' caches at q8_0 (kv 1,088 bytes: 47 % less), each a kind's numerics version of its own (the kind's hash names it: two
@@ -4391,6 +4478,8 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   contexts' MB at the same; against 27.2's table. **LN-M2:** a member's step time at P = 1,000, 8,000, 30,000 (CPU and card: the
   card's run on the night list). **LN-M3:** stage 3's gate (27.11). **LN-M4:** stage 4's texts (27.11).
 - Stage 2's LN10-LN12 (27.10); stage 3's and 4's cases with their code.
+- **Round 973:** the selftest's line `selftest (round 973): the kept input's spill ...`; LN10, LN11, LN11n, LN12 as 27.10 (3)
+  gives them (suite/test_inlog.py, written, not run); **LN-M5** (the measure the compacted feed waits for: 27.10 (3)).
 
 ## 28. The chain's gaps (open item G.11 (b); round 509; specified 28 Nov 2026 before its code)
 - **Why:** plan 04.3's code (16's "as built" (3), (8), (9)) left a chain without what a one-block head has: exams and tiers

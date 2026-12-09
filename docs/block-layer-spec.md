@@ -3595,7 +3595,7 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
 |---|---|---|
 | MT_BLOCK_ECONOMY=0 (until the economy's phase) | nothing | today's: every head served, no ticket read (decision above) |
 | a stranger's join without ptk or chn (ECONOMY 1) | `COUNT join: not counted (no ticket shown)` | served as today, uncounted (round 968). Under MT_BLOCK_ECONOMY_REQUIRE=1: `COUNT join refused (no ticket)`, ERROR COUNT "no ticket", no place taken |
-| a ticket of another head (its head hash is not the session's proven key's), an unknown ticket key, its epoch out of `valid`, a wrong or missing hsig3, a head that proves no key | `COUNT join: not counted (%s)` | served as today, uncounted (round 968). Under REQUIRE: `COUNT join refused (the ticket)`, ERROR COUNT "the ticket", no place taken. The denied list is the node's and is not read here yet (8l.8) |
+| a ticket of another head (its head hash is not the session's proven key's), an unknown ticket key, its epoch out of `valid`, a wrong or missing hsig3, a head that proves no key | `COUNT join: not counted (%s)` | served as today, uncounted (round 968). Under REQUIRE: `COUNT join refused (the ticket)`, ERROR COUNT "the ticket", no place taken. The denied list: `denied.txt`, read at the join when the folder holds one (round 973: 8l.12) |
 | a channel id this member already holds this epoch (this run's list, and a kept count's file of that channel on the disk) | the same | the same: uncounted, or under REQUIRE refused "the ticket" (4.1: a worker refuses a channel it holds) |
 | a count that fails a check | `COUNT session N: dropped: %s` | dropped; three in a session: ERROR COUNT "bad counts", the session ends |
 | a count whose time is outside its own epoch by more than 600 s (round 972) | the same line, `its time is outside its own epoch (by more than 10 minutes)` | dropped, one drop of the three; never stored |
@@ -3734,9 +3734,12 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   build of before round 972 skips the line (an unknown first word). Without it a member hands over no witness's record.
 - **`claims/<EPOCH>/<ID>.xc` (round 972; a head and a member write; the node reads):** an exams' item for the node's bundle, a
   file an item: 8l.9 gives its bytes.
+- **`denied.txt` (round 973; the node writes, when it holds the ledger's list; a member reads at a join; 1 MB at most):** the
+  denied tickets' ids, an id a line, 32 lower-case hex (the 16 bytes a ticket carries as its id); `#` starts a comment line;
+  any other line is skipped. No file: no ticket is denied (as before round 973). 8l.12 gives the rule.
 
 ### 8l.8 Shortcuts and leftovers, named (round 968)
-- `tkey 0`: one ticket key for every epoch (the lab's). The denied list of tickets is not read by the member (the node's).
+- `tkey 0`: one ticket key for every epoch (the lab's). The denied list of tickets: read by the member from `denied.txt` when the node writes one (round 973: 8l.12); the node's writing of it is the node lane's.
 - The tier and m: 8l.5. A chained conversation: 8l.6.
 - A ticket's id shown to one member and then, after that member's end, the same head's next join takes ANOTHER ticket: the
   rest of the first ticket's limit is not used (simple and safe; a refill costs the head nothing but the reservation's wait).
@@ -3912,6 +3915,38 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
 - The tier a plain head writes is its own word; head-serve writes none (8l.5).
 - Every trial is owed: XC1 to XC5, XC5w, WC10; the node's reading of `claims/`; an epoch from files with a claim made by
   `xc claim` and a real witness's record; the A-cases with the switch unset against v2.238's bytes.
+
+### 8l.12 Round 973: the denied tickets' list, rules.txt read once a change, a member that shows no key (mt-block v2.240; built, every trial owed)
+- **The denied tickets' list (8l.3, 8l.8's leftover).** *The form, proposed to the node lane (named: the node writes nothing
+  yet; it may take this form or change it, and the reader follows):* `denied.txt` in MT_BLOCK_ECONOMY_DIR as 8l.7 gives it.
+  The node writes it from the ledger's list once that list's root in a proven META is not zeros (economy-protocol-spec
+  17.3 names the list as waiting), checking the list against the root BEFORE it writes; it writes the file whole
+  (`denied.txt.tmp`, renamed), and removes nothing a member holds. *The member:* at a join, after the ticket's own checks
+  (its key, its epoch, its head) and before the channel is held, a ticket whose id is a line of the file is not taken:
+  `COUNT join: not counted (a denied ticket (denied.txt: the ledger's list))`, served uncounted as any ticket that fails
+  (refused only under MT_BLOCK_ECONOMY_REQUIRE=1). The file is read when its time or size changed since the last read. A
+  file that is there and cannot be read whole (over 1 MB): no ticket is taken while it stands (`denied.txt cannot be read,
+  or is over 1 MB`: the member cannot tell a denied ticket from a good one). The member trusts its own node's folder as it
+  trusts rules.txt. **WC-I9:** a member holds no channel under a ticket its folder's `denied.txt` names. A ticket denied
+  AFTER its channel was opened is not ended by this (named: the ledger's own rule for such a ticket stands, economy-protocol-spec's
+  failure cases; ending a live channel on a list's change is a rule for the economy's lane). The head does not read the file (its
+  node gives it no denied ticket).
+- **rules.txt read once a change (round 972's named leftover).** Where a member hands a witness's record over (8l.9) it
+  reads rules.txt through a kept copy: read again only when the file's time or size differs from the kept read's; a read
+  that fails is not kept. A join and a new channel read the file as before (8l.7's "at every join").
+- **A member that will show no key says no "wc" (round 968's named corner).** A count names its member by the key the
+  member's HELLO_OK shows. A member whose HELLO_OK will hold no key for this HELLO (the HELLO carries no idv of 2 or more
+  or no one-time key, or the member's test switch MT_BLOCK_TEST_ID=nokey) reads no ticket: `COUNT join: not counted (this
+  member shows this head no key (its HELLO_OK will hold none): a count could not name it)`, served uncounted, no channel
+  held, no "wc" in its HELLO_OK; so it never waits at its bound for counts its head cannot sign. Under
+  MT_BLOCK_ECONOMY_REQUIRE=1: refused as "the ticket". **WC-I10:** a HELLO_OK that says "wc":1 holds its member's key.
+- **Left, named.** `mtev::ev_votes` stays a second copy of the vote's rule: making the two one is not a move of code (the
+  live rule hashes with mt-block.cpp's SHA-256 over its own Exev struct, the header with mt-draw.h's over its own Ev;
+  one copy puts the live vote's statement on code it never ran on): plan 08's, with a run.
+- **Tests (written, not run; suite/test_inlog.py's second part):** WC11 (a member whose folder's denied.txt names the
+  head's ticket: served, not counted, its line; the same ticket without the file: counted); WC12 (a member under
+  MT_BLOCK_TEST_ID=nokey with the economy on and a head that shows a ticket: no "wc", its line, the session served and
+  never held).
 
 
 ## 8m. A local card: this computer's members for asking found by its own head (decision 260, ebb37b1e; round 519; specified 28 Nov 2026 before its code)
