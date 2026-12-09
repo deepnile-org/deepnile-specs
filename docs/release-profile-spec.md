@@ -170,7 +170,8 @@
   LLAMA_MT_PART_LAYERS, MT_BLOCK_EVENTS (section 6 says why each; the two node variables since round 382, MT_BLOCK_EVENTS
   since round 383, MT_BLOCK_FRIENDS since the engine's friends file, e1fe204). Since round P146 (program-spec 146)
   also MT_BLOCK_OWN_KEYS, on a computer that has an owner: block-layer-spec 8s's file of the owner's other
-  computers' keys.
+  computers' keys. Since round P148 (program-spec 157) also MT_BLOCK_KEY_AGES: the file its node writes of the days
+  each key was seen (directory-spec 10.16), read only; MT_BLOCK_NEWCOMERS is not given, so no age decides anything yet.
 - **It reads:** the part file (read, never mapped: decision 200, P-I22; mt-block.cpp:214-215); the key file; the offer
   file at the start and every 2 s (member-offer-spec 12; mt-block.cpp:4926-4943); the statement file; the release keys
   (release-keys.txt beside it, update-trust-spec 3d); `<key file>.served` and `<key file>.proof` beside the key
@@ -232,7 +233,8 @@
 - **Started as** `mt-block head-serve {log_file}` (main: mt-block.cpp:13107; run_head_serve at 11043), its standard
   input and output pipes; its environment the profile's eleven variables (the node's two since round 382; since round 450 also MT_BLOCK_CARDS and MT_BLOCK_FRIENDS, read for an open with `choose`: block-layer-spec 7z, HS-O1); what the conversation chooses (model, split,
   layout, cuts, reach, members, resume) comes in its `open` (7z). head-serve sets MT_BLOCK_LAYOUT and MT_BLOCK_CUTS
-  itself from `open` and removes MT_BLOCK_TIER (mt-block.cpp:11060-11062).
+  itself from `open` and removes MT_BLOCK_TIER (mt-block.cpp:11060-11062). Since round P148 (program-spec 157) also
+  MT_BLOCK_PROVEN_FILE: its own file, in the data folder, of the keys whose proofs it checked, kept across its runs.
 - **Refused at its start** (one `end` failed `start`, exit 1; serve_refusal, mt-block.cpp:11029-11042): MT_BLOCK_TURNS_FILE,
   MT_BLOCK_PROMPT_FILE, MT_BLOCK_PREFIX_FILE, MT_BLOCK_TURN_GAP_MS, MT_BLOCK_JOURNAL, MT_BLOCK_RESUME other than 0,
   MT_BLOCK_WRITER, MT_BLOCK_PIPE 2 or more, MT_BLOCK_FORCE, MT_BLOCK_EXAM above 0. The profile gives none of them.
@@ -447,6 +449,8 @@ A child:
 | `{ctl_token_file}` | `{data}/run/ctl-token`: 64 lower-case hex and a newline, 32 new random bytes written atomically into the same file before each start of mt-node, this user's alone (link-spec 11); removed at the engine's stop. Since mt-block v2.144 (round 386, b3edb44: block-layer-spec 8h, TOK-I4, TOK-I5) a member already running reads it again at each control connection, the last good token when the file holds none a moment, so a node started again needs no member restarted. Written by a rename over the file: on Windows MoveFileExW's replace fails while any program holds it open, so the engine renames with POSIX semantics (v2.144 reads with every sharing mode) or tries again (round 386's measure) |
 | `{owner_key}` | `{data}/keys/owner.key` on the home device; empty elsewhere |
 | `{own_keys_file}` | `{data}/keys/own-keys.txt` on a computer that has an owner and was not removed, else nothing (the variable is left out: 3.1): one 64-hex key a line, the owner's other computers that are not removed, never this computer's own key and never a friend's; written by the engine atomically wherever it writes the friends file, only when its bytes change, and left as it is while the node's list is not known (program-spec 146, round P146; block-layer-spec 8s) |
+| `{key_ages_file}` | `{data}/D/ages`: the file this computer's node writes beside its weights file, the days each key was seen (directory-spec 10.16); the member reads it and nobody but the node writes it; a node that writes none leaves no file, which the member reads as "every key is new"; nothing in a one-shot (program-spec 157, round P148) |
+| `{proven_file}` | `{data}/D/proven-head.txt`: head-serve's own file of the keys whose proofs it checked, kept across its runs; not the node's own `D/proven` (two programs never write one file); nothing in a one-shot (program-spec 157, round P148) |
 | `{friends_file}` | `{data}/keys/friends.txt`: one 64-hex key a line (member-offer-spec 18's form), the user's own devices' and his friends' device keys; written by the engine atomically before each start of a child of the profile, only when its bytes change (this user's alone: 0600 on Linux); today this device's own key alone, device.list (program-spec 10.4, N-R3) and friend.list (10.7) not built (open item B.52 (h)); empty with no device key (the program session's e1fe204); mt-node's `--friends` too since v9.6m (round 385, 2da1ed0) |
 | `{portmap}` | `on` when the owner's `share.portmap` is true; else `off` (decision 89, P-I16) |
 | `{month_mb}` | the owner's `share.month_mb` when above 0; else `off` |
@@ -806,6 +810,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `MT_BLOCK_JOIN` | mt-block | T | - |  | mt-block.cpp:10783 | a test hook: a member joined at a step; used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_JOURNAL` | mt-block | T | - |  | mt-block.cpp:10290, mt-block.cpp:10842 | the lab's resume across head restarts; head-serve refuses it and resumes from the engine's history (`resume`); used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_KEEP_WARM` | mt-block | R | - | `unset (on with a card)` | mt-block.cpp:6315 | the card kept awake (plan 07.12); the offer's keep_warm false stops it |
+| `MT_BLOCK_KEY_AGES` | mt-block | P | member | `{key_ages_file}` | mt-block.cpp:2850 | v2.238 (round 970; directory-spec 10.16): the days each key was seen, read from the file this computer's node writes in place of this run's own memory; given since round P148 (program-spec 157); without MT_BLOCK_NEWCOMERS (not in the profile: A9 off) no age decides whom the member serves first |
 | `MT_BLOCK_KEY_FILE` | mt-block | P | member, head-serve | `{data}/keys/device.key` | mt-block.cpp:2687, mt-block.cpp:3814 | one device key (P-I15; link-security-spec 9d-9e: the protected form) |
 | `MT_BLOCK_KILL_CMD` | mt-block | T | - |  | mt-block.cpp:10802 | round 169's fault hook (the lab's Mac); used by experiments/r169-checks.sh |
 | `MT_BLOCK_LAG` | mt-block | R | - | `unset (4)` | mt-block.cpp:9977 | the followers' lag |
@@ -853,6 +858,7 @@ Read at (round 931): lines where the code reads the switch (for an I row, also w
 | `MT_BLOCK_PROMOTE` | mt-block | R | - | `unset (on)` | mt-block.cpp:10014 | R2 |
 | `MT_BLOCK_PROMPT_FILE` | mt-block | T | - |  | mt-block.cpp:10065, mt-block.cpp:14568 | SC-1: the whole conversation as its prompt, in {data}/run (its plain text on disk while the head reads it: a named cost of SC-1; head-serve refuses it); SC-1 taken out of the profile on 27 Nov (3.4): the lab's `mt-block head` only, used by mt-block/suite/run_suite.py |
 | `MT_BLOCK_PROMPT_MARKS` | mt-block | T | - |  | mt-block.cpp:10063 | a lab switch (round 382, HS-O4): a prompt file read with the template's special words, as v2.141 read it; never with an exam or head-serve; used by mt-block/suite/test_public.py (T1) |
+| `MT_BLOCK_PROVEN_FILE` | mt-block | P | head-serve | `{proven_file}` | mt-block.cpp:7125 | v2.238 (round 970): the head's file of the keys whose proofs it checked, read at its start and written as it checks; given since round P148 (program-spec 157) as the head's own file in the data folder, never the node's own D/proven |
 | `MT_BLOCK_REDO_INFLIGHT` | mt-block | W | - |  | mt-block.cpp:14282 | decision 188: the fixed path, off until its runs pass |
 | `MT_BLOCK_REGION_MS` | mt-block | R | - | `unset (40)` | mt-block.cpp:11833 | the core plan's 40 ms |
 | `MT_BLOCK_RELEASE_KEY` | mt-block | T | - |  | mt-block.cpp:745, mt-block.cpp:761 | the lab's and the tests' key (update-trust-spec 3d); a release takes release-keys.txt and the built-in list; used by mt-block/suite/run_suite.py |
