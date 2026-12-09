@@ -7130,8 +7130,10 @@ of SUSPECT: 03.6 counts a DEAD from one ticket holder) and `--hostile-high` (NEI
   (mt-swarm.h's does not): a refutation of the incarnation held naming another accuser is looked at, never applied. A probe's trip is the pair's true one (the link's measure: a slow member's 2 s is not in it). A
   colluder floods its own accusations past its own forwarding budget (the receivers' budgets hold).
 - `topk`: the chain is chosen on true costs over the head's view, so the ratio measures the view alone (the error of
-  estimated trips is chainsim's C-02); members sit on city points; NET is the ASN; the oracle beside it is the 32
-  nearest by true latency. `domains`: placement is ASN-blind (the worst case for DIR-I5); 03.8's view rule is checked
+  estimated trips is chainsim's C-02); members sit on city points; NET is the member's home (round 552: homes of 1-3
+  devices within an ASN and city; `--net asn`, the ASN over a UTC strip, before it); the chooser takes K = 16 a block
+  (chain-spec 8; `--chooser-k`); the oracle beside it is the K nearest by true latency; a CGNAT pool shared by many homes
+  is not modelled. `domains`: placement is ASN-blind (the worst case for DIR-I5); 03.8's view rule is checked
   on sampled heads.
 
 ### 9a.6 What each run checks (each named so in the run's JSON)
@@ -7170,7 +7172,7 @@ on a copy without its rule; the new-link ALIVE and `--head today` have no check 
 | SS2 | as SS1 with `--loss 0.05 --slow 0.05 --case SS2` | 3-10 min | 0.16 GB |
 | SS3 | as SS1 with `--hostile 0.2` (then 0.5, 0.8) `--case SS3 --max-wall-s 3600` | 20 min to the hour's bound: every liar's SUSPECT is flooded to the swarm (~60k events a simulated second in the first burst) | 0.16 GB |
 | SS4 | `--members 200 --churn d06 --minutes 30 --case SS4` | under 1 min | 0.14 GB |
-| SS5 | `--members 2000 --case SS5`; `--members 600 --swarms-per-device 4 --observers 6 --case SS5` | 15-45 min; 30-60 min | 0.39 GB; 0.58 GB |
+| SS5 | `--members 2000 --case SS5`; `--members 600 --swarms-per-device 4 --heads 600 --case SS5` (round 555: H at the online members' caps; `--observers 6` asked twice what they serve) | 15-45 min; 30-60 min | 0.39 GB; 0.58 GB |
 | SS6 | `--mode domains --case SS6` | ~1 s | 0.23 GB |
 | SS7 | `--mode topk --chains 1000 --case SS7` | ~1 min (0.04 s a chain measured) | 0.23 GB |
 | SS8 | `--geo --diurnal --minutes 1440 --case SS8` with `--bands 1` and `--bands 3`; `--mode domains --geo --diurnal --hour 3 --case SS8` and `--mode topk --geo --diurnal --hour 3 --chains 1000 --case SS8`, each with `--bands 1` and `--bands 3` | 30-90 min a swarm run; ~1 min the others | 0.16-0.23 GB |
@@ -7350,6 +7352,147 @@ and `--answer-cap-s 3`, seeds 1-3. Each cell: seeds 1, 2 and 3.
 - **On dir-emu v27 (11.3's round-372 paragraph):** across regions neither of the two reaches D-03's 5 s at every seed; the third
   PING with the second comes nearest (SP3c's members 4.90-5.20 s, SW6 5.02-5.19 s), and the floor of 1.5 s moves little there. The
   model chose by its one region; the emulator measured the cross-region trips.
+
+### 9a.13 Round 552: topk brought to the spec (28 Nov 2026; open items 33 (d), 33 (f), G.5; evidence, not a verdict)
+tools\chain-sim\patches\r552-model.py: (1) a member's NET for the caps (2 a network and 1 young key a network, in a TOP and in
+the head's view) is its home: within each ASN and city the devices are grouped into homes of 1, 2 or 3 devices (80, 15, 5%),
+from a random stream of their own, so the rest of the world is drawn as before (`--net asn`, the ASN over a UTC strip, is the
+reading of rounds 356-372); (2) the chooser takes K = 16 a block, the head's best by its measured trip (chain-spec 8;
+`--chooser-k 32` the whole view, as before); (3) `--top mixed`, decision 114 G.5 (g): for each block and salt the head's
+source is a member of that swarm drawn at random; its TOP is 8 by salted XOR and its 8 best measured members of its next
+block (the block after its own run; its measure the true one-way with 5% error; 2 a network); block 0 has no previous
+block, so under mixed its candidates are the XOR halves alone (named). `--top xor` stays the default (directory-spec 5c's
+"until then the TOP is 16 by XOR": a member cannot name its next block before the model's layout, DIR-I31). A model check
+SIM-C16 (no view over 2 of one NET) and the selfcheck SC16. Domains keeps the ASN (DIR-I5's failure domain).
+Runs (results\r550-r569\r552, seeds 1-3, 1,000 chains): the old reading (`--net asn --chooser-k 32`) reproduces round
+365's SS7 exactly. The new defaults: within 5% of the best 0.7, 0.5, 0.8% (round 365: 0.3, 0.2, 0.4), p50 1.310-1.325, p95
+1.58-1.62; the head view's share within 40 ms 0.986-0.989 (round 365's 32: 0.913-0.915; both changes at once); the oracle
+(the 16 nearest by true latency) 49-55% within 5% (its 32: 61-62%). `--top mixed`: within 5% 0.3-1.2%, p50 1.439-1.456, p95
+1.84-1.88, worse than the new defaults by 0.11-0.14 of the median ratio at every seed: the mixed TOP halves the XOR
+candidates of every block (block 0 keeps only them) and its next-block halves are members near a source drawn at random,
+not near the head or the chain. G.5 (g)'s half buys nothing in this model; the TOP stays 16 by XOR. DIR-I6 fails as before
+(open item 33 (a), (b): the head view, the draft 5c.11).
+
+### 9a.14 Rounds 553-556: today's rules on every case, the trace, the KEEP, SS5-k4's H (28 Nov 2026; evidence, not a verdict)
+- **Today's named set.** The rules the network adopted, each behind its own option since its round: `--head today` (5.1,
+  5c.1, G.5 (f), 5c.4 (1)), 5a.16 (`--others-rule flag --probe-tries 3 --dead-floor-s 2.5`, decision 211) and 5a.17
+  (`--answer-cap-s 3`, decision 213). The model's defaults stay those of rounds 356-372 (old runs stay reproducible); every
+  later run of the model that speaks for today's protocol names this set. (Round 558's `--regraft` did not join it.)
+- **The trace (round 554, `--trace-file F`).** Read-only (SC17: a run's event trace is the same with it): one JSON line for
+  each false removal (the drop's call path in the model, the head's lists and card, its sources' own states and lists) and
+  each leave over its rule or timed out (each head's drop, its delay and path; at a time-out the swarm's view of the
+  member). experiments\r556-traces.py sums a file by cause.
+- **The KEEP (round 553).** In the model the KEEP is accounting only (a run at `--keep-s 0` keeps its 25-s twin's trace);
+  every 25 s it costs a member about 1% of its directory bytes at 2,000 members (54.5 B/s of 5,382) and 3.1-3.3% in SS5-k4
+  restated.
+- **SS5-k4 restated (round 555).** 9a.7's SS5-k4 set H = 6 x 600 / 3 = 1,200 heads, twice what the online members' caps
+  serve (about 300 online x 6 a swarm, three sources a head): its 20 kB/s (round 365) was the case's, spent on refused
+  OBSERVEs (4.5-5.0 M an hour). With H = 600: 82k-218k refused an hour, a member's mean sent 11.9-12.7 kB/s (DIR-I2's line
+  12.5: passed at one seed of three), the busiest 16.5-17.8 kB/s, sessions a member at most 443-469 against N_DIR 96 (DIR-I29
+  fails: no rule holds a member to N_DIR, open item 33 (h)). The case's line in 9a.7 is restated.
+- **Every case at today's set (round 554, seeds 1-3; results\r550-r569\r554).** Rules passed (the defaults' runs of rounds
+  363 and 365 in brackets): SS1 5, 5, 5 of 5 (5, 3, 5); SS2 4, 2, 3 of 4 (1, 1, 1; false removals 1, 4, 1 an hour against
+  93-174; the arrival p99 21-42 s); SS4 2, 2, 2 of 4 (1, 1, 1; the crash p95 5.95-6.19 s, its max a time-out, 37.4, 32.1 s);
+  SS5 at 2,000 6, 6, 6 of 6; SS5-k4 restated 5, 5, 4 of 6 (DIR-I29's sessions; the mean sent 12.40-12.50 kB/s); SS3 at 20%
+  3, 3, 3 of 5 (2, 2, 2; false removals 17, 74, 6 an hour against 1,685-1,992; the arrival p99 a time-out at every seed; a
+  member's mean sent 27.8-30.2 kB/s against 2.3-2.4: the colluders' accusations and the flagged refutations each draws). Today's set costs SS3 five times the events of `--head
+  today` alone. Not run: SS3 at 50% and 80%, SS8's swarm runs (owed, the night list).
+- **What the traces say (round 556).** (j) SS1 seed 2's undetected crash and late goodbye are not reproduced at today's set.
+  (d) SS4's time-outs are members alone when they left (16 and 23 s after coming online: an empty active view, or one
+  neighbour gone): nobody probes the crash, nobody gets the goodbye; 9a.15's piece 5 (5a.7) bears on them. Its 20-37-s
+  crashes had one to five online neighbours: inferred, not traced, DEAD by the suspicion timer after confirmations lost to
+  the churn. (k) and SS4's false removals: a member all its sources hold ALIVE with a fresh card, left out by a source's new
+  TOP (in SS4 seed 1, 106 of 167 with an offline key listed at a source, nearer by XOR; 61 with none: not traced further),
+  or a replaced source's lists dropped before the new one answers (5c.4 (1)); (c) SS3 at 20%, seeds 1-3: of 97 false removals, 56 the
+  second path (a replaced source's lists dropped), 40 a false accusation taken DEAD or SUSPECT by the honest sources (the
+  colluders' share 5a.16 leaves), 1 the first.
+
+### 9a.15 The model's missing pieces, designed (round 557, 28 Nov 2026; open item 34 (h); before any of their code)
+Open item 34 (h) lists the rules written after 17 Nov that the model does not carry (9a.5's round-363 paragraph). Each is
+designed here before its code, one round each, in the order below; each round carries its rule behind an option (off by
+default, so earlier rounds stay reproducible; the named set of today's rules, 9a.14, takes it once its round passes), a
+selfcheck that FAILs on a copy without the rule (as SC9-SC15), a model check (a SIM-C counter that must stay 0, or a
+SIM-I figure with its rule), and the cases it reruns at seeds 1-3. A piece the model holds by its construction is named so
+and gets no code.
+
+**Held by construction (no code; the reason named).**
+- **5a.2** (a slot only for a checked card of the block, DIR-I38) and **5b.2** (one card a key and block, DIR-I39): the
+  model keeps one store a swarm (index w) and every card in it is of that swarm's block and checked (no forged or
+  other-block card exists in the model). Holds while no variant forges cards; a variant that does needs both rules first.
+- **5b.3** (EXVF read as integrity-spec 6b writes it): a field's parse; the model carries no card bytes.
+- **5c.9** (a held and wanted block's head view from its member core): the model's heads are devices of their own (9a.5).
+
+**To build, in this order (the failures each one bears on first).**
+1. **5b.4, a lone GRAFT asked twice** (`--regraft`). State: the want's record gains one flag (asked twice). Event: at the
+   retry with no announcer left, the last announcer GRAFTed once more; given up 500 ms later; a later announcer still
+   tried first. Failure cases exercised: one announcer and its GRAFT or GOSSIP lost (SS2's 5% loss); two announcers, the
+   first silent. Model check: SIM-C18, a GRAFT to one announcer more than twice for one card (0). Selfcheck SC18: a node
+   told of a card by one neighbour whose answers are dropped by hand GRAFTs it twice, then gives up; told by two, tries the
+   second, then the second again. Reruns: SS2 (arrival p99, the spread's tail), SS3 at 20%.
+2. **5c.2 and 5c.3, hiding counted only over cards a TOP may list, held 60 s by key** (`--hide-count listable`). State:
+   the head's first-held time a key (not a card). Event: a source's miss counts a card only if this section's TOP rule
+   could list it for that head and salt (room, the caps, the young rule) and the head has held a card of that key 60 s.
+   Failure cases: a card a TOP may not list (no room, a third of one network) counted as hidden (an honest source
+   replaced); a re-issued card counted as new. Model check: SIM-C19, an honest source replaced for hiding (0, with no
+   colluder). Selfcheck SC19: an honest source whose other two list a card it may not list is not struck. Reruns: SS3 at
+   20% (the false removals of (c)), SS1, SS4.
+3. **5a.5, the goodbye said to the heads that measured the member** (`--bye-measurers`). State: a member's last 32
+   measurers (keys whose measure it answered) with their times. Event: its LEAVE also as an UPDATE to each that measured
+   it in the last 10 minutes over a session up (the model's session table), never opening one (DIR-I46). Failure cases:
+   a measurer's session closed (nothing direct); 40 measurers (the newest 32). Model check: SIM-C20, a goodbye that
+   opened a session (0). Selfcheck SC20. Reruns: SS1 (the goodbye's max, (j)), SS4.
+4. **5a.11, a joiner's first contacts are reachable members and its card travels eagerly** (`--joiner today`). State: a
+   joiner's contacts drawn from members it holds a fresh card of; its card pushed (GOSSIP, not IHAVE) on its first hop.
+   Failure cases: a contact behind a strict router (no answer); a card announced lazily to a neighbour that never GRAFTs.
+   Model check: SIM-I2's arrival from online (DIR-I1's arrival p99 30 s) at SS2 and SS3. Selfcheck SC21. Reruns: SS2, SS3
+   at 20, 50 and 80% (the arrival p99 that fails in every round since 356).
+5. **5a.7 and 5a.9, a member alone JOINs three; a silent neighbour judged item by item** (`--alone today`), with a mute
+   population first (`--mute F`: members that take slots and forward nothing, D-06's 20% mute of dir-emu). State: a
+   neighbour's announcements owed and answered in the minute; the alone member's JOIN wait (5 s). Failure cases: an honest
+   neighbour behind loss judged silent (a false drop); a mute neighbour kept. Model checks: DIR-I49 (at most 3 JOINs at
+   once, the wait <= 5 s), DIR-I50 (a silent neighbour dropped within two minutes) as SIM-C21 and SIM-C22. Selfchecks
+   SC22, SC23. Reruns: a new case SS9 (SS1's world with 20% mute), SS2.
+6. **5a.10 and 5a.12, a member among mutes and a joiner's card; a quiet neighbour asked for our own card**
+   (`--mutes today`, after 5). Reruns: SS9, SS4.
+7. **5c.8, a source proves it gives the cards it lists** (`--source-proof`, after 2): a head asks a source for a card it
+   lists and does not hold; three unanswered asks replace it (DIR-I57). Model check: SIM-C23, an honest source replaced by
+   it (0 without colluders). Reruns: SS3 at 20, 50 and 80% (the colluders' hiding: the attacker's share of head sources).
+8. **5a.3 and DIR-I45, a swarm that starts at once; a link one end dropped**: the model's links are made and ended at
+   both ends together (9a.5), so DIR-I45 needs half-open links first (`--half-open P`: a share of link ends dropped at
+   one end only, as a crash between the two ends' records). Reruns: SS4 (D-06's churn), a new start case (600 members
+   arriving in 60 s).
+9. **5c.4 (2)-(3), 5c.5, 5c.6, 5c.10** (late answers, the store's prune; an answer read against the draw that asked it
+   and its ids fit; a relayed key's network). The model's SAMPLE answer carries no mark of its draw and is read into
+   whatever draw is open (swarmsim's on_sample_r), so a late answer to one draw can be read against the next: the answer
+   tagged with its draw's targets, read only against a draw that asked that entry and has no answer from it (DIR-I47).
+   Selfcheck: an answer of draw 1 delivered during draw 2 is not read in draw 2. Also 5c.7 (asks that waited on one
+   opening), NOT VERIFIED either way: the model's session() makes every datagram sent while a session opens wait for its
+   one ready time, the shape of 5c.7's case; checked in the model first. Reruns: with 2 and 7's.
+
+10. **5c.11 in topk (decision 226; open item 33 (e))** (`--view 5c11`, on round 552's topk): A, P's best 16 and the kept
+   view; B, 16 from a NEAR walk over the members' own measured near lists (16 long, T-Man exchanges; answerers at random
+   among the head's 8 nearest); both ordered by the head's own step time + 2 x trip; WATCH not modelled (a static
+   snapshot). New in it beyond round 362's scratch: the hot spots over 3,000 and 10,000 heads at once (each member's count
+   of views holding it, and its NEARA answers a second, against the draft's caps), the caps themselves (NEARA answers a
+   member gives a second; a head's walk share), and a liar near the head (`--near-liar n`: n colluders that answer every
+   NEARQ with themselves and each other, placed in the head's city): the share of B they hold (the draft's bound 2n) and
+   the chain's ratio with them. Model checks: SIM-C7, SIM-C16; SIM-I14 (DIR-I6 as restated in 33 (b), the founder's
+   target pending). Reruns: SS7 at seeds 1-3 with 1,000 heads, then 3,000 and 10,000 for the hot spots.
+
+**What every piece's round leaves:** the option, its selfcheck (FAIL on a copy without the rule), its model check, the
+reruns at seeds 1-3 against the same cases at the named set of today's rules (9a.14), the figures in a 9a section, and the
+rule's entry in the named set once its reruns pass their registered prediction.
+
+### 9a.16 Round 558: 5b.4 in the model (28 Nov 2026; 9a.15's first piece; evidence, not a verdict)
+tools\chain-sim\patches\r558-regraft.py: behind `--regraft`, when no other announcer is left the last one is GRAFTed a second
+time, once, after its 500 ms; an announcer that comes in that second 500 ms is still tried next; the count `regrafts`;
+5b.4's "never after a bad frame" has nothing to act on (the model's frames are never bad). SC18 drives a node by hand (one
+announcer: GRAFTed twice; two: the second, the second again, then a third that came meanwhile; without the option once
+each). SS2 at seeds 1-3 with today's set and `--regraft` against round 554's twins: 14,500-15,900 regrafts an hour; the fresh
+card at 99% of the members p99 5-21% sooner (10.5, 10.7, 8.9 s against 11.1, 13.6, 10.6); but rules changed side: 3, 1, 1 of
+4 against 4, 2, 3 (the arrival p99 76 s at seed 1, a leave time-out at seeds 2 and 3, false removals 12 and 50 an hour at
+seeds 3 and 2 against 1 and 4). By its registered rule `--regraft` does not join today's set. Named: each twin is another
+draw of the world from the first regraft on; five seeds or more each way would separate the rule from the draw.
 
 ## 10. Who holds the directory (plan 03's round 03.2; specified 18 Nov 2026 before its code)
 *The architecture (plan 03.2's decision): the directory lives in mt-node (the NAT traversal, the sealed sessions, the
@@ -8533,6 +8676,15 @@ L1-L4.
   KEY), MS its own measure of that block's step on that member (Cand::speed: the HELLO's figure until the member answered, then
   the median of its last 8 answers' compute times), UNIX_S its time; written as speeds.txt.tmp and renamed over speeds.txt; at
   most 4,096 lines, the newest kept; nothing from field 8."
+  **As built (round 514, mt-block v2.181; written here in round 967; where it differs from the text above, this is the
+  rule):** MS is the head's own measure alone: the median of that member's last 8 answers' waits (from the step's send to its
+  answer's arrival, by the head's clock) less the round trip of its greeting, 0.1 ms at least. Never the HELLO's figure and
+  never the ANSWER's own compute time: a member with no answer measured yet has no line (DIR-I71: nothing of the member's own
+  word). Only a member chosen by a card of the folder (its key known) is written. Under a template (14) one line a unit
+  [lo, lo + U - 1] from the block's first layer, the block's time shared out evenly over its units (named: a run's time over
+  its units is the head's to divide); a row out of range (MS not in 0-60,000, a last layer before its first) is dropped.
+  Written from block 1's policy between two steps, at most once every 10 s and only when the text changed (a test switch,
+  MT_BLOCK_TEST_SPEEDS_MS, shortens the period); no file until one answer is measured.
 - **Tests:** mt-node's selftest BS (the parse: a good line, every bad shape, 4,096; the order: a slow key behind a faster one of
   the same trip, the median for a key with no entry, 10 ms with none, the order with no entry equal to v9.6t's); test_disk.py's
   NEW DK6 (DK4's frame: node 0's view of 0-9 capped at 2 by the test switch MTD_TEST_VIEW_CAP=2 with MTL_TEST: two of the three

@@ -3410,6 +3410,9 @@ default; section 12's "until he answers, the head ends the answer as today" no l
   (the replay ahead's flight resolved first, as today), or a turn's words would not fit after the answer (19.4's END today).
   Not in the writer's or MTP's pipeline (D >= 2: its END stays, named), not in a hidden exam (its END stays, named), and never
   with NEW lab switch `MT_BLOCK_SHORTEN=0` (named: today's END, for comparisons).
+  "Not in a hidden exam" is read as the one-shot head's exam (MT_BLOCK_EXAM above 0, which head-serve refuses at its start). A
+  served conversation's decoy (HS-O3: docs\plans\hs-o3-design.md 3.3 and its section 4's row) is a conversation of its own
+  on the same members, and it is cut as a real conversation is (hs-o3-design 11.2's owed line, written in round 967).
 - **The units** (token indices into the conversation H, the head's history): the first user message M1 = [0, F), F the index
   of the prompt's last `<|im_start|>` (answer 1's header; none: F = the prompt's length, named); turn j's unit U_j = [b_j,
   b_j+1), b_1 = F, b_j (j >= 2) the index of the `<|im_start|>` that opens turn j's user message (a turn's words begin
@@ -3695,6 +3698,12 @@ default; section 12's "until he answers, the head ends the answer as today" no l
   when the RAM runs short"), or at stop now: BYE, the copy zeroed, `PARK session %d: released after %.0f s in RAM (%s)
   (decision 143; chain-spec 25)`. Its head sees a goodbye in the gap: 23.6's "a block whose members said goodbye in the gap is
   a park" replays the record at the next turn.
+- **With the witness messages (HS-O3; block-layer-spec 5's T_ENDC, T_WIT and T_WACK, and 8p; hs-o3-design 11.2's owed line,
+  written in round 967):** in head-serve the answer's end goes first: the signed T_ENDC to each session, and each session's
+  T_PARK only once its member's key has its T_WACK or 5 s from the T_ENDC have passed. Neither a T_ENDC nor a T_WACK is ever
+  sent to a parked session (a parked member answers PING, RESET, STEP, T_PARK and BYE; any other message ends it); a first T_WIT that
+  comes after its session's T_PARK is neither acknowledged nor listed (counted). A head without the witness messages parks as
+  the next bullet says.
 - **The head:** at a turn's gap (MT_BLOCK_TURN_GAP_MS in the lab, the user's wait in the program), before it waits: T_PARK
   (upto = the next step's pos0) to every member of every block that said park, `PARK: N members told to park the
   conversation in their RAM (upto P positions) (decision 143; chain-spec 25)`. At MT_BLOCK_PARK_S it releases by BYE only
@@ -4144,9 +4153,12 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
 
 ### 27.1 Terms
 - **C**, the conversation's context: the positions a conversation may hold before a cut (23.5); one figure for the network, the
-  release profile's MT_BLOCK_CTX (27.12 (1)). A multiple of 256, at least 512, at most the model's trained context (n_ctx_train).
+  release profile's MT_BLOCK_CTX (27.12 (1)). Above 2,048: a multiple of 256, at most the model's trained context (n_ctx_train).
+  Up to 2,048 any value is taken as before this section (round 517's choice while writing its code, said here in round 967: the
+  suite's cut cases run at 120 and 512, and a head of 2,048 or less makes its contexts at 2,048 and names no ctx at its joins).
 - **C_place**, a member's positions a place: every place of a member holds C_place positions (NEW member variable
-  MT_BLOCK_PLACE_CTX, default: MT_BLOCK_CTX's value, else 2,048; a multiple of 256). One stream a place (kv_unified off: 27.12 (2)).
+  MT_BLOCK_PLACE_CTX, default: MT_BLOCK_CTX's value when above 2,048, else 2,048; a multiple of 256 from 2,048 to 262,144, or the
+  member does not start: its MEMBER line, as built in round 517). One stream a place (kv_unified off: 27.12 (2)).
 - **P**, the positions a conversation holds now (the head's history H, its next step's pos0); **T**, a turn's new positions.
 - **A(b)**, the attention layers of block b's slice (on the 35B and the 122B every fourth layer, full_attention_interval 4:
   layers 3, 7, 11, ..., and the MTP layer; the others are recurrent layers whose state is fixed, whatever P).
@@ -4171,10 +4183,14 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   line: B = 3, T = 10,000 on the 35B: 234 MiB up and 234 MiB down), and every replay sends the whole conversation again (27.7).
 
 ### 27.3 The context told at the join (stage 1)
-- **The head:** C = MT_BLOCK_CTX (default 2,048: today's behaviour unchanged). Refused at the start (exit 1, before any member is
-  used): C not a multiple of 256, under 512, or over the model's n_ctx_train (`CTX: %d positions: %s (chain-spec 27.3)`); in the
-  ring (MT_BLOCK_RING=1) C above 2,048 (`CTX: the ring's logs hold 2,048 positions a session (chain-spec 27.6): refused`, named:
-  until 27.6's window is built).
+- **The head:** C = MT_BLOCK_CTX (default 2,048: today's behaviour unchanged). **As built (round 517, mt-block v2.183's pure
+  `ctx_refusal`; written here in round 967):** a C up to 2,048 is today's, any value, in the ring too: nothing is checked, every
+  context the head makes holds 2,048 positions, and its joins carry no ctx. The checks act only above 2,048. Refused at the start
+  (exit 1, before any member is used): C not a multiple of 256, or over the model's n_ctx_train when the model says one (`CTX: %d
+  positions: %s (chain-spec 27.3): refused at the start`, the reason "not a multiple of 256" or "over the model's trained
+  context"); in the ring (MT_BLOCK_RING=1) any C above 2,048 (the same line, its reason "over 2,048 in the ring (its logs hold
+  2,048 positions a session: chain-spec 27.6)", named: until 27.6's window is built). This section's first text also refused a C
+  under 512: not built, since the suite's cut cases use 120 and 512.
 - **HELLO (a join):** NEW `"ctx":C` when C is not 2,048 (absent: 2,048, so every join of today's chains is byte for byte today's).
   Signed: hsig2's text (MTB2-HD2, block-layer-spec 5) gains `ctx=C` after open_n only when the field is present (absent: the same
   text as today, so a head of 2,048 and an older member still verify each other).
@@ -4246,8 +4262,10 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
 ### 27.8 Failure cases (stage 1)
 | Case | Seen | Done |
 |---|---|---|
-| C not a multiple of 256, under 512, over n_ctx_train | the CTX line | exit 1 before any member (head-serve: `end` failed `bad_ctx` before `ready`) |
+| C over 2,048 and not a multiple of 256, or over n_ctx_train | the CTX line | exit 1 before any member (head-serve: `end` failed `bad_ctx` before `ready`) |
+| C up to 2,048, any value (120, 512, 1,000, 2,000) | nothing | today's: no check, the contexts at 2,048, no ctx at a join (round 517) |
 | the ring with C over 2,048 | the CTX line | exit 1 (named until 27.6's window) |
+| a member's MT_BLOCK_PLACE_CTX under 2,048, not a multiple of 256, or over 262,144 | its MEMBER line | it does not start (exit 1) |
 | a candidate's HELLO_OK says ctx under C, or none (an older member) | the MEMBER line | not joined, its card kept; the next candidate |
 | a member refuses the join NO_ROOM "positions" | its line, the head's MEMBER line | the next candidate; none: 23.3's pause, then its END |
 | a member's step past its C_place (a head that ignored HELLO_OK) | POS_OUT_OF_RANGE (today's) | the member's rule; the head's loss of that member, I19 |
@@ -4338,7 +4356,9 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   its END (MT_BLOCK_PAUSE_MAX_S=10).
 - **LN3:** an older member (MT_BLOCK_TEST_NO_CTX=1, a test switch: its HELLO_OK without ctx) under MT_BLOCK_CTX=8192: not joined;
   under 2,048: joined (today's).
-- **LN4:** the head's refusals: MT_BLOCK_CTX 1000, 256, 300000 (exit 1, the CTX line each); MT_BLOCK_RING=1 with 4,096 (exit 1).
+- **LN4:** the head's refusals, as the suite has them since round 517: MT_BLOCK_CTX 4100 (exit 1, the CTX line "not a multiple
+  of 256"); MT_BLOCK_RING=1 with 4,096 (exit 1, "in the ring"); MT_BLOCK_CTX 2000 (exit 0: up to 2,048 is today's). The first
+  text's 1000 and 256 are not refusals (27.3, as built); 300000 over the trained context is the selftest's line (round 517).
 - **LN5:** a join of ctx 8,192 whose hsig2 was made without ctx (MT_BLOCK_TEST_HSIG_NOCTX=1, a test switch): refused by its
   signature (the field is signed).
 - **LN6:** SH1 at MT_BLOCK_CTX=4096 (and the members' 4,096): its SHORTENED lines at 4,096, each keeping at most 2,048.
