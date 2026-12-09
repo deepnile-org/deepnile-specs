@@ -3912,6 +3912,9 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
 - **Invariants:** **EV4-I1** a DNEX4 that reads is signed over the two names: `ev_check` with other names fails. **EV4-I2** its
   votes' verdicts are those of the same record as a DNEX2 (the selftest's comparison). **EV4-I3** no session, file or gossip of
   this build carries a DNEX4.
+  **(round 981)** EV4-I3 as it stands from v2.245: no session and no gossip carries a DNEX4; ONE file does, the evidence
+  file of 8l.14, written only by a decoy's own head process with MT_BLOCK_ECONOMY on and its evidence file named. DNEX1
+  and DNEX2, their files, their gossip and the ladder are still byte for byte what they were.
 
 ### 8l.11 Round 972's shortcuts and leftovers, named
 - The head's claim is not called by a head (8l.9): it waits for HS3.5's verdicts and the outcome part's writing at a decoy's
@@ -3922,6 +3925,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   ledger is not arranged by this layer.
 - DNEX4 is a format: no writer in a session, no reader in the ladder, no EXVF beside it; what a ledger may count from the
   accuser's word about networks is open (8l.10).
+  **(round 981)** One writer now: 8l.14 (a file for this device's node, beside the DNEX2 a plain head's decoy writes). No
+  reader in the ladder and no EXVF beside it, as before; what a ledger may count is as open as it was.
 - The tier a plain head writes is its own word; head-serve writes none (8l.5).
 - Every trial is owed: XC1 to XC5, XC5w, WC10; the node's reading of `claims/`; an epoch from files with a claim made by
   `xc claim` and a real witness's record; the A-cases with the switch unset against v2.238's bytes.
@@ -3995,6 +4000,111 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
 - **Test (written, not run):** WC13 and WC13n (suite/test_inlog.py's second part): a member with a counted session; the ticket's id
   written into its folder's denied.txt after the first count; at the next count its line and the head's log `ERROR` text
   "the ticket is denied"; the same run without the file's change ends as before.
+
+
+### 8l.14 Round 981: the evidence file the node carries (directory-spec 3b.13b's `--pay-evidence`; open item G.30 (h); mt-block v2.245; BUILT for the plain head's decoy, NOT RUN; the served conversation's hidden exam: text only)
+- **What was there, read before a line was written.** The node carries to the ledger each record it finds as
+  `evidence/EPOCH/ID.ev` in the work folder (directory-spec 3b.13b; round 977) and names the block layer as the writer;
+  no build wrote one (EV4-I3). A head makes a failed exam's record in ONE place: plan 06.7's DNEX2, at the end of a decoy
+  that is a process of its own (`MT_BLOCK_EXAM=1`: the plain head's decoy child, started as that head's last act after
+  the person's answer; head-serve refuses the variable). A served conversation's hidden exam (8q) ends with counts and a
+  verdict (HS3.5a's wiring) and holds no record at all: see "The served conversation's exam" below.
+- **Who writes, and behind what.** The ACCUSER's own head, on its own disk, for each DNEX2 it writes. Three things must
+  hold, or nothing of this section is reached: (i) `MT_BLOCK_ECONOMY=1` with `MT_BLOCK_ECONOMY_DIR` (8l.7's folder, the
+  node's work folder), in the form with the pay path (the form without it writes none: its switch reads off); (ii) the
+  evidence's existing switch: the head's evidence file is named (`MT_BLOCK_TRUST`, or `MT_BLOCK_EVIDENCE`), the condition
+  under which a DNEX2 is written at all; (iii) the process is a decoy (`MT_BLOCK_EXAM=1`). A member never writes one: a
+  DNEX4 holds its accuser's key, and a head's key is never readable on a member's disk (KEY-I3; 3b.13b's own condition).
+- **The record.** The DNEX2 just written, taken to the byte by `mtev::ev_from2` (8l.10: the same accuser, examinee,
+  time, block, split, last, width, conversation, kind, tokens, messages, failed message, votes with their voters' own
+  signatures, rows hash), then each key's network and where the networks come from, then signed again by the accuser's
+  key under the network's two names (`rules.txt`'s `net` line, 8l.7) by `mtev::ev_seal`, which reads its own bytes back
+  or gives nothing. The DNEX2, its rows file, its line in the evidence file and its copy in the ladder's folder are
+  written first and are not changed by any of this (9.6b, 9.6c as they stand).
+- **Each key's network (the rule; 8l.10's "where from").** The head holds a text for a member's network already: its
+  candidate's (round 275: the candidates list's `@tag`; the route's NET its own node wrote beside a card, integrity-spec
+  5's NET; else the /16 of the address it dialed), and, in the lab, `MT_BLOCK_NETS`' line for a key. A key's text is
+  `MT_BLOCK_NETS`' line when the file names the key, else its candidate's. **The record's source is the examinee's:**
+  3 (a file of the accuser's, THE LAB'S STAND-IN) when the examinee's text came from `MT_BLOCK_NETS` or is a tag; else 1
+  (the accuser's own link). Under 3 every key's text is taken as it is (`net_of_text`: an IPv4 /16, an IPv6 /48, a tag;
+  none: not known). Under 1 a key's network is taken only when its text is the candidate's own and reads as an IPv4 /16
+  or an IPv6 /48 that can be routed between networks; a tag, a text from the lab's file, a loopback, private, shared,
+  link-local or multicast range: NOT KNOWN (type 0). The accuser's own network: `MT_BLOCK_NETS`' line of its own key
+  under source 3, else not known (a head does not know its own public address; its node does: named below). Source 2
+  (the directory's cards) is written by no build. The texts are taken at the outvote, where the DNEX2's parts are kept.
+- **The file, to the byte (3b.13b's table, repeated).** `"DNXV1"` (5) | epoch (u32 LE) | form (u8) 0 | len (u16 LE) | the
+  DNEX4 (len bytes, 5 to 65,535) | BLAKE2b-256 of every byte before it (32). 12 + len + 32 bytes. Its place:
+  `evidence/<EPOCH>/<ID>.ev` under the work folder; EPOCH decimal, the UTC day of the head's clock when it writes; ID 32
+  lower-case hex, the first 16 bytes of SHA-256 of the DNEX4. Written whole as `<ID>.ev.tmp` in that folder, then renamed.
+  `mtev::evf_make`, `evf_id`, and `evf_read` (the node's reader's rule, a second copy for the selftest; the node's own
+  is the check).
+- **A record's states at the head.** NONE (no DNEX2: nothing) -> MADE (the DNEX4 sealed and read back) -> WRITTEN (the
+  `.ev` there under its name) | THERE (a file of that name already stood) | NOT WRITTEN (one of the failure cases; its
+  line; the DNEX2 stands). The node's states follow (`.ev` waiting, `.ev.done` answered or refused): never the head's.
+  The head writes once and never again: no retry, no later process (named below).
+- **When it runs, and why no person's answer or wait can move.** Inline, where the DNEX2 and its rows are written today
+  (the decoy's end, after its last vote's wait): that process was started for the decoy and serves no person (EX-I2,
+  EX-I3: the person's own answer ended before the decoy's process began, in another process). No helper thread is
+  needed for that reason, and none is added. The work is one read of `rules.txt` (its kept copy), one signature and one
+  file of at most 65,579 bytes. The network texts are read at the outvote, in the same process, under the same three
+  conditions. A head-serve process reaches none of it (it never holds `exam`).
+- **Failure cases (each: one line `EXAM EVIDENCE member N (port P): its DNEX4 for this device's node: not written: WHY`,
+  the DNEX2 and the decoy's verdicts stand, the head goes on).** The work folder is not there, or `rules.txt` is not
+  readable or has no `net` line: not written (the two names are what the record is signed under; the head never makes
+  the node's folder). `evidence/` or `evidence/EPOCH` cannot be made: not written. **A file of that name already
+  there** (`ID.ev`, or the node's `ID.ev.done`): left as it is, said (`already there`); the same DNEX2 with the same
+  networks under the same names gives the same bytes and so the same name (Ed25519 here is deterministic). The same
+  record under another day's folder is not looked for (3b.13b: the ledger answers the second "seen"). **The disk full,
+  or a write or a close that fails:** the `.tmp` is removed (the head's own unfinished file; if that fails too it stays
+  and is no `.ev`: the node reads no name of 39 characters), not written. The rename fails: the same. **A record of
+  65,536 bytes** (a DNEX4 may be that long; the file's length is a u16): not written, said with its size; a DNEX2 near
+  its own limit grows by 8 bytes a vote and 17 once, so this is the DNEX2s of 65,400 bytes and more. The DNEX2 does not
+  read as one or names another accuser (cannot happen from the head's own record; checked all the same): not written.
+  The DNEX4 does not read back after its seal (a field out of 8l.10's bounds: the kind over 4,000 bytes is cut before,
+  the tokens over 4,096 were refused before): not written. A record above 2,000 bytes is WRITTEN and said so: the node
+  holds it as `large` until its path carries more (3b.13b).
+- **Invariants.** **EVF-I1** a file this section writes is read by the node's rule (`evf_read`) under its folder's
+  epoch and its own name, and gives back the record's bytes. **EVF-I2** the record in it verifies under `rules.txt`'s two
+  names (`ev_check`) and under no others, and its votes' verdicts are the DNEX2's (EV4-I2). **EVF-I3** with
+  `MT_BLOCK_ECONOMY` unset, with no evidence file named, or outside a decoy's own process, no byte of it exists and no
+  statement of it runs; the DNEX2, its rows and its ladder copy are the same bytes with it and without it. **EVF-I4** a
+  file whose name is there is never written over, and the head removes or renames no `.ev` and no `.ev.done`.
+  **EVF-I5** the networks in a record are of ONE source, the byte's; a key whose text is of another source is written
+  "not known", never mixed in. **EVF-I6** no member process writes an evidence file.
+- **The served conversation's exam (8q): what is written here and what stops, with both readings of HS3.5d.** A hidden
+  exam's FAIL is, by design 3.8, a first verdict that a second and a third reading follow, and only the third's outcome
+  is evidence; HS3.5c (the readings) is not built and HS3.5d (the form of that evidence) is the owner's open decision.
+  Today such a decoy keeps no vote's signature and no rows after its end, so there is nothing to put in a file.
+  **If the decision is "DNEX4 in DNEX3's place":** the record of the third reading is a DNEX4 made at the outcome's
+  helper (the state RECORDED, before DONE), and it goes through this section's writer unchanged (`evf_write` takes any
+  DNEX4); what must be added is the decoy's kept votes and rows (HS3.5c's) and a rule for which conversation's votes the
+  one `failed` message and its vote list hold (a DNEX4 has room for one conversation's). **If the decision is "DNEX3
+  stays"** (an EXEV of two conversations' votes): the node's file reads only a record that opens `DNEX4` under form 0,
+  so either the wrapper gains a form or a second magic (the node lane's and the ledger's to take, with the ledger's
+  reader of kind 9), or a DNEX3 is carried as two DNEX4s that name each other (a field no DNEX4 has).
+  Nothing of either is built. **Stopped here for the code.**
+- **Named shortcuts and limits.** (a) The networks' sources: the lab's file and the head's own dial; the directory's
+  cards (source 2) are read by no build, and a head behind its own node's link sees a loopback address unless the node
+  wrote a route, so outside the lab most networks are "not known" until source 2 or the node's word is taken. (b) The
+  accuser's own network is not known outside the lab. (c) The epoch is the writing clock's day; a record's own `t` may be
+  the day before (a decoy over midnight): the node sends by the folder, the ledger judges the record's time. (d) No
+  retry: a record not written (a full disk) is not written later; its DNEX2 line stays in the evidence file, and a
+  one-shot that makes the file from a kept DNEX2 is owed (it needs the networks, which the line does not hold). (e) Most
+  real records are above 2,000 bytes (120 bytes a vote, 40 a message, 4 a token): they wait at the node as `large`. (f) A
+  plan 06.7 FAIL is one conversation's clear majority (E6); the ledger does nothing on it today (economy-protocol-spec
+  20.6), and what it may count is 8l.10's open question. (g) The head's decoy as a second process is itself plan 06.5's
+  named lab shortcut.
+- **Tests.** The selftest's line "(round 981)": the file's bytes against a vector made from the node's reader's rules
+  outside this code (its 12 fixed bytes, its hash, its name), read back by `evf_read`, eight refusals (another epoch,
+  form 1, a changed byte, a length that is not the file's, another name, a record that is not a DNEX4, a cut file, a
+  record of 65,536 bytes not made); a DNEX2 made into a DNEX4 under both sources with the rule's cases (a tag under the
+  link's source not known, a private range not known, a voter the file does not name), its signature under the two
+  names, its votes' verdicts the DNEX2's. No file is written by the selftest. **Written, not run:** X10v
+  (run_suite.py): X10's decoy with a noisy lead, the economy on with a folder that holds `rules.txt`, `MT_BLOCK_NETS`
+  naming the three keys: one `.ev` under today's folder whose bytes the case reads by the table above, its record a
+  DNEX4 of source 3 naming the cheater, the head's line; the same run with the economy unset: no `evidence` folder and
+  the DNEX2 line as X10's; the same with no `rules.txt`: the "not written" line and the DNEX2 line. Owed and not
+  written: the file read by a real node with `--pay-evidence` and answered by a ledger (PY27's real half).
 
 
 ## 8m. A local card: this computer's members for asking found by its own head (decision 260, ebb37b1e; round 519; specified 28 Nov 2026 before its code)
@@ -6674,6 +6784,9 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   is a VOID. **(round 979)** The reading is still not built; what its outcome needs to wait for it is ("The outcome's
   resume states" below). **HS3.5d:** the third reading comes after HS3.5c; **its evidence's form is a decision** (DNEX3 as design
   3.8 names it, or DNEX4 of 8l.10 in its place): the integrity spec's owner decides, nothing is built on either.
+  **(round 981)** Still the owner's. What each answer means for the file the node carries is written in 8l.14 ("The
+  served conversation's exam"): a DNEX4 goes through the built writer as it is; a DNEX3 needs a form the node's file
+  does not read. The writer is built for the plain head's decoy alone (its DNEX2), which that decision does not touch.
   **HS3.3e4, a lost member's replacement under the stall fit:** the fit must hold "for its join and feed" (design 4);
   the feed's time is the line's (the rows of the whole decoy so far over the head's uplink), and the fits read the line
   only with c3b2b and HS3.3d2 (`uplink_net_kbit` on a real line: a measure of the link's lane). **Stopped at that
@@ -6722,6 +6835,19 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   owed and named:** SX19h, a drawn decoy whose member holds a ticket (its claim's file names the member's kept count's
   channel) and SX19i, the same with MT_BLOCK_TEST_CLOCK_MS an hour ahead at the head (the line, the channel still
   named): they need test_wc.py's tickets inside test_exams.py's served conversation, a frame no case has yet.
+  **(round 981) Written, not run (test_exams.py's `run981`: run978's two processes with test_wc.py's folder, units and
+  ticket one-shot; a join shows a ticket for any session of a head with the economy on, a decoy's too).** SX19h: two
+  members with the economy on and a folder each, the head's key file written by the case so that its tickets name
+  it: outcome.txt's claim line names one channel at least, the claim's file read by `xc open` holds exactly those
+  ids, each is the channel of a count a member KEPT, and the members kept counts on other channels too (the
+  person's sessions': not named); in the form without the pay path the case says so and judges the "no pay path"
+  line. SX19i **in its state-file form**: SX19h's run, then outcome.keep set back to RECORDED with every channel's
+  count time set to a second long before the record's, and a later process: the line "its last count is timed N s
+  before its record's time" a channel, the channels still in the claim. **Not written, and what the harness lacks:**
+  SX19i live (the head's clock set back between its draw and its decoy's counts): a count is timed by the system's
+  clock, which no test switch moves (MT_BLOCK_TEST_CLOCK_MS moves the witness clock alone), and a draw made under a
+  shifted witness clock is not known to complete against members whose clocks are not shifted (only a run shows
+  it); no switch is added for it.
 - **The outcome's resume states (round 979; open items G.36 and G.30 (i); mt-block v2.244; BUILT, NOT RUN; behind
   `MT_BLOCK_EXAM_OUTCOME=1` as all of the outcome).** *What this is and is not:* the table's HS3.5c, the second reading
   ITSELF, is not built (the paragraph above). What is built is what an outcome needs to live past the process that
@@ -6788,7 +6914,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   (8) **Named limits.** OPEN waits its whole 7 days because no resume is built: its claim then comes at or past the
   ledger's late epochs and may be dropped whole (the verdicts with it): the wait ends with HS3.4d's resume, not before
   (judging it earlier would judge a decoy that may still be resumed once the resume exists; left as the design has
-  it). A "no claim" is final. The state file is never removed by the head (the decoy's folder's life is its own). On a
+  it). A "no claim" is final. The state file is never removed by the head (the decoy's folder's life is its own;
+  **(round 981)** the folder with it is MOVED, whole, 30 days after its DONE: "A DONE outcome's folder" below). On a
   resume from RECORDED the verdicts' lines are not written to outcome.txt a second time; from KEPT they are.
   (9) **Cases (written, not run; test_exams.py).** SX19d: SX19a's run: the decoy's folder holds outcome.keep in state 4
   with two session lines and its `w` line. SX19e: the same, then the file set back to KEPT as another process would have
@@ -6798,6 +6925,42 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   "from its state RECORDED", the claim's line a second time, its file there. SX19g: the file set to OPEN with a drawn-at
   of now: a later process writes nothing and the state stays 2; then with a drawn-at 8 days back: "OPEN past its
   decoy's life", the state 4.
+- **A DONE outcome's folder: moved to the old folder (round 981; round 979's "never cleaned"; mt-block v2.245; BUILT, NOT
+  RUN; behind `MT_BLOCK_EXAM_OUTCOME=1`).** A decoy's folder (`decoys/<id>` of the evidence folder: its log, its record,
+  outcome.txt, outcome.keep) was never taken away, and the resume's scan reads 4,096 folders at most: a head of many
+  decoys would stop taking up outcomes.
+  (1) **The rule.** A folder may go when its state file READS (its last line holds), its name is the file's id, its
+  state is DONE, the file is not this process's own, and its DONE was written **30 days** ago or more, by the time IN the
+  file against this process's clock. It is MOVED, never deleted: one rename of the folder to `decoys-old/<id>` beside
+  `decoys/`, nothing inside touched or read again. **30 days is THE LAB'S SHORTCUT, named:** a number chosen here (more
+  than a decoy's 7 days and than the ledger's late epochs); how long a decoy's files are kept, and when the OLD folder
+  itself may be emptied, are the owner's (design 3.8's rights of the evidence folder) and no code empties it.
+  (2) **Who does it and when.** The resume's helper thread (the outcome's resume states (4)): in its one scan it notes
+  the folders that are due, and after the last unfinished outcome was taken up it moves them, one rename each, stopping
+  between two when the process ends. His thread starts that thread at his first pause and goes on (OUT-I5): no rename,
+  no file read and no wait is his.
+  (3) **What is never moved.** A folder with no state file (a decoy that ended with the switch unset, or one still
+  PENDING a resume): left, counted nowhere (named: such folders still fill the scan's 4,096). KEPT, OPEN and RECORDED
+  (they are taken up, or wait). A DONE of this process. A file that does not read (counted "does not read", left for a
+  person to look at). A DONE whose time is ahead of the clock (the clock went back: it waits).
+  (4) **Failure cases.** `decoys-old` cannot be made: nothing is moved, every due folder counted "not moved". A folder
+  of that id already in `decoys-old`: left where it is, counted "not moved" (never merged, never written over). The
+  rename refused (a file inside held open by another program; another volume): left, counted, tried again by the next
+  process. The process ends between two renames: each rename is whole or not at all; the rest waits for the next
+  process. Two processes on one evidence folder: one's rename fails or finds the folder gone; neither loses a file.
+  (5) **Invariants.** **OUT-I11 (round 981):** no file of a decoy's folder is deleted or changed by the cleaning; a
+  folder leaves `decoys/` only whole, only by one rename, only into `decoys-old/`. **OUT-I12:** only a DONE outcome's
+  folder is moved (OUT-I6: a DONE is never worked again, so nothing that could still be judged, recorded or claimed is
+  out of the resume's reach). **OUT-I13:** with the switch unset no folder is ever moved.
+  (6) **What the head says.** One line at the process's end, in his log, beside the resume's: `EXAM OUTCOME old folders:
+  M moved to decoys-old (DONE for 30 days or more; never deleted), N due and not moved`.
+  (7) **Cases (written, not run; test_exams.py).** The pure rule is in the selftest's line "(round 981)" (DONE at 30
+  days: due; at 30 days less a second: not; KEPT, OPEN and RECORDED of any age: not; this process's own: not; a time
+  ahead of the clock: not). SX19j: SX19a's run, the state file's time set 31 days back as another process's DONE, a
+  later process of one turn: the folder is at `decoys-old/<id>` with the same file names and the same bytes of
+  outcome.txt and the record, its folder no longer in `decoys/`, the line says 1 moved. SX19k: the same with 29 days: the folder
+  stays, 0 moved; then the file set to KEPT 31 days back: taken up (not moved), the state 4, the folder still in
+  `decoys/` after that process.
 - **Round 978's three small points, settled in the text (round 979; no code).**
   (1) **A stranger session that showed no key** is counted and not named (the judgement, HS3.5a's wiring (3)): its
   block's class is a stranger's, it gives its block no "live checker" mark, it gets no verdict and no place in the
