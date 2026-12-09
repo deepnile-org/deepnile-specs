@@ -970,6 +970,24 @@ OWN_STAT may announce it, never carry it); a removed computer that returns after
     its devrecs file is empty, its succrecs file holds one line, and a name the old home signs after is not
     taken. test_frcarry.py FC24 (`unchk`): a SUCCEED line with no OWNREC beside it is dropped at the start, said
     once, and the step it would have refused goes through.
+- **A removal told to the ledger (round 965, 9 Dec 2026; mt-node v9.8v; open item E.21; the ledger's side is
+  economy-protocol-spec 16.2, round L5; specified before its code; BUILT, NOT RUN).** The home (the node that holds
+  the owner key) carries each REVOKE of its own owner key that it holds to the ledger as a statement, by the path of
+  its other statements (sealed to an intake, one at a time, the queue of 16): after an answer of the ledger that
+  proves a payee for this owner key, once an hour, the REVOKEs not yet answered, 4 at a look. A BACK (a first
+  registration, or the ledger's "held already") marks that REVOKE told, in `D\pay\revoked` (one line a REVOKE:
+  the owner key and the device key in hex, 256 lines at most; no secret), so it is not sent again after a restart.
+  A refusal (the ledger does not know this owner key as a payee's yet, its list is full, the `from` is ahead of its
+  clock) leaves it for the next hour. Only the home sends it: a joined computer holds REVOKEs and tells the ledger
+  nothing. With no path to the ledger (no signers file) nothing changes. A removed computer's own question is then
+  answered status 3 by the ledger: what the removed computer's node does with that answer (today: "no answer", it
+  keeps what it proved) is NOT built here and is named. **ODV-I13** a REVOKE goes to the ledger only from the home
+  of the owner key that signed it, and never again once a BACK for it is held. Tests (written, not run): the
+  selftest's M965 line (which REVOKEs are due: the owner's own, in form, not told yet, 4 at a look; the told ones'
+  file made and read back); the answer's check against the ledger's own intake code is NOT in the selftest and is
+  the trial's: test_pay.py **PY-R1** `--only revoke`, with a ledger of round L5 by `--ledger-exe` (a home with a
+  payee removes its paired computer: `statements.txt` of the lab's ledger gains one REVOKE line within 200 s,
+  `D\pay\revoked` one line; after a restart and a question no second one is sent).
 
 ### 3b.10 A friendship carried: the friend's step, the friends' meetings, an ending that arrives (mt-node v9.8n; the program's "Friends", program-spec 133; economy-protocol-spec 2's messages; specified 8 Dec 2026 before its code; built in round 956, see "As built and run" at its end)
 - **The need.** The program's place Friends (design spec 9b2; program-spec 10.7): invite a friend by a code, see him in a
@@ -1296,6 +1314,38 @@ owner's own are; the signed check at a session's start comes with the counts.
     "no answer" there; not in the default list).
   - Named, not built: nothing takes a set-aside friends file back; the owner who recovers befriends again or his
     friends' computers carry the friendship to his new key by the step.
+- **Round 965 (9 Dec 2026; mt-node v9.8v; specified before its code; BUILT, NOT RUN): a lost datagram between the two
+  offers (rule 1; the limit named in round 957's bullet above).**
+  - *The gap, read in v9.8u.* A side that fails at the other's offer ("your own code", "too many friends", "old
+    owner", "bad offer") sent its own offer once when it had not yet, its refusal's frame twice when the word is one
+    of FRC-I11's three, and ended its session at once (two sealed goodbyes). The other side reads the goodbye and
+    ends: with the one offer lost on the way (and, for a word never told, nothing else coming) it said "no answer"
+    where the table says the same word on both. A side in OFFER or SIGN already says its offer again every second;
+    only the failing side said it once.
+  - *The rule (FRC-I13).* A side whose step fails AT THE OTHER SIDE'S OFFER keeps its session 2 s more (the step's
+    own end rule after a `done`: "2 s after its friend's step") instead of ending it at once, and answers each
+    further FR_OFFER that comes over it with its own offer again, and with its refusal's frame again when its word
+    is one of the three: at most once in 0.5 s, at most 3 times. The other side says its offer again every second
+    while it has not read ours, so one lost datagram costs one second, and two more may be lost before the word is
+    "no answer". The failing side's own state, word and event are what they were: its step is over at the failure;
+    only its session's end moves by 2 s, and an FR_SIGN, FR_DONE or other frame over it is passed by as before.
+  - *An older node (v9.8n-v9.8u)* on the failing side ends at once as before; on the other side it reads the
+    repeated offer as it reads any (the first kept, the rest passed by). No frame, no byte of a frame is new.
+  - *Failure cases added.*
+
+    | case | what happens |
+    |---|---|
+    | the failing side's one offer lost | the other side's next offer (1 s later) is answered with it again: the same word on both (or its own word), 1 s later |
+    | three offers and three answers lost | "no answer" on the other side, as before v9.8v |
+    | the other side keeps sending offers for 10 s | answered 3 times at most; the session ends 2 s after the failure whatever comes |
+    | the other side ends first (it read the offer or the refusal) | its goodbye ends the session at once, as before |
+  - *Invariant.* **FRC-I13** a failure at the other side's offer never ends the session before 2 s or the other
+    side's goodbye; in those 2 s it sends nothing but its own offer and its refusal's frame, 3 times at most.
+  - *Test switch (under MTL_TEST alone):* MTL_TEST_FR_DROP_OFFER: the failing side does not send its own offer and
+    its refusal at the failure itself, as if both were lost (the answers to later offers go).
+  - *Tests (test_frcarry.py, written, not run):* **FC27** `lost` (a home of 256 friends, as FC23's, under
+    MTL_TEST_FR_DROP_OFFER: BOTH "too many friends", the other side told by it (`f_said=other`), no "no answer");
+    the selftest's M965 line holds the answer's bound (0.5 s apart, 3 at most, never after the 2 s).
 
 ### 3b.11 New recovery words on every computer: at once with the current words, after two days without them (mt-node v9.8o; the program's program-spec 135; specified 8 Dec 2026 before its code; built in round 957, see "As built and run" at its end; the wait by the real date since mt-node v9.8q, round 958: "The date")
 - **The need.** An owner's recovery words make the key his OWNREC names (3b.1). New words mean a new OWNREC, signed by
@@ -1696,6 +1746,72 @@ program-spec 135.4; built, not run: see "As built" at this block's end).
   - Tests (test_recnew_node.py, written, not run): **RC15** `again` turned (the second one inside the hour moves
     no `o_bad`, `soon` rises; the lower one moves neither); **RC20** `why` (the event's word at a stop from another
     computer, at this computer's own stop, at a removal).
+- **Round 965 (9 Dec 2026; mt-node v9.8v; specified before its code; BUILT, NOT RUN):**
+  - *The hour between two unsigned RECNEWs, by the real date (round 965; REC-I4).* v9.8o-v9.8u counted the hour as
+    running time since it was taken or since this start: a computer started again began the hour anew, and one that
+    stayed off for a day still made the second wait an hour of running. The rule now is REC-I5's, with the hour in
+    the place of the two days: the hour is over when the clock passes `first` + 3,600 s (`first`: when this computer
+    first held the waiting one, on the disk since v9.8q), and at the latest when this computer has run 3,600 s with
+    it held (`ran`, on the disk too). So the time a node is off counts; a clock set back never lengthens the hour
+    beyond 3,600 s of running; a clock set forward ends it early (named, as for the two days: all it brings is that a
+    higher RECNEW replaces the waiting one and its two days begin again from that moment, which lengthens the wait).
+    One pure function for both, `rec_left_calc`. The scale of MTL_TEST_REC_WAIT_S holds for it as before.
+  - *What each computer holds, kept across a restart, and told on (round 965; this REWRITES REC-I8 and the lines
+    "Named, not built" above; REC-I9 stands).*
+    - **The need.** After a restart every other computer read `rec=0` until its next meeting, and a computer never on
+      together with this one stayed unknown here for ever, though a third computer of the owner had heard it.
+    - **Kept.** The node writes what each computer said it holds to `D\owner\held`, one line a computer:
+      `DEVICEKEYHEX MADE UNIX HOW` (HOW 1: its own word; 3: told by another computer; UNIX: when that word was said,
+      by this computer's clock), written by a rename when a value or its source changes, and every 10 minutes at
+      most when only its time moved. At its start a node reads it: a line of a computer whose DEVREC it holds, with a
+      `made` above 0, is taken as `kept` (HOW 1) or `told` (HOW 3) with the age the clock gives (a clock gone back:
+      age 0); every other line is dropped. The file holds no secret (device keys and times, as `D\owner\devices`).
+    - **Told on (hearsay).** NEW datagram 0x74 OWN_HEARD, over an own session alone (REC-I3), after each OWN_HELD:
+      `n` (u8, 1 to 8) | n x (device key (32) | `made` (u64) | age (u32, whole seconds since that computer said so)),
+      45 to 353 bytes; a computer that knows more than 8 sends further frames, 16 entries a meeting at most. A
+      computer tells only what it heard from that computer ITSELF (its own word in this run, or kept from before its
+      restart): what it was told is never told on (no chain of rumours, no loop). It never tells a computer about
+      that computer, nor about itself (OWN_HELD is its own word).
+    - **What the hearer does with an entry.** Dropped without a count: about itself, about the sender, about a key no
+      held DEVREC names, with `made` 0, or when the hearer has that computer's own word of this run (the direct word
+      always wins). Else taken when it is newer than what is held (its age against the held one's), as `told`, heard
+      at now less its age. A frame out of form (its length not 1 + 44 n, n 0 or above 8): dropped, `o_bad`.
+    - **The DEVICE line** gains a last field, after `rec-heard=`: `rec-by=own` (its own word in this run), `kept` (its
+      own word before this node's restart), `told` (another computer's word about it) or `-` with `rec=0`. This
+      computer's own line: `own`. `rec-heard` is the age of the word itself in all three (for `told`: the teller's
+      age and the time since). The program must show a `kept` or `told` value with its age, never as "now".
+    - **Failure cases.**
+
+      | case | what the node does |
+      |---|---|
+      | `D\owner\held` damaged, or a line out of form | that line dropped; the rest kept; nothing said to the program |
+      | the file cannot be written | kept in memory; written again at the next change |
+      | the clock went back while the node was off | the kept words' age reads 0: younger than the truth (named) |
+      | a third computer lies about another | believed for the line alone, marked `told`; the computer's own word replaces it at their first meeting (a word, not a proof: as REC-I9) |
+      | two tellers give different words | the younger word (by its age) stands |
+      | the owner key changes, or a SUCCEED is held | every value forgotten and the file emptied (round 962's rule) |
+      | a v9.8t or v9.8u node receives 0x74 | dropped as an unknown datagram of the directory; nothing else changes for it; it tells nothing on |
+      | a v9.8o-v9.8u node reads the DEVICE line | not its matter: the line is the engine's; an engine that reads the fields by name is unaffected by a new last field |
+    - **Invariants.** **REC-I8 (rewritten, round 965)** another computer's `rec` is a value that computer itself said
+      over an own session (`own`: in this run; `kept`: before this node's restart), or a value another computer of
+      the owner said it heard from it directly (`told`); each is marked, and with none `rec=0 rec-heard=-1 rec-by=-`.
+      Nothing is derived or inferred from `recs`, and a `told` value is never told on. **REC-I9** stands as written:
+      OWN_HELD and OWN_HEARD change the DEVICE line's fields and nothing else. **REC-I10** stands: a node older than
+      v9.8v sends and takes nothing new but the dropped 0x74. **REC-I11** 16 OWN_HEARD entries a meeting at
+      most, one `made`, one time and one source kept a computer.
+    - **Tests** (written, not run): the selftest's M965 line holds the kept line made and read back, each refusal of its
+      form, the three sources' words, an OWN_HEARD made and read, its refusals, and the hearer's rule (the direct
+      word wins, the younger of two tellers stands); **RC21** `kept` (test_recnew_node.py: a home and two computers
+      met, `rec-by=own` on all nine lines and two lines in each `D\owner\held`; one computer stopped, the home
+      stopped 6 s and started: its line of the stopped one reads the same `made` with `rec-by=kept` and an age 6 s
+      more, growing; the other's turns `own` when heard; a file with lines that do not read, a line of an unknown
+      key and a `made` of 0: passed by, the good lines taken; the stopped one started: `own`); **RC22** `told`
+      (computer N stopped; a signed change on the home that C takes; C stopped; N started: its line of C reads the
+      NEW `made` with `rec-by=told` and the home's age within 3 s, growing; the home's own line of C stays `own`;
+      forged 0x74 from N: out of form counted, one about the home itself, about N and about an unknown key changes
+      nothing; with `--old-u`, a v9.8u computer paired into the home runs on beside the frame it does not know and
+      its own list has no `rec-by=`: its `o_bad` is shown, not judged). **RC18** is turned in its parts (3) and (4):
+      after a restart the lines are the kept ones, not "not known".
 
 ### 3b.12 A friendship from an invite: the inviting home's key and a secret, no code and no search (mt-node v9.8r; link-pake-spec 9's invite link; the program's program-spec 137; specified 9 Dec 2026 before its code; built in round 959, see "As built" at its end)
 - **The need.** A friend's code (3b.10) is nine digits that two people say to each other, alive for a day, found by a
@@ -2005,6 +2121,58 @@ the DHT, as every first contact.
     FI16 (`hardold`): the inviting side under MTL_TEST_INV_NO_MEET: both "expired". Neither is in the default list
     (natbox's homes).
   - Test switch (under MTL_TEST alone): MTL_TEST_INV_NO_MEET.
+
+- **Round 965 (9 Dec 2026; mt-node v9.8v; specified before its code; BUILT, NOT RUN): three of the limits named
+  above are closed. This REPLACES, for v9.8v, "The taking side keeps nothing", "in memory: after a restart it is
+  silent", the two table rows about a restart and the three lines of "Named, not built here" that say the same.**
+  - *The peers file's line of a spent invite (round 965; FRI-I11).* The pairing writes the other side's key into
+    the peers file under the invite's role (PA4: on disk before the first sealed byte), and that line is needed
+    only by the invite's one session: every later meeting of the two homes is by the friends' path (10.11), which
+    reads device keys. So when the invite's session has ended after a pairing, the node takes that line out again,
+    by the file's own way (the file written anew beside it and renamed over), and forgets the key under that role:
+    on the inviting home always; on the taking side only when this run wrote the line (a home it knew before under
+    that role keeps its line). A node stopped between the pairing and that moment mends it at its next start (the
+    inviting home: below; the taking side: its kept run says whether the line was its own).
+  - *"Used" after the inviting home's restart (round 965).* A spent invite is kept in `D\owner\invite.used`, one
+    line an invite: `DNFI1U <secret, 64 hex> <its end, unix seconds> <the key that took it, 64 hex>`; written
+    whole and renamed, as private as the owner key beside it; at most 16 lines, the oldest end out first; a line
+    leaves when its end and 120 s have passed (the 60-s look that forgets it in memory), and the file with its last
+    line. At its start the home reads it: each line whose time has not passed is a spent invite as before the stop,
+    so a first message whose proof checks for it is answered "used" by the rule above (the session of the pairing
+    is gone after a restart: any key is told). The living invite's file whose key the peers file already names
+    (the home stopped between PAIRED and the step's end) is no longer only removed: it becomes a line of
+    `invite.used`, and its peers line leaves. A cancelled invite is not kept (nobody took it: "expired").
+  - *The taking side's run kept (round 965).* `invite-take` writes `D\owner\invite.take`, one line:
+    `DNFI1T <the inviting home's link key, 64 hex> <secret, 64 hex> <its end> <the run's name> <1 when this run
+    wrote the peers line, else 0>`; written whole and renamed, as private as the owner key; removed when the run
+    ends in any way (`done`, `failed`, cancelled). At its start a home that finds it takes the run up again when
+    its time has not passed (else the file is removed, said once): before the pairing it looks as the first time;
+    after it the inviting home's session of the pairing is gone or going, and the taker ends "used" (told now
+    after the home's restart too), or, when the home's step still waits (its 10 s), the step goes on and both
+    say done. A node not started as the owner's home leaves the file as it is.
+  - *Failure cases (replacing the two rows).*
+
+    | case | what happens |
+    |---|---|
+    | the inviting home restarted after PAIRED, before the step's end | the invite is spent and kept as used; the taker's step fails "no answer"; a later take of the text: "used" |
+    | the taking side restarted before the pairing | its run is taken up: `looking` again, the same `left`; nothing is asked of the person |
+    | the taking side restarted after the pairing | its run is taken up; the home answers "used" (or the step goes on while the home's still waits); the peers line it wrote leaves |
+    | `invite.used` or `invite.take` damaged | the lines that do not read are dropped (the take's file removed), said once |
+    | `invite.take` names a run whose name is in use, or the node has no owner key any more | not taken up; removed, said once |
+    | the peers file cannot be written when the line should leave | the line stays; tried again at the next start (it does no harm: the role is an invite's, spent) |
+    | both files and the owner's folder are copied to another computer | as a copied invite text: whoever holds the secret first is the friend once; the spent one is spent everywhere it is known |
+  - *Invariants.* **FRI-I11** after an invite's session has ended, the peers file holds no line under that invite's
+    role on the inviting home, and none this run wrote on the taking side. **FRI-I12** a spent invite's secret is
+    on the inviting home's disk only until its end and 120 s; a taken invite's on the taking side only while its
+    run lives; neither is in a log, a status line or an event (FRI-I6 holds for the two files as for
+    `D\owner\invite`). FRI-I4 stands: a spent or cancelled invite pairs nothing after a restart.
+  - *Still named, not built.* An invite for one owner key; several living invites of one home; `deepnile://pair/`.
+  - *Tests (test_frinvite.py, written, not run):* **FI9** turned (the home stopped right after PAIRED and started:
+    B ends "used" or "no answer", never "expired"; A's `invite.used` holds one line, its peers file no `i` line;
+    `used_out` at least 1 when B was still looking); **FI17** `usedrs` (FI4's third home takes the text after A's
+    restart: "used"); **FI18** `takers` (B stopped while `looking`, A started later than B's stop, B started
+    again without a new take: both done; `invite.take` gone on B); **FI19** `lines` (after FI1: neither peers
+    file holds a line of the invite's role; a home B knew before under its own role keeps its line).
 
 ## 4. Cards
 - **The fields:**
@@ -2543,6 +2711,47 @@ Lifeguard (Dadgar et al. 2018) runs over them with one change home routers force
   from timers that ran before the gap); also at a refutation and a self-check that found it suspected. **Named, not
   built:** LEAVE at the system's suspend notice (Windows `PowerRegisterSuspendResumeNotification`, macOS IOKit's
   `IORegisterForSystemPower`: NOT VERIFIED for a console program); until then a closed lid is a crash, then a wake.
+  **LEAVE at the suspend notice (round 965, 9 Dec 2026; mt-node v9.8v; open item B.44 (a); specified before its code;
+  BUILT, NOT RUN: no computer was put to sleep).**
+  - *The rule.* When the system tells the node it is about to sleep, every core that holds a block says its goodbye
+    (5a.5's, unchanged: the signed LEAVE to its active view, its observers and the heads that measured it, over the
+    sessions that are up only; nothing is dialled and nothing queued, counted `dir_bye_unsent` as at `quit`). Then the
+    node holds every core's tick for 6 s. A tick gap over 5 s is the swarm's own wake rule (m2): at the first tick
+    after the hold, or after the real sleep when it is longer, the incarnation is raised and the probe state cleared,
+    so a member whose sleep was refused or lasted a second is never left LEFT at its neighbours under an incarnation it
+    still uses (a late ALIVE of the same incarnation is refused for 10 minutes: SWIM's rule). At the hold's end the
+    published card of every block is issued again at the next 2-s look (a new sequence, handed to its cores), and the
+    core comes back at its neighbours by its raised incarnation's ALIVE and the swarm's own fill, as after any wake
+    (read from the swarm's rules, not measured: N3s below is the measure).
+  - *Where the notice comes from.* Windows: `PowerRegisterSuspendResumeNotification` with a callback (no window is
+    needed), taken from powrprof.dll of the system folder at the start; the callback, on the system's thread, sets a
+    flag for the loop on PBT_APMSUSPEND and waits for the loop to take it, 400 ms at most (as the console's handler
+    does for `quit`). A system without the call (before Windows 8): none, as before v9.8v. Linux: logind's
+    `PrepareForSleep(true)` signal, read from the system's own `gdbus monitor` as a child process of the node, only
+    under `--suspend-notice` (off by default: a node starts no other program unless told; without a delay lock the
+    notice races the sleep, so it is best effort). macOS: IOKit's `IORegisterForSystemPower` on a thread with its own
+    run loop, compiled only with `-DMTL_MAC_POWER` and the IOKit and CoreFoundation frameworks (the Mac build script
+    names neither today: the default Mac build is unchanged). The Linux and Mac halves are code that no compiler has
+    read yet.
+  - *Failure cases.*
+
+    | case | what happens |
+    |---|---|
+    | the notice comes and the system sleeps within the 400 ms | the LEAVEs already handed to the sockets go; the rest are lost: a crash, then a wake, as before |
+    | the notice comes and the sleep is refused or cancelled | LEFT at the neighbours for at most the hold's 6 s and a JOIN: the wake rule raises the incarnation |
+    | no session up to a neighbour | that neighbour learns it by SWIM's DEAD, as before |
+    | the notice never comes (a console session the system does not tell, a forced power-off) | a crash, then a wake, as before |
+    | a second notice inside the hold | the goodbye is not said twice (no own card is held); the hold starts again |
+    | a head-only core (no block held) | says nothing; its tick is held with the others |
+  - *Invariant.* **DIR-I115** after a suspend notice no core ticks for 6 s, so the first tick after it is a wake and
+    raises the incarnation: a goodbye said at a notice is never left standing against a member that stayed.
+  - *Counted:* `suspends=` on the `DIR` status line; a log line `DIR: the system's suspend notice: ...`.
+  - *Test word (under MTL_TEST alone):* the control line `dir test-suspend` acts as the notice.
+  - *Tests (written, not run):* the selftest's M965 line (the hold's rule: held inside 6 s, a wake after it);
+    tools\mt-dir\test\test_dirnet.py **N3s** `--only N3s` (after N1's eight nodes hold each other: `dir test-suspend`
+    at one of the first six: its `.card.gone` at the five before it within 2 s, `suspends=1`, the node still
+    running; within 120 s its `.card` and `.route` are back at all five); a real sleep of a Windows computer that
+    holds a block, its neighbours' logs read (owed, the end's trials).
   **As built (round 433; open item G.26 (e): not a fault):** mt-node's `<dir>\inc` follows the swarm's own incarnation: the
   swarm's hook `inc_raised` writes the file at every raise (the start, a wake, a refutation, a self-check that found it
   suspected, 5a.16's cut); since v9.5r (5a.4) a JOIN raises nothing, so the file is not raised at a JOIN: by design (the short
@@ -7158,7 +7367,7 @@ gossip (4a's named shortcut) and becomes the hand-over between two processes on 
 | `D\dir.cache` | mt-node | mt-node | at most 64 dial hints, one line each `KEYHEX ADDRESS PORT days_seen clean reachable` (m1); at most 4 a network (**v9.5x, 5a.11 (2): the reachable members of its swarms first, never DEAD, LEFT or dropped as silent; v9.5y, 10.8: written by mt-node from that choice, its hints a held block's contacts at once; a damaged file renamed `dir.cache.bad`**) |
 | `D\hints\KEYHEX.card` | mt-node | mt-node | the hint's card, kept only to dial it by `dial <card> - hint` (never used as a card: DIR-I12) |
 | `--dir-own O` | each mt-block member (`MT_BLOCK_CARD_OUT`) | mt-node | `O\FIRST-LAST.card`: the member's hand-over card, one file a block |
-| `--dir-cards C` | mt-node | mt-block's head (`MT_BLOCK_CARDS`) | `KEYHEX-FIRST-LAST.card` (the published bytes, unchanged) and `KEYHEX-FIRST-LAST.route`; leaving: `.card.gone`, `.route.gone` |
+| `--dir-cards C` | mt-node | mt-block's head (`MT_BLOCK_CARDS`) | `KEYHEX-FIRST-LAST.card` (the published bytes, unchanged) and `KEYHEX-FIRST-LAST.route`; leaving: `.card.gone`, `.route.gone`. **Round 965 (mt-node v9.8v; BUILT, NOT RUN):** a card of the same key and the same FIRST and LAST as one already in the view, of ANOTHER model, gets `KEYHEX-FIRST-LAST-MODELHEX.card` and `.route` (MODELHEX: the 32 lower-case hex characters of the first 16 bytes of field 6, the model's hash); the card that came first keeps the short name for as long as it stays in the view, and a name once given to a card in the view never changes (before v9.8v the second card was in the view and had no file: "the first kept"). The reader must take the model, the key and the layers from the card's own fields, never from the file's name, and must take a route as the file of the same name with `.route` in place of `.card`: mt-block already does both (it reads every `*.card` of the folder and replaces the extension), so it needs no change. The start's sweep of a folder (10.15's names) knows both forms; a file name of any other form is left alone as before. **DIR-I114** two cards in the view never share a file name. |
 | `C\dir.lock` | mt-node | mt-node | as `D\dir.lock` |
 
 ### 10.2 The member side (`--dir-own O`, with `--dir D` and `--device-key F`)
@@ -8261,6 +8470,29 @@ L1-L4.
   selftest only, not in a process; the go-between's own operations first measured by the code's two turns, not under load; the day
   commitment (member-offer-spec 16) is mt-block's, mt-node knows the month's ceiling; a Mac and a Linux build; the whole list at
   the end (decision 216).
+- **W1's and W2's clocks kept across a restart (round 965, 9 Dec 2026; mt-node v9.8v; specified before its code; BUILT, NOT RUN).**
+  - *The gap.* What a client remembers per trusted key for the two checks was in memory: when it last asked a W1 and a W2 for that
+    key, and since when its gets through the primary found nothing (and through which primary). After a restart both checks came due
+    at the first look for every key at once (the "once a day a key" broken by any restart, and each a get through the first
+    spare), and W2's 24 hours of misses began again, so a client that restarts daily never ran a W2.
+  - *The rule.* The three times and the primary's key are kept in `D\gbchecks.txt`, one line a trusted key:
+    `KEYHEX W1 W2 NONE VIA`: W1 and W2 the unix second of the last check of that kind (0: never), NONE the unix second of the first
+    miss since a find (0: none), VIA the hex of the go-between that missed (`-` with NONE 0). Written by a rename, with guards.txt's
+    writes (when a value changed, at the 0.1 s tick); read at the start, each time taken as that long ago by the clock (a clock gone
+    back: as now; a time in the future: as now). A line out of form is dropped; a line of a key that is no trusted key any more is
+    not written again. The puts a W1 refers to (the last six the primary answered done) are NOT kept: a W1 needs a put of this run
+    over 10 minutes old, so the first W1 after a restart comes a day after the last one and after such a put, whichever is later.
+  - *What the file holds:* trusted device keys, a go-between's key and times; no secret; as private as `friends.txt` and
+    `guards.txt` beside it (who the owner trusts is his own).
+  - *Failure cases.* The file missing or damaged: the lines that read are kept, the rest start as before v9.8v (never asked), said
+    once. The file not writable: kept in memory, said once. A restart under another primary: NONE is dropped at the first look (the
+    rule of the running node, unchanged). The test scale (MTL_TEST_GB_AGE_S) shortens the day, not the kept seconds.
+  - *Invariant.* **GB-I8** a restart alone makes no W1 or W2 due: a check of a key is asked at most once in a day across restarts
+    (the clock's own steps aside).
+  - *Tests (written, not run):* the selftest's M965 line (the file's text made and read back, a damaged line dropped, a time in the
+    future taken as now, NONE without its go-between refused); test_friends.py **FG9** `--only FG9` (FG4's world, MTL_TEST_GB_AGE_S
+    1008: the client stopped right after its W1 strike of the withholding go-between and started 2 s later: `gbchecks.txt` holds
+    the friend's key's line, no second W1 strike inside the scaled day, and the go-between is still replaced within 400 s).
 
 ### 10.14 The block layer's step times to the head's view (mt-node v9.6u; round 438; open item G.33 (c), its mt-node half; 5c.11's order key (3) first; specified before its code)
 - **Why.** A head's view of a block (5c: its 32 best of P) is ordered by its own measured round trip alone (03.8), and the
@@ -9245,6 +9477,23 @@ most); DONE carries whether a 'B' was sent (13.2).
   2 a network and 1 young key a network (DIR-I30); NET as 10.3 spells it (the session's, else the card's first IPv4
   address); `none` when empty. Plan 02's node registers with them in turn in place of, or before, the DHT name (its
   round: not here). A node with no swarm (a head only) lists its observed swarms' cards.
+  **The link's use of the list (round 965, 9 Dec 2026; mt-node v9.8v; open item B.46 (b); specified before its code;
+  BUILT, NOT RUN).** While the link looks for relays (a session of a partner by seek is down or repairing, or an open
+  member holds fewer than two welcomes: the conditions of the DHT name's lookup, unchanged) the node also takes the
+  list above once in 60 s, 30 s while one is needed: for each line, the card's first IPv4 address of field 11 becomes a
+  relay candidate exactly as an address found under the DHT name does (not "given": it is asked its key, dropped when
+  silent for 10 s and then left alone 10 minutes, counted among the candidates' bound). So the candidates of the
+  directory come BEFORE and beside the DHT name's, with or without a DHT. Nothing is trusted from the card but the
+  address: the relay proves its key by its own answer (8c), as any candidate. A card with no IPv4 address in field 11
+  gives nothing (an IPv6 one: the IPv6 work's). The same bounds as the listing: 16 at most, 2 a network, 1 young key
+  a network. Counted: `relay_dir=` on the `DIR` status line (addresses handed to the link). **DIR-I116** a candidate
+  from the directory is never marked given nor carries a key the relay did not itself prove. Failure cases: no
+  swarm, or no card with field 14: nothing handed, the DHT name as before; a card whose address is this node's own
+  mapped address: passed by; a hostile member's card with field 14 and an address that answers nothing: 10 s, then
+  silent for 10 minutes, one of the 2 its network may hold. Test (written, not run): tools\mt-link\test\test_friends.py
+  **FGR** `--only FGR` (three open members of one block, each with field 14 and no DHT name giving a relay: each one's
+  `dir relays` lists another and its DIR line's `relay_dir=` is 1 or more within 90 s). The cadence's other half (none
+  handed while no session seeks and the node is not an open member) is read from the code, not tested.
 
 ### 13.3 Failure cases
 | Case | Seen | Done |
@@ -9316,8 +9565,11 @@ either kind deciding, so a router that closes is still caught by the next dial-b
   sent from a fresh socket and read on the door (IPv4), field 14 by the verdict, `dir relays`, `dir status`'s DIRDB line,
   the test switches MTD_TEST_DIALBACK_S and MTD_TEST_DIALBACK_PORT, the selftest's DB line. **dir-emu v8:** RL1 (a 'B'
   is a raw datagram: an open device takes it; the others only from a device they sent a raw datagram to in 30 s).
-- **Named, not built:** the dial-back over IPv6; plan 02's use of `dir relays` for its 8c registrations; `--dir-quiet`
-  (03.10's hook for plan 05's offer: its bytes are 03.1's SS5 first); a verdict lost when the asking core is made again.
+- **Named, not built:** the dial-back over IPv6; [plan 02's use of `dir relays` for its 8c registrations: built in
+  round 965, 13.2's last paragraph]; `--dir-quiet` (03.10's hook for plan 05's offer: its bytes are 03.1's SS5 first;
+  **read in round 965 and left whole:** the quiet mode is the swarm's own (an active view of 2, every period ten times
+  longer, no observer service, no announce): its rules live in mt-swarm.h and mt-view.h, which that round did not
+  touch, and its figures need SS5 measured first); a verdict lost when the asking core is made again.
 
 ### 13.7 A stranger's packet as a witness (mt-node v9.7c; open item B.56 (b); round 530, 28 Nov 2026; specified before its code)
 *Why: 13.5's finding. A 'B' proves the asker reachable only from a device that never exchanged a packet with it, and where

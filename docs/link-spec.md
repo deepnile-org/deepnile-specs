@@ -305,7 +305,12 @@ Every edge is a log line, as before.
 - **Invariants:** **PORT-I3** mt-node exits 4 only when the first UDP socket's bind or the control port's bind or listen failed
   with one of code 4's errors, never after its control port listens; **PORT-I4** every other start that fails keeps its code (1
   or 2): none becomes 4; **PORT-I5** on Windows no other socket shares the node's control port while it runs (its bind is
-  exclusive); **REACH-I1** a node with keys starts only with a way to reach or be reached, and `--dir` is one.
+  exclusive; **round 965, open item B.52 (g):** on Linux and macOS the same holds by the system's own rule and needs no
+  code: a second TCP listener on the same address and port is refused with "address in use" unless BOTH sockets set
+  SO_REUSEPORT, which mt-node never sets; SO_REUSEADDR, which it sets there, only lets a port in TIME_WAIT be bound
+  again and never shares a listening one (on Windows SO_REUSEADDR does share, which is why the Windows bind is
+  SO_EXCLUSIVEADDRUSE). Read, not measured: test_ctlauth.py's CA10 binds the node's control port again from
+  the test on any system and expects the refusal); **REACH-I1** a node with keys starts only with a way to reach or be reached, and `--dir` is one.
 - **Tests:** the selftest's line `start rules SR` (the code of each bind error: in use and access refused 4, an address not
   here, a bad argument, a buffer shortage and none 1; the ways to be reached, `--dir` among them); NEW
   tools\mt-link\test\test_startrules.py (section 14's list ends it).

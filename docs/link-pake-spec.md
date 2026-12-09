@@ -255,7 +255,16 @@ the proving run's sid); the node gives them its sockets, its clock, its random s
   at least). Two clocks less than 5 minutes apart are at most one window apart, so each side's lookups hold the other's
   announce. Each side sends its opener to every address found (never to its own mapped address; 64 addresses a code at
   most): N's PKP (a fresh nonce of its own, then zeros), H's PKH with nN zeros, once a second for 20 s from when the
-  address was first found. H answers a PKP with a PKH (nN echoed). N takes a PKH as "an H here" when its nN is one of
+  address was first found. **An address found again (round 965, mt-node v9.8v; open item E.20 (g)'s code half; BUILT,
+  NOT RUN):** before v9.8v an address was tried for its 20 s and never again while the code lived (300 s), so a path
+  that opens late (a router's mapping made by the other side's later openers, a lookup that kept finding the same
+  home) was never tried a second time. Now an address that a lookup or an announce's answer gives AGAIN, 40 s or more
+  after its last burst began, gets a new burst of 20 s: so 20 s of rest at least between two bursts, 6 bursts an
+  address a code at most (120 s of openers in the code's 300 s), the 64 addresses unchanged; an address not found
+  again gets nothing more. One opener a second an address, as before: the most a code sends is unchanged per second
+  and at most six times as much in all. The cause of E.20 (g) itself (a reply that never arrives) is not mended by
+  this and waits for its capture. Counted: `again=` on the PAKE's status line (bursts begun after the first). Test (written, not run): test_pake.py **PK24** `--parts 24` (a silent address announced at a code's meeting point: openers in the first 24 s, almost none from 26 to 38 s, a new burst after 40 s, `again=` 0 at 35 s and 1 or more at 68 s, 5 at most at the code's end).
+  H answers a PKP with a PKH (nN echoed). N takes a PKH as "an H here" when its nN is one of
   N's own nonces of the last 30 s, or zeros. H ignores a PKH, N a PKP: two H's, or two N's, of one meeting group find each
   other's announces and pass each other by.
 - **(c) The sid's halves.** N's sid is the PKH's nN (or a fresh 16 bytes for a PKH with zeros) then its nH. H answers no

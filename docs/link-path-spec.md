@@ -433,6 +433,33 @@ No method connects every pair directly; WebRTC and Zoom relay a share of calls t
     - *Tests:* the selftest's RS gains the slack (10 ms at no gap and at 2 ms, the gap itself at 16 ms, 20 ms at 30 ms) and a
       packet waiting Q + 13 ms at a 16-ms turn not late, at Q + 29 ms late; test_relayoffer.py RO5 ten times on the quiet PC
       on v9.7e and ten on v9.7d (the measure: `q_late=` and the whole), then RO1-RO8 once (the relay's code touched).
+  - **The one-second window against a queue's tail (round 965, 9 Dec 2026; open item B.37's next cause; READ AND WRITTEN
+    DOWN, NOT MENDED: the code of v9.8v is v9.7e's here).**
+    - *The cause, exactly.* RM3 is checked where a packet leaves (`rm_pass`): the bytes of the last second, in 10-ms
+      slots, must stay under C. A pair's own bucket is one second of its share deep. So a pair that was quiet, or under
+      its share, for a part of a second may send up to a whole second of its share at once; with the other pairs at
+      their shares the window then holds C bytes whose large part lies in a few slots, and nothing more may leave
+      (not even inside a pair's own tokens: the window's check comes for every packet) until those slots are a second
+      old. A packet that came into a queue meanwhile waits for the window, not for its pair's tokens: up to the
+      burst's length, a second at the worst, against a late bound of Q (200 ms) and a turn. The queue's size bound
+      (share x Q) cannot keep its wait at Q then, because the queue is not being drained at the share's rate. The
+      tokens that come while the window is closed are kept (up to a second of them), so the pair bursts again when
+      the window opens: under two pairs that both want more than their share the pattern holds itself up, and each
+      closing of the window costs the queues' tails (`q_late`), which is what round 440's and round 532's quiet runs
+      counted (159-719 and 219-553 a run) with no stall and a turn of 16 ms.
+    - *What follows from RM3 as written.* With "never over C in any second" kept and a bucket of one second, a hold of
+      up to the burst's length is forced: it is not a fault of the drain. Either the burst is bounded by Q, or RM3's
+      second is given up for a shorter window (which RO5's "highest second" checks would then no longer mean), or the
+      late drops are accepted as the price of the burst.
+    - *The mend proposed, for a round of its own (it changes what every relay does with a burst: the owner's
+      decision):* a pair's own bucket Q/2 of its share deep (two packets at least) instead of one second; what a quiet
+      pair sends beyond it is RM5's borrowing, which is already paced at C by RM7 and gives way to a pair that waits.
+      At a 400-kbit share that is 5 kB at once where it was 50 kB. Expected: the window never closes on tokens kept
+      from a quiet spell, a queue drains at its share, its tail leaves within Q; a transfer's first second through a
+      relay is slower when another pair waits. NOT VERIFIED by any model or run: the rule's own arithmetic on a clock
+      of the selftest (as RS's) comes first, then RO5 ten times a binary (`--runs`, below).
+    - *Test code (round 965, not run):* test_relayoffer.py `--runs N` repeats RO5 too (each run its own folder
+      `ro5-N`, the sinks' counts started again), so the ten runs a binary that tests owed 236 asks for are one command.
 - **The relay's front door (v9.3e draft, 17 Nov, round 303; open item B.33).** Every member relays (the founder, 17
   Nov: no device is central), so every member's relay must not be a tool against itself or others. v9.3d had two
   holes: a registration ('R', 77 bytes) cost the relay one X25519 before anything was checked, and the key question
