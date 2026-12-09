@@ -5301,8 +5301,8 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   | HS3.3e2b | the abandon's end at the prompt's end (design 3.7): after the last answer and the votes' wait, T_ENDC and T_PARK with upto the prompt's end on the I/O thread's windows (the beacon's ask and the commitment prepared off the head's lock), the catch-up sending none | SX41a's T_ENDC and PARK rows before his pause 2 |
   | HS3.3e2c | the kept rows' room at the abandon (SX18's third part) and D_PROMPT read at the gate's closing (no op of his: its wait cut as at his op, its catch-up at moment (d)) | SX18c, SX41g |
   | HS3.3e2d | a later turn's prompt (decision 256 (2)) through HS3.3e1's (a)-(c); D_CATCHUP's turn after a cut (RESUMING's three ways went to hs-o3-design's HS3.4 row, with its resume: decision 288 (2), round 917) | SX41h-SX41j, SX41o-SX41q, SX46h, SX18e, SX13's catch-up row (SX13a); then SX12 (tests owed 276) to the night list |
-  | HS3.3e2e | the slot's moments (a)-(c) (design 3.7) with their estimates (the step loop's measured ms a row of each context x (g + 1), the two swaps' measured ms); (b) under the 5th percentile of his measured network waits (the figures' histogram, 252's 7) | SX48, SX49 |
-  | HS3.3e2f | G.36 (w): a decoy's step message of 8 rows or fewer queued during the hold, marked D_FINISHING's at its start or owed (a stall), never left to a deadline | SX41k |
+  | HS3.3e2e | the slot's moments (a)-(c) (design 3.7) with their estimates (the step loop's measured ms a row of each context x (g + 1), the two swaps' measured ms); (b) under the 5th percentile of his measured network waits (the figures' histogram, 252's 7) | SX48a, SX48b, SX49 (round 966: the estimate, (a) and (d) built; (b) NOT built: SL-O2; (c) left: its (7)) |
+  | HS3.3e2f | G.36 (w): a decoy's step message of 8 rows or fewer queued during the hold, marked D_FINISHING's at its start or owed (a stall), never left to a deadline | SX41k, SX41r (round 966: built: marked at the I/O thread's look; an earlier step's message stays held) |
   | HS3.3e2g | design 3.7's head part in pieces: STARTING's and D_TURN's pieces, his op read between them, at most one piece waited for; a piece sized by HS3.3e2e's measured ms a row within the slot's 40 ms (decision 288 (3), round 917); before its spec round, his op's wait measured during a decoy's 512-position front, on the CPU and on the card | its spec round's |
 
   Each part's rule, lines, invariants and cases are its own spec round's; the table names what each builds, not how.
@@ -5785,6 +5785,131 @@ any --three counts dropped--> ENDED ("bad counts")          any --the session en
   3000:2:p1; SX13a reads every session's dumped rows (a superset of the decoy's); one reference (SX41h-ref) and one plain run
   serve SX41h, SX41i, SX41q and SX18e; SX41h-b is SX41h's baseline on v2.227. Its result: round 917's paragraph in
   results\manager-findings.md.
+
+  **HS3.3e2e, as specified and as built (round 966; mt-block v2.236, mt-block-r966.exe; results\r966\r966-block.py, r966-suite.py,
+  r966-spec.py; BUILT, NOT RUN: its binary's selftest alone ran, every case is owed to the end's run):**
+  (1) **The slot's estimate (design 3.7), pure (slot_est_ms).** est = the front's ms a row x (n + rb) + the resolve's ms a row x n
+  + 2 x a swap's ms, where n is the finishing step's rows, rb the rows a front that was not parked computes again from its record
+  at the slot (HP-I6: the step's pos0 on a recurrent or hybrid front, 0 on an attention front), the front's and the resolve's ms a
+  row the medians of the last 16 decode steps (8 rows or fewer, not a replay, not a slot's own) of this process, any conversation
+  (one model, one set of contexts), and a swap's ms the median HPARK out plus the median HPARK back of the last 16 of each. Unknown
+  (-1) until three such steps, one out and one back are measured. *The lane's decision:* the design's "each context x (g + 1)" is
+  read as two measures, not four: the front is one call at the send, and the tail, the heads and the guesser run together at the
+  resolve and are timed together there (plan 05.5's own split); a slot runs them the same way. The measures live in memory only: no
+  file holds them and the figures file (DNFIG1) is untouched.
+  (2) **Moment (d) made whole (SL-O3).** Until v2.235 a pause that found the slot's driver still busy said "not run in his pause N:
+  its step still finishing" and did nothing more in that pause (round 770's (5), a named shortcut). From v2.236 his pause reads the
+  driver again every 20 ms until his op, his close, his state's loss or the pause's bound (the drawn decoy's own bound; a forced
+  decoy's MT_BLOCK_PARK_S), then runs the slot (a prompt's catch-up the same). Lines, in the decoy's log only: "its slot waits in
+  his pause N: <why>; read again every 20 ms ..." once; then "its driver done <ms> ms into the wait of his pause N: its slot runs",
+  or "not run in his pause N: <why> (<his op | his close | his state lost | the pause's bound> after <ms> ms of the pause's
+  wait; ...)". (d) stays gated as built: the gate is read after the wait, before his HPARK out. His op is seen at most 20 ms after
+  it is queued (the pause's own hold reads it every 50 ms).
+  (3) **Moment (a): a slot at his op (SL-O1, SL-O4).** His thread, having taken his op from his queue (a turn or a continue), runs a
+  waiting slot first when ALL hold: the decoy is inside a finishing (mid, not an owed turn), not stalled; its driver is done and
+  not closed; the finishing is a D_STREAMING step (a prompt's catch-up is his pause's alone: the decode steps' measures do not
+  price a prompt-sized resolve); the estimate is known and at most 40 ms; his sessions are at rest. Then, as his pause does: his
+  HPARK out at his place, his object out and the decoy's in with the finishing cleared in the same critical section, the baton
+  the decoy's; the decoy's slot (its HPARK back, its front's check, its resolve), its answer's stop, its yield; his HPARK back,
+  the same bytes; his op goes on. (i) No gate is read (design 3.7: a slot is not gated); HPARK's own room rule stands, and its
+  refusal leaves the slot to his next pause. (ii) While the slot runs his op is HELD: his Serve's op_held makes every read of "his
+  op is queued" true (the decoy's own checks between its steps, the T_PARK loop, the gate), and a second turn or continue is
+  refused wrong_state as with one queued. (iii) The stop flag stays set (his op was queued), so the decoys' hold stands through the
+  slot: the slot sends no rows (its step's answers are in), only its end's control messages. (iv) *The lane's decision:* at a slot
+  taken at his op the decoy's last step's votes are not waited for (the wait of 2 s, an exam's 120 s, is the pause's); a vote
+  that comes later is read as any late vote. Why: his op must not wait for a follower's vote, and the vote's judgement is not
+  lost, only later. (v) Lines, the decoy's log only: taken: "its slot at his op, in his pause N (moment (a)): its estimate <E> ms
+  (step K: n rows, rb more of a front not parked; measured <M> ms), at most 40 ms; his op held; his HPARK out ...", the slot's own
+  lines as in a pause, then "his HPARK back, the same bytes; its slot at his op took <ms> ms in all, <ms> ms after his op"; not
+  taken: "its slot not taken at his op (his pause N): <its finishing closed | its driver not done | a prompt's catch-up | its
+  estimate not known yet | its estimate over 40 ms | his sessions not at rest: ... | his HPARK out refused: ...>; ...; it waits
+  his next pause". (vi) *Named:* on a recurrent or hybrid front rb is the whole record up to the step, so the estimate is over 40
+  ms for any conversation past a few positions on the CPU (55 positions: 0.75 to 0.9 s, round 773) and (a) is not taken there: the
+  slot waits his pause. That is the estimate doing its work, not a fault; (a) serves attention fronts.
+  (vii) *Named, read in the code after the build:* the estimate prices the slot's computation and its swaps, as the design's
+  formula does. It does not price the decoy's end after the slot: its end event, its T_ENDCs' queueing, and the yield's wait for
+  the stop's acknowledgement (at most 100 ms, none when the I/O thread has already seen his op, which his op's own wake makes the
+  usual case). The taken slot's last line says the whole ("took <ms> ms in all, <ms> ms after his op"): the end's run reads it
+  against the 40 ms, and a figure over it is a finding for HS3.3e2g's measure, not a pass.
+  (4) **The test switch MT_BLOCK_TEST_SLOT_EST_MS=E[:W]** (named, in the list; each 0 to 600000): E forces the estimate (the slot
+  itself is not shortened: his op waits the real slot); W holds his pause's start up to W ms while a slot waits and nothing of his
+  is queued, so a case's next op is in his queue before the pause reads it. A value of another form: one line, not used.
+  (5) **The reading for (b).** After each slot of a D_STREAMING step the decoy's log says the slot's estimate, the ms its HPARK
+  back and its front's check took, and the 5th percentile (nearest rank) of his last 200 decode steps' waits in this process (from
+  the step's start to its resolve, less its front's compute; -1 under 20). Nothing acts on it.
+  (6) **Moment (b) is NOT built (the lane's decision; SL-O2).** A slot in his own step's network wait would park his contexts
+  while his front holds his step's rows. llama.cpp's recurrent memory keeps no state before its last call's first row and a saved
+  sequence holds no snapshot (round 773, HP-I6): after such a slot his own refused guesses could not be rolled back, and his front
+  would have to be computed again from his record on the way to his words. That is his rows computed a second time inside his
+  answer (the owner's stop rule of round 966: nothing that could move a person's words or numbers is built), and seconds of his
+  wait where the rule allows milliseconds. On an attention front the roll-back holds, but one rule for every front is kept until
+  a measure shows what (b) would buy: HS3.3e2g's measure reads (5)'s line. slot_moment_ok keeps (b)'s rule as the design's table.
+  (7) **Moment (c) is left, named.** A slot between two messages of his head part needs his conversation parked while his first
+  message is with block 1: the engines' swap wants his sessions at rest, and an answer of his that came during the slot would have
+  to wait for it on the I/O thread (no window exists for his sessions). It reaches only a prompt of his over 512 positions with a
+  slot waiting. Its own part, after HS3.3e2g's measure. The design's (a) inside a decoy's own resolve (his op while the decoy
+  computes its tail on answers already in) stays as built: that computation is waited for (the tail cannot go back before its
+  call's first row).
+  (8) **Failure cases.**
+  | Case | Seen | Done |
+  |---|---|---|
+  | the driver still busy at his pause's start | "its slot waits in his pause N" | read again every 20 ms; the slot when it is done |
+  | his op, his close or the bound during that wait | "not run in his pause N: ... (<which> after <ms> ms ...)" | nothing done; the slot waits (his op: moment (a) is read next) |
+  | his op with the estimate unknown or over 40 ms | "its slot not taken at his op ..." | his op goes on at once; the slot at his next pause |
+  | his op with the finishing a prompt's | the same, "a prompt's catch-up" | the same |
+  | his HPARK out refused at his op | the same, "his HPARK out refused" | nothing touched; his op goes on |
+  | his HPARK back fails after the slot | "HPARK LOST ..." (his log) | HP-I2 as at a pause: his op ends failed internal with no word |
+  | his close during a slot at his op | the decoy's "CLOSED: his close ..." | the decoy ends, his contexts set back, his conversation closes as it would |
+  | a second op of his during the slot | refused wrong_state | as with one queued (7z) |
+  | the decoy ends inside the slot (a mismatch, a failed back) | its end's line | its object out by its own end, his HPARK back as at a pause |
+  | the slot's step's vote comes after the slot | the late vote's own line | judged as any late vote |
+  (9) **Invariants.** **SL-O1:** a slot is taken at his op only for a D_STREAMING step whose driver is done, with its estimate known
+  and at most 40 ms and his sessions at rest; his contexts leave and return by HPARK at his place, the same bytes, so his answer's
+  words and numbers are those of a run with no decoy (SX25's rule, at one more moment). **SL-O2:** no slot is taken at a moment
+  where a context of his holds rows of a step of his in flight. **SL-O3:** while nothing of his is queued, a pause does not give a
+  slot up because its driver is busy. **SL-O4:** from his op's taking to the slot's end his op reads as queued to every thread, and
+  at most one op of his waits. (The names are SL-O*: SL-I1 to SL-I6 are the slices'.)
+  (10) **Cases (test_exams.py; written, not run).** SX48a: SX25f's frame (two blocks), MT_BLOCK_TEST_SLOT_EST_MS=5:1500, the
+  continue sent at once on turn 2's end: the slot at his op in his pause 2, his events the plain run's. SX48b: the same with 41:
+  "not taken ... over 40 ms" at the continue and at T3, the slot in his open pause after T3 by (d). SX49: one block of two
+  members, the decoy's session's answer to the step in flight held past his turn 2's end: "its slot waits in his pause 2", "its
+  driver done", the slot in pause 2. Their timing premises are read from the code, not seen: each case says in its result whether
+  its premise held. Owed again: SX25f, SX25h, SX41a (their pause lines pass the changed path).
+
+  **HS3.3e2f, as specified and as built (round 966; open item G.36 (w); mt-block v2.236; BUILT, NOT RUN):**
+  (1) **Traced (by reading v2.235).** Round 836's (7) named a decode step's message of 8 rows or fewer queued on a decoy session
+  during the hold, "D_FINISHING then waits for an answer to a message block 1 never had". Read: the step's message is always
+  queued (the submit) before the wait that enters D_FINISHING, and D_FINISHING's swap marks every message of that step not begun,
+  of 8 rows or fewer, on the decoy's sessions (round 832's (e)). So whenever D_FINISHING is entered the message goes: that path
+  was closed since v2.208, and (7) was written by analogy with the big message. What escapes the swap's marking: (a) D_FINISHING
+  refused (its HPARK out refused): the step is then waited for whole, as HS3.3c1's, with its message held and every forward to a
+  later block queued by the decoy's own thread during the hold; (b) a wait D_FINISHING is not asked in (an emergency wait, a wait
+  capped by a pause's end, a replay step); (c) such a step's forwards to the later blocks. In each the message stays held, the
+  member is dropped at the step's deadline for bytes the head held, and his op waits the whole of it.
+  (2) **The mend (W-I1).** At the I/O thread's look during the hold (where round 836 put the big message's rule), a decoy
+  session's front message that is a step message of 8 rows or fewer, not begun, not marked, on a session neither stalled nor
+  named, whose conversation is live in the engine and whose step is that conversation's step in flight, is marked D_FINISHING's
+  and written (round 964's decision: one rule for one step, wherever its message was queued). Pure: dr_small. Its line, once a
+  decoy, in the decoy's log: "HOLD: block <b>'s member ...: a step message of 8 rows or fewer of the step in flight (step K),
+  queued and not begun during his answer: D_FINISHING's, written (block-layer-spec 8q, HS3.3e2f, W-I1)". Its bytes count as the
+  hold's D_FINISHING bytes.
+  (3) **Why his answer is not touched.** The rule reads decoy sessions only (co above 0; DR-H1) and changes when a decoy's bytes
+  go, never a session of his. It adds at most 8 rows a message of a step already in flight to the hold's traffic, the amount round
+  832's (e) already lets through.
+  (4) **Named, as before:** a small step message of an EARLIER step (a slow follower's backlog, a joiner's catch-up) not begun at
+  the stop stays held until the hold's end (dr_small's 2, counted, nothing done). *The lane's decision, taken at the code and
+  narrower than the round's registration (which said "owed"):* owed is the decoy's end, and a follower that merely lags would end
+  a decoy that today only loses that follower's vote; the lead's answer, which is all his op can wait for, never depends on it. A
+  parked conversation's small message is likewise left as it is (the swap marked its step's; nothing of his waits on the rest).
+  (5) **The test switch MT_BLOCK_TEST_DFIN_REFUSE=1** (named, in the list): D_FINISHING's HPARK out refused with nothing touched
+  (not a prompt's abandon), so a case reaches (1)'s (a).
+  (6) **Invariant. W-I1:** during the hold, a step message of 8 rows or fewer of a live decoy conversation's step in flight is
+  never held: no member of a decoy is dropped at a deadline for a message the head kept back.
+  (7) **Cases (written, not run).** SX41k: SX25f's frame with the steps 2 s apart (MT_BLOCK_TEST_STEP_GAP_MS), his turn 2 inside
+  the decoy's gap before its step 2's send: D_FINISHING entered after the send, no member lost, his events the plain run's (it
+  pins (1)'s reading; v2.235 passes it too). SX41r: the same with MT_BLOCK_TEST_DFIN_REFUSE=1: "D_FINISHING refused", the HOLD
+  line, the step waited for whole with no member lost, the decoy's answer stopped at its yield, his events the plain run's (v2.235
+  would hold the message to its deadline).
 
 ## 8r. The own run in one context (tests owed 309 and 312; decision 264 (4); round 835: specified and its code written; round 837: amended before its build, built and its cases run); the experts on the card (decision 268, tests owed 314; round 846)
 
