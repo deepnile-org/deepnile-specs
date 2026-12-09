@@ -606,6 +606,55 @@ a door, or its port. This is part 2: the holder's card says it, and a dialer nam
   to the store door are summed on both sides (the holder: what it sent; the dialer of `dial CARD store`: what came),
   for the counts of seeding of directory-spec 3b.13c. Without the option no sum is kept and a stream is what 15a and
   this section say.
+- **(round 982) A card file's path that holds a space** is named by a quoted word on the `dial` line: 15c. The
+  holders of a model's parts by the node's own line, `dir holders MODELHEX`: directory-spec 10.17.
+
+### 15c. A card file's path that holds a space: a quoted word on the `dial` line (round 982) (mt-node v9.8zc; round 982, 9 Dec 2026; program-spec 161.3 and 161.7's "a path with a space"; specified before its code; BUILT, NOT RUN)
+- **What was missing (read in v9.8zb).** The control line is cut into words at spaces, with no quote and no
+  escape, and no line that names a file has another form. A card file in a folder whose path holds a space could
+  not be named to `dial`: on a computer whose data folder is under such a path the program asked no holder.
+- **The form (round 982).** On a line whose first word is `dial`, and on no other line, a word whose FIRST
+  character is `"` is a quoted word. It runs to the next `"` that no backslash stands before. Inside it a space
+  and a tab are part of the word, `\"` is one `"`, `\\` is one `\`, and a backslash before any other character
+  is refused: a Windows path is written with each of its backslashes doubled. After the closing `"` the next
+  character is a space or the line's end. The word's value is what stands between the quotes with the two
+  escapes resolved; from there the line is read as before, so every place of the line takes a quoted word
+  (`dial "CARDFILE" store as "CARDFILE"`), and a quoted `store`, `-`, `hint` or `as` is that word.
+- **The unquoted form is unchanged.** A `dial` line that holds no `"` is cut exactly as before, by the same
+  code. A `"` that is not a word's first character is an ordinary character, as before. What changes for a line
+  an older program could send: a word that BEGINS with `"` was a file's name with that character in it (no
+  Windows file has one; on the other systems a card file of that name read); it is now a quoted word. No line of
+  the node's own, of the program or of a test names such a file.
+- **The refusals** (each said before anything else of the line is read; no dial is counted, nothing is opened):
+  | The line | The answer |
+  |---|---|
+  | a quoted word with no closing quote | `err dial: a quoted word with no closing quote` |
+  | a backslash inside quotes before a character that is neither `"` nor `\`, or as the line's last character (`"a\"` at a line's end is the first refusal: its quote is not closed) | `err dial: in a quoted word a backslash stands before a quote or a backslash alone` |
+  | a character other than a space right after the closing quote | `err dial: a space after a quoted word's closing quote` |
+  | `""` | `err dial: an empty quoted word` |
+  Every other answer is `dial`'s own (19 of link-path-spec, 15b): a quoted path that does not read is `err
+  cannot read the card`.
+- **Bounds.** The line's own (4,096 bytes with a token: section 11). A quoted word holds no line end (the line
+  ends there, so the quote is not closed: the first refusal).
+- **Invariants.** **CTL-I5** a control line with no `"` in it is cut into the same words by v9.8zc as by
+  v9.8zb, and so is every line whose first word is not `dial`. **CTL-I6** a quoted word names what stands
+  between its quotes and nothing else: no byte of it is read as a word's end, an option or a second word.
+- **An older node.** It reads `"C:\a` as a word: `err a port 1-65535, or -` (the next word is no port), or `err
+  cannot read the card` when the path holds no space. The program reads either as "this node has no quoted
+  form" and leaves the holder, as 161.3 does today.
+- **Not built.** Quoted words on the other lines that name a file (`dir invite FILE`, `dir owner succeed FILE`,
+  the tests' `dir feed FILE`, `dial ... as FILE` is covered): their callers pass files of the node's own folders
+  today; each gets the same form by the same function when a caller needs it. A name for a card of the node's
+  own view that is no path (161.7's other way) is not built: the quoted path serves the same need with no new
+  kind of name.
+- **Tests (written, not run but the selftest's).** The selftest's NEW line M982 (its cutting part): a line with
+  no quote cut as the old code cuts it (compared word by word on twelve lines, a tab and a `"` inside a word
+  among them); a quoted word with spaces, with `\"` and `\\`, two quoted words on a line, a quoted `store`; each
+  of the four refusals. tools\mt-link\test\test_openports.py **OP12**: on OP10's third process, a card with no
+  field 21 in a folder named with a space: the unquoted line answers `err a port 1-65535, or -` (the old form's
+  old answer), the quoted line `err the card names no store door` (the card was read), the same card through a
+  path without a space quoted and unquoted the same answer, and the four refusals. OWED and not written: a dial
+  that goes through to a holder from a quoted path (it needs OP11's owed pair).
 
 ## 16. Small mends of the status, the control port and a stream's count (mt-node v9.6r; open items G.28 (a), B.52 (c), (f), G.27 (bu); round 430, 27 Nov 2026; specified before its code)
 - **(a) The status's version.** Read in v9.6q: the status's block of the node's own figures says `VERSION v6.4` whatever the

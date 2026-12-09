@@ -3244,6 +3244,80 @@ fetch shows is that this address asked for the list.
   tickets and a carrier), an answer whose parameters' record is not the root's from a real intake (no ledger
   makes one), a seeder that starts again in a download.
 
+### 3b.13d Round 982: the history's newer kinds by words, and this computer's own denied tickets named (mt-node v9.8zc; round 982, 9 Dec 2026; program-spec 165.2, 165.4 and round P150's "no line naming one to its owner"; specified before its code; BUILT, NOT RUN)
+*Two small things of the control port, for the program. No option, no datagram, no new file on a wire. Every line
+of v9.8zb keeps its form and its answer; the one line whose TEXT changes is named in (A).*
+
+**(A) (round 982) The history's kinds 10 to 14 said by words.**
+- **Before.** `dir pay history BEFORE LIMIT` says an entry's kind by a word for the kinds the node knows (`sent`,
+  `received`, `lab`, `earned`, `spent`, `held`, `given-back`, `split`, `share`) and by its number for every
+  other. The ledger's five newer kinds came as `10` to `14`.
+- **Now.**
+  | kind | the word | whose history holds it | the fields after `id=` |
+  |---|---|---|---|
+  | 10 | `pool-out` | the network's own account alone | none |
+  | 11 | `pool-back` | the payer of a piece of work that was an exam of the network's: its cost came back | ` wepoch=EPOCH channel=32HEX m=N exam=decoy\|idle\|N` |
+  | 12 | `pool-work` | a computer's owner, for a count of seeding, relay or directory work, being confirmed | ` until=DAY wepoch=EPOCH channel=32HEX worth=MICRO of=relay\|seeding\|directory\|N` |
+  | 13 | `repaid` | an owner whose balance was below zero: credits that went to fill it | ` debt=LEFT` |
+  | 14 | `pool-in` | the network's own account alone | none |
+  The words are the ones the program already reads (program-spec 165.2); each was checked against what the
+  ledger writes for its kind and none was changed. `until=` is a day's number as `earned`'s is (0: no day yet);
+  `wepoch=` the day of the work; `worth=` the count's worth before the day's cap, in millionths; `debt=` what is
+  still owed after the entry, in millionths; `m=` the entry's own figure of load. A tail that is not of its
+  kind's length adds no field (as for every kind). `other=` and `id=` are `-` for the five.
+- **A kind with no word is still said by its number** (WK-I27): 15 and above, and 5.
+- **What an older program reads.** A word it does not know is an unknown kind, as the number was: no row. Known
+  by reading the engine's reader (0.1.106 knows the five words; an engine before it keeps any other kind's text
+  as a kind it has no row for). No ledger writes such an entry until its rules turn the pool on.
+- **Named, the owner's.** Whether a `pool-back` row is shown to a person at all (it says part of a day's cost
+  came back and, through `exam=`, why) is the program's and the owner's (decision 97): the node says what the
+  entry is to the program that holds its token and to nobody else.
+
+**(B) (round 982) `dir pay denied own`: the tickets of this computer's own stock that the ledger denied.**
+- **Before.** A ticket of this computer's stock that the ledger's denied list names leaves the stock (3b.13b,
+  and 3b.13c for a list in pages) and a count moves (`denied-own=` on the `WORK` line). No line said WHICH
+  ticket, when or why; `dir pay denied` (3b.13c) says the state of a list in pages and names no ticket.
+- **The line** (the program's token): `dir pay denied own`. Without `--pay-work` or without `--pay-answers9`
+  (which `--pay-answers10` turns on): `err pay denied own: not on`. Before it, the pay lines' own refusals as for
+  every `dir pay` line: `err pay: not on` (no signers file that checks), `err pay: this computer has no owner`,
+  `err pay: not in this build`. Else a line a row, the oldest first, then `ok`:
+  `DENIEDOWN id=32HEX why=debt|removed|N list=EPOCH ticket=EPOCH limit=MILLIONTHS time=UNIXSECONDS`
+  `id` the ticket; `why` the list's reason for it (`debt`: its owner's balance is below zero; `removed`: the
+  computer the ticket was made for was removed by its owner; a reason this node does not know: its number);
+  `list` the epoch of the answer or of the pages that named it; `ticket` and `limit` the ticket's own epoch and
+  limit; `time` this computer's pay clock when the ticket left the stock. With no row: `ok` alone.
+- **`dir pay denied` (three words) is unchanged to the byte** (WK-I25), with the option and without. `dir pay
+  denied` followed by any other fourth word is answered as before (the pay lines' usage line).
+- **The rows' file.** `D\pay\work\denied-own` (the node's own folder, beside `treq` and `payee`), a line a row:
+  `OWNERHEX IDHEX WHY LISTEPOCH TICKETEPOCH LIMIT TIME`, written whole beside itself and renamed, within 5 s of a
+  change. At most 64 rows: the oldest leaves. Read once, at the first look after the start with earning on (a
+  second at most, and before any row is made or said): a line that is not of the form, or of another owner key than this computer's present one, is not taken (and is not written again). The
+  line answers the rows of the PRESENT owner key alone.
+- **Failure cases.** The file cannot be written: the rows stay in memory, the write is tried again every 5 s,
+  said once. The file is damaged: its good lines are taken. This computer's owner changed: the old owner's rows
+  are not shown, and leave the file at the next write. A ticket named again by a later list: it is no longer in
+  the stock, so no second row. The node stopped between the ticket's leaving and the write (5 s at most): the
+  row is lost, the count on the `WORK` line too (it is a count since the start), and nothing else follows from
+  it: the ticket is gone from the stock either way.
+- **Named.** A row is this COMPUTER's: another computer of the same owner has its own stock and its own rows
+  (the home is not told a paired computer's). The row says the list's reason and not its cause's story (which
+  computer was removed is 3b.9's `dir owner devices`). No event of its own: the event `denied` (3b.13b) and the
+  `WORK` line's `denied-own=` tell the program when to ask.
+- **Invariants.** **WK-I25** `dir pay denied` answers to the byte as v9.8zb in every state. **WK-I26** a row is
+  made only for a ticket that left this computer's stock because a denied list that CHECKED named it, with that
+  list's reason; the line names no ticket of another computer and no other id of the list. **WK-I27** a
+  history entry's kind is said by a word only for the kinds of the table above and 3b.13's; every other kind by
+  its number.
+- **Tests (written, not run but the selftest's).** The selftest's NEW line M982 (its pay part; "not in this
+  build" without the ledger's header): the fourteen words and a number for 5 and 15; the three kinds' fields from
+  tails of their lengths and none from a tail one byte short; a row's line and its file's line, read back; a
+  file line of another owner, of a short id, of a seventh word that is no number: not taken; the 65th row
+  drops the first; an id held is not added twice; the line's `not on`. tools\mt-link\test\test_pay.py `--only
+  named` **PY34** (without the options `err pay denied own: not on`; with `--pay-work` and `--pay-answers9`,
+  and no denied ticket, `ok` alone; `dir pay denied` as v9.8zb's in both; `dir pay denied x` the usage line).
+  OWED and not written: a ticket denied by a real ledger read back as a row and kept across a restart; an entry
+  of the kinds 10 to 14 from a real ledger (its rules' pool on) read by its word.
+
 ## 4. Cards
 - **The fields:**
   - the device id and its public keys;
@@ -10663,6 +10737,99 @@ off until both exist.
   no line for a TWICE alone; an empty record). tools\mt-dir\test\test_dirlocal.py **L11** (a head whose D\weights is of yesterday,
   a key of three days and a key of one: D\ages appears within 75 s, its first line `DNAG1` and today's day, the
   first key's line its first day, yesterday and 3, the second's yesterday, yesterday and 1, no other line).
+
+### 10.17 The holders of a model's parts, for a fetch: `dir holders MODELHEX` (round 982) (mt-node v9.8zc; round 982, 9 Dec 2026; program-spec 160.6 and 161.7; link-spec 15b; specified before its code; the line BUILT, NOT RUN; the look for a model nobody here wants DESIGNED, NOT BUILT)
+*The program's downloader takes a holder as a source (program-spec 161) from the cards of `--dir-cards`, which it
+parses itself. This is the node's own word for the same thing, and the place where the missing half is written
+down: holders of a model that nothing on this computer wants.*
+
+**10.17.1 The line, as built (round 982).**
+- `dir holders MODELHEX` (the program's token; MODELHEX the model's 16-byte hash as 32 lower-case hex). The
+  answer is read from the head's view AS IT STANDS (10.3: the checked cards of wanted blocks): no search starts,
+  no datagram leaves, no session opens, nothing is written.
+- A row for each card of the view that names a store door (field 21 of the form of link-spec 15b's SP-I7) and
+  names the model in one of two places: its field 6 (the block it serves is the model's), or an entry of its
+  field 20 (a part it says it holds on disk: 15.2). In the view's order (by key, then block), 64 rows at most:
+  `HOLDER key=64HEX block=FIRST-LAST|- disk=FIRST-LAST[,FIRST-LAST...]|- door=PORT card=NAME|-`
+  `block` the card's own layers when its field 6 is the model's, else `-`; `disk` the model's parts of field 20
+  (eight at most, the field's own bound), else `-`; `door` field 21; `card` the bare name of the card's file in
+  `--dir-cards` (`KEYHEX-FIRST-LAST.card`, 10.1) when that file holds these bytes now, else `-` (no
+  `--dir-cards`, or the write has not happened yet: half a second). Then `ok N` (N rows; `ok 0` with none).
+- The program dials a row by `dial <its cards folder>\NAME store` (link-spec 15b; quoted when the path holds a
+  space: 15c). The line gives no path: the program knows its own folder.
+- **Refusals.** `bad: dir holders MODELHEX` (a word count other than three); `bad: the model hash is 32
+  lower-case hex characters`; `bad: this node runs without --dir` (every `dir` line's own).
+- **What a row is worth.** The card was checked by the five steps when it entered the view and has not lapsed.
+  `disk` is the holder's own claim (field 20 is signed by it and proven by nothing); a holder that lacks the
+  file answers 404 at its door and the downloader takes the next (program-spec 161.6). The line names holders of
+  a model that is NOT wanted here only through `disk`: a card of a wanted block whose holder also keeps parts of
+  the other model.
+- **Invariants.** **DIR-I149** `dir holders` reads the view and changes nothing: no want, no core, no search, no
+  dial, no file. **DIR-I150** a row is a card of the view at that moment with a field 21 of the form; a card
+  with no door, or that names the model nowhere, has no row.
+- **Tests (written, not run but the selftest's).** The selftest's NEW line M982 (its holders part): a card with
+  a door and the model in field 6: its row; the model in field 20 alone: `block=-` and its parts; both; no door,
+  a door of three bytes, port 0, another model: no row; the file's name given and `-`. tools\mt-dir\test\
+  test_dirlocal.py **L13**: a head that wants a block and is fed three cards made by the card tool (a door; no
+  door; a door and another block of the model): `dir holders` names the two with a door, `card=` their files
+  once written, `ok 2`; another model `ok 0`; the two refusals; the view's files and `dir status` unchanged by
+  the line. NOT VERIFIED before a run: that a card made by the tool alone (no node published it) passes the
+  view's check with a field 21.
+
+**10.17.2 What the line cannot say, and why: there is no lookup by a model.**
+A meeting point's key holds the model AND a block's layers, a region and a day (5.1); a swarm is a block's. The
+directory has no record "who holds anything of model M": cards come to a node only for a block it WANTS (10.3:
+16 wants, 32 cores, the engine's one set, which the models' states are counted from) or holds. So for a model
+nobody on this computer asked or quoted the view is empty, a first download finds no holder, and the picker has
+no state for it (program-spec 160.6, 161.7). A new datagram kind "holders of M" would need a new record on the
+meeting points (who may announce it, its cap, its poisoning) and is NOT proposed: the block's own swarm already
+holds the answer, and a want already reaches it.
+
+**10.17.3 The design, NOT BUILT: a look, a want with no head behind it (round 982).**
+- **The line.** `dir holders MODELHEX FIRST LAST` (today: `bad: dir holders MODELHEX`, which is how a program
+  knows the form is absent). FIRST and LAST are a unit's layers from the program's manifest. The first asking
+  starts a LOOK for that block and answers `ok 0 looking`; a later one answers 10.17.1's rows for that block
+  from the look's own set, then `ok N looking|found|none` (`none`: a fresh search of 5.1 ended empty and none
+  came since, 12.10's rule).
+- **A look is not a want.** It makes the block's cores by 14.4's rule (`units::cores_of`), which search by 5.1
+  and join by 5a exactly as a want's cores: NO new datagram kind, no new field. It differs in four things: (1)
+  it is outside the 16 wants and the 32 cores, with its own bound: 2 looks, 4 cores (a third look: `bad: 2
+  blocks are looked at already`); (2) it ends by itself 600 s after the line was last asked for it, its cores
+  let go as `dir drop`'s are unless a want holds them; (3) its cards go to a set of their own, never to the
+  head's view: no file in `--dir-cards`, no route dialed, so the block layer never chains over a block nobody
+  asked for; (4) it is not counted in a model's states (12): `models.status` and `DIRMODEL` stay the wanted
+  models'.
+- **The cards' files.** A look's cards with a field 21 are written as `D\holders\KEYHEX-FIRST-LAST.card` (the
+  published bytes; `.gone` by a rename when the card lapses or the look ends), so that `dial` names them: a
+  row's `card=` is then `holders\NAME`. At most 16 files a look.
+- **A block that becomes wanted while looked at:** the cores are the same objects; the want takes them over and
+  the look's set is dropped (its files `.gone`). A want dropped while a look holds the block: the cores stay
+  until the look ends.
+- **Failure cases.** No template for the model in `D\units.txt`: `bad:` with 14.4's own reason. The search
+  finds nobody: `none` after 12.10's time. The node restarts: looks are not kept (the program asks again). A
+  holder's card with no door: in the set, no row. The look's 600 s end in the middle of a download: the session
+  a dial opened is the link's own and stays; only the cards leave.
+- **Invariants (to be named DIR-I151 to DIR-I154 when built).** A look never adds a card to the head's view or
+  a file to `--dir-cards`. A look never changes a model's state. A look's cores are let go within 2 s of its
+  end unless wanted. With no `dir holders M F L` ever asked a node is v9.8zc's on every wire.
+- **Its emulation cases, named (dir-emu; none written): HF1** a look's core finds the swarm as a want's does,
+  the same datagrams in the same order; **HF2** two looks and a third refused; **HF3** a look ends after 600 s
+  and its core leaves the swarm as a dropped want's; **HF4** a block wanted during a look and dropped after it;
+  **HF5** a swarm of none: `none`, and a search again only at 12.10's pace; **HF6** sixty-four wanted cores'
+  traces unchanged by two looks beside them. mt-node's own: test_dirlocal **L14** (the files in `D\holders`,
+  none in `--dir-cards`, `models.status` without the model) and the program's download from a looked holder.
+- **What it costs, said before anyone builds it.** A look is a member of a swarm for ten minutes: the other
+  members see this computer's card (as they see a head's). Two looks are two searches on the public DHT. That is
+  why the bound is small and the look is the program's to ask, once, when a download has no source left.
+
+**10.17.4 `dir models`: nothing written (round 982).**
+Program-spec 160.6 names two ways to a state for every model the picker lists: (a) a line `dir models` over the
+cards the node holds, or (b) more wants. Read against the code: a wanted model's state is already said twice,
+by `D\models.status` (12.4; a file between two processes on one computer is this directory's own way, 10.1) and
+by `dir status`'s `DIRMODEL` lines; a line repeating them adds a third reader of the same facts. And for a model
+that is NOT wanted the node holds no card (10.17.2), so (a) has nothing to read: its answer would be empty for
+exactly the models it was asked for. The need is 10.17.3's: a look gives the claimed holders of one block of a
+model, which is what (a) asked ("claimed" states). No `dir models` line is added, and none is planned.
 
 ## 11. The directory's tests (plan 03's round 03.4; specified and built 17 Nov 2026, its runs gathered for the end)
 The fixed rule (14 Nov): an automatic suite of every case and invariant. Six hundred mt-node processes do not fit beside
