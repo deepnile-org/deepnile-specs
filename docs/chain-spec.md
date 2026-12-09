@@ -2169,6 +2169,38 @@ reworded first (m6 (a)), as section 8 quotes them.*
   (cur_pred unknown: kept, said); a block whose members all left (no node: no chain, kept, the policy's EMERGENCY as before).
 - **Invariants:** CH-I14 (between answers only by the 20% rule; nothing moves mid-answer here); **CH-I50** a re-plan never
   changes a block's members, only its order.
+- **19.5b A re-plan that moves to a new member (round 978; open item G.11; DESIGN ONLY, no code).** Piece d moves among
+  the chain's members (CH-I50). This is the move 19.5 names as not built: a lead that is **no member yet**.
+  *States of a block in a move (the head's; a member sees a join and a feed as any follower does):* STAY (its lead is the
+  new chain's); JOINING_NEW (the chosen device joined as a follower, its greeting awaited at most 10 s, I7's spare join);
+  FEEDING_NEW (it is fed the conversation's input log of this block from the start: 23.6's replay to one session, or
+  27.10's kept input when the oldest messages were spilled; it answers each fed message and its answers are compared
+  with the used answers the head kept: I2 makes an honest one's equal); READY_NEW (it follows: it holds the session);
+  MOVED (the block's order puts it first, 19.5's move; the old lead stays a follower). The person's answer never waits
+  for it: every state before MOVED runs **between two answers and across the next answers as a follower's catch-up
+  does**, the old chain serving every step until MOVED; MOVED happens only between two answers (CH-I14).
+  *Messages:* none new. JOIN with the conversation's conv, the feed's STEPs (the head's own, mode A), ANSWERs, then 19.5's
+  reorder. *The rule:* the graph of 19.5 with one more node a block at most: the best candidate of that block that is no
+  member (19.3's chooser over its cards, measured or by its HELLO_OK's figures), priced with **move_ms = 27.7's R**
+  (`replay_price_ms`: built, round 970; B' is then the blocks with a new lead) in `move_pays`; taken only when the 20%
+  rule holds and the saving over the next answer exceeds R (LN-I7; the verdict's fourth answer is built and waits).
+  One new member a block, one block a re-plan (the feed's line is the head's uplink: two feeds at once halve each).
+  *Failure cases:* the new one refuses or does not greet in 10 s (the move dropped, the candidate kept out as a failed
+  join is, the re-plan's next turn chooses again); lost while fed (dropped; no bar beyond I19's); its fed answer differs
+  from the used one (a dispute as any follower's: I15, the third's wait; the move dropped); his next turn arrives while it
+  is fed (the answer runs on the old chain; the feed goes on behind it as a follower's catch-up, its line share bound by
+  the pacing of 21); the conversation is cut (23.5) while it is fed (the feed restarts from the cut's log, or is dropped
+  when R now exceeds the saving); the head pauses (23.3: the new member is a candidate of the pause like any); the
+  conversation ends (BYE). *Invariants:* **CH-I109 (round 978, design):** a step of an answer is never served by a member
+  that has not answered every fed message of the conversation with the used answers' hashes. **CH-I110:** a move's
+  feed never delays a step of the person's answer: it is sent only on the feed's own session and under the line's share
+  a follower's catch-up has. **CH-I111:** a re-plan joins at most one new member a block and feeds one block at a time.
+  CH-I50 is then piece d's alone ("a re-plan without a move to a new member never changes a block's members").
+  *What it needs before its code:* the measure of a feed's real time against R on a real line (R's uplink is the
+  head's `uplink_net_kbit`, the link lane's figure), and LN-M5 for a feed from the kept input; its cases CS3n1 to CS3n5
+  (a move taken; R over the saving: kept; the new one lost while fed; a turn during the feed; a fed answer that
+  differs) are named here and written with the code. **It changes which member computes the person's steps, never what
+  is computed (I2): no quality rule stops it; its timing is what the measure is for.**
 - **Tests:** the selftest's line `(plan 04.6, its fourth piece): the current chain's step on a graph (G1's B-D 86) ok; the
   re-plan's verdict (the same chain, moved, kept by the 20% rule) ok`; CS3 (piece e).
 
@@ -4462,6 +4494,11 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   turn). On by default only after LN-M4 (the same 40 conversations of 40,000 positions cut with and without the summary, both texts
   written down for the founder: what the person sees changes). **LN-I9:** a summary never replaces a turn the person can still see as
   the newest (the kept turns are whole; the new turn is never summarized).
+  **(round 978) Not built, and why it is not this round's:** its text does not put it behind the quality gate (27.12 (6): off until
+  LN-M4 is shown), so its code may be written behind a switch that is off. It was left for a round of its own: it adds a
+  hidden answer inside head-serve's turn (a step loop that writes for nobody), a NEW event the program must show and a NEW
+  resume entry the engine must carry (the program session's closed lists first), and the first of these touches the
+  person's own conversation's sessions. Nothing of it is in mt-block v2.243.
 - **Beyond 32,768 (65,536-262,144):** the members' places (1.5 GiB a 3-attention-layer place at 262,144 f16, 0.8 at q8_0: one place a
   card of 8 GB), the head's tail (1 GiB at 262,144) and the wire (2 GiB a hop for a 262,144-position replay at f32) set the figure;
   the release raises C when stages 2 and 3 pass and LN-M1/LN-M2 show the places' cost and the step's slowdown at 65,536 and 131,072

@@ -3935,7 +3935,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   or is over 1 MB`: the member cannot tell a denied ticket from a good one). The member trusts its own node's folder as it
   trusts rules.txt. **WC-I9:** a member holds no channel under a ticket its folder's `denied.txt` names. A ticket denied
   AFTER its channel was opened is not ended by this (named: the ledger's own rule for such a ticket stands, economy-protocol-spec's
-  failure cases; ending a live channel on a list's change is a rule for the economy's lane). The head does not read the file (its
+  failure cases; ending a live channel on a list's change is a rule for the economy's lane; **(round 978)** that rule exists now,
+  economy-protocol-spec 20.3 (c), and 8l.13 builds the member's side of it). The head does not read the file (its
   node gives it no denied ticket).
 - **rules.txt read once a change (round 972's named leftover).** Where a member hands a witness's record over (8l.9) it
   reads rules.txt through a kept copy: read again only when the file's time or size differs from the kept read's; a read
@@ -3953,6 +3954,30 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   head's ticket: served, not counted, its line; the same ticket without the file: counted); WC12 (a member under
   MT_BLOCK_TEST_ID=nokey with the economy on and a head that shows a ticket: no "wc", its line, the session served and
   never held).
+
+
+### 8l.13 Round 978: a ticket denied after its channel opened (economy-protocol-spec 20.3 (c); mt-block v2.243; built, every trial owed)
+- **The rule.** A member that holds a channel reads its folder's `denied.txt` again (8l.12's reader: the file is read only when
+  its time or size changed, else one look at the file's time) **after each count it keeps** on that channel. When the
+  channel's ticket is a line of the list now: the ledger's `wbound_denied` ends the bound (state ENDED, end 4), the member
+  says `COUNT session N: its ticket is in denied.txt now (the ledger's list): the channel ends (block-layer-spec 8l.13,
+  WC-I11)` and ends the session as its other count endings do, with **ERROR "the ticket is denied"** (the text the
+  ledger's header names for end 4). The count that was kept stays kept and stored: the ledger judges what a denied
+  ticket's counts are worth, not the member.
+- **When it is looked at, and when not.** Only after a T_WCOUNT that passed every check (never at a STEP, never on a timer:
+  a session that gets no further count ends by its bound's own wait, as before). A T_WCHAN is checked as a join is (8l.12:
+  a denied ticket opens no new channel; the drop's line). Behind MT_BLOCK_ECONOMY as all of this path; in the form without
+  the pay path the call is a stub that says no.
+- **Failure cases.** No `denied.txt`: nothing (as 8l.12). The list there and not readable whole (over 1 MB) **after** the
+  channel opened: the channel goes on (named: at a join such a list takes no ticket; ending every live channel on a file
+  that cannot be read would let a damaged file stop a member's work; the next readable list decides). The file changed
+  back (the ticket no longer listed) after the end: the session is over; a new join shows a ticket again. A member with two
+  sessions under one ticket: each ends at its own next count.
+- **WC-I11 (round 978):** a member serves no step on a channel after the count at which its folder's list named the
+  channel's ticket. **Not changed:** what a member computes, a head's side (it reads no list), a session with no channel.
+- **Test (written, not run):** WC13 and WC13n (suite/test_inlog.py's second part): a member with a counted session; the ticket's id
+  written into its folder's denied.txt after the first count; at the next count its line and the head's log `ERROR` text
+  "the ticket is denied"; the same run without the file's change ends as before.
 
 
 ## 8m. A local card: this computer's members for asking found by its own head (decision 260, ebb37b1e; round 519; specified 28 Nov 2026 before its code)
@@ -5618,8 +5643,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   | HS3.3e1 | D_PROMPT at his op for a decoy's first prompt: (a) nothing of it sent: ended as JOINING's end; (b) every prompt message to the last block written whole: the abandon on D_FINISHING's frame without the front's rollback, the catch-up at its next pause; (c) a forward due: a stall at once; `card`'s more_mb | SX41a-SX41f |
   | HS3.3e2 | the slot's moments (design 3.7 (a)-(d)); the abandon's T_ENDC and T_PARK on the I/O thread at the last answer after the votes' wait; a later turn's prompt (decision 256 (2)) through (a)-(c); D_PROMPT read at the gate's closing; the room for the kept rows at the abandon (SX18's third part); G.36 (w) | SX41's slot rows, SX18c, SX13's catch-up row (its six parts: "HS3.3e2's parts" below, round 849) |
   | HS3.3e3 | a stall's project and opening retired, every decoy carrying either CLOSED (decision 256 (5)); (round 976) specified and built before HS3.3e2g, out of this table's order: "HS3.3e3, as specified and as built" below | SX21's frame-F rows: SX21f, SX21g |
-  | HS3.3e4 | a lost member's replacement under the stall fit in a pause (I19's feed) | SX41's member-lost rows with a spare |
-  | HS3.3e5 | one stranger block and the lab's candidates (design 3.5) | SX13, SX20 (frame R, night) |
+  | HS3.3e4 | a lost member's replacement under the stall fit in a pause (I19's feed); (round 978) NOT BUILT, stopped at a measure: "HS3.4d, HS3.5c, HS3.5d, HS3.3e4 and HS3.3e5, where each stands" below | SX41's member-lost rows with a spare |
+  | HS3.3e5 | one stranger block and the lab's candidates (design 3.5); (round 978) the lab's candidates are HS3.4b's pick; "one stranger block" waits for HS3.4d's vector: the same paragraph below | SX13, SX20 (frame R, night) |
 
   SX12 (tests owed 276) goes to the night list once HS3.3e2 is built (its frame R and D_CATCHUP's turn after a cut); SX16b's F half
   stays the night's. HS3.3d1's named shortcut G.36 (t) (any owed message closes the decoy) is replaced for a first prompt by
@@ -6472,6 +6497,164 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   HS3.4d's vector (a forced or drawn decoy's members are his given ones); "how judged" beyond a live checker is HS3.5c's.
   A verdict written without them would be an invented record, and the ledger pays and withholds on it. So the head's
   claim (8l.9) is still called by the test one-shot alone.
+- **HS3.5a's wiring (round 978; open items G.36 and G.30 (i); mt-block v2.243; BUILT, NOT RUN).** Behind the NEW lab
+  switch `MT_BLOCK_EXAM_OUTCOME=1` (read once a process; any other value or unset: off; **a lab switch, named: no row of the
+  release profile; it goes on in a release with HS3.5c's second readings, not before: until then every message no live
+  checker compared makes a VOID**).
+  (1) **The head's counts.** On the head's record of a member session (HMem), for a session of a **decoy's** conversation
+  alone (its conversation number above 0; a session of the person's is never written to): `xo_ans`, the numbers of the
+  messages it answered (one more at each answer that passed the answer's own checks, where its vote is recorded);
+  `xo_cmp`, those of them that a member of its kind **of another network** gave the same hash for (where the head's
+  comparison counts a match and a confirmation today, I15; "another network" by the vote's own owner rule, round 283: a
+  given network's members are one); `xo_mis`, those where such a member gave another hash and no majority decided (the
+  dispute's branch); `xo_chans`, the ids of its work count's channels (8l), kept when a channel rolls and when the
+  session ends. The outvote stays the flag the head has (I22). **Nothing sent reads them**: no message, no vote, no
+  judgement, no order of sends, no timer depends on a set that is only written; with the switch unset nothing is written.
+  The head's own answer (no member's) compares nobody.
+  (2) **A decoy's end.** At a drawn decoy's retire (his thread; 8q "HS3.3c3b2a as built" (8)), when it joined and a prompt
+  of its was handed over: **his thread copies** the decoy's sessions' counts under the head's lock (both lists: live and
+  parked; the sessions that ended too: a session's record stays until the process ends) and starts **a helper thread**,
+  which alone does the file work and the signatures; his thread writes one line in the decoy's log and goes on. At
+  "CLOSED: a planned process break" nothing is written: the outcome part is the decoy's end's, and a decoy that is to be
+  resumed has not ended (the resume is HS3.4d's; until it is built such a decoy's record gets no outcome part and its
+  claim is never made: named, the head's own cost). A decoy that never joined, or whose prompt was not handed over
+  ("PENDING: ..."), has no end to record. A forced test decoy (MT_BLOCK_TEST_DECOY) has no draw and no record: nothing.
+  (3) **The judgement** (pure: `xo_judge`, proved by the selftest's line "(round 978)"). *A session's class* by the rule
+  the commitment uses for its strangers (8p; endc_send): own (2) when the open marks its address own or its card's reach
+  class is this device's or own; a friend's (3) by the open's mark or the card's class; else a stranger's (4). *A block's
+  class*: a stranger's when a session of its was a stranger's, else a friend's when one was, else own; a block with no
+  session: no outcome part is made ("a block with no session"). *Who is judged*: every stranger-class session that showed
+  a key; the sessions of one key are judged **together** (their answered, compared and differing messages summed, the
+  outvote of any): one verdict a device, by `mtproj::verdict_of` (VD-I1: PASS only when it answered one message at least
+  and every answered message was compared and matched; FAIL by the outvote; else VOID). A checker is judged as any member
+  (design 3.5: "the reader is examined too"). A stranger-class session that showed no key is counted and not named. *How
+  a block was judged*: 1 (a live checker) when a judged member of it has one compared message at least, else 0; 2 and 3
+  are HS3.5c's. *The outcome byte* (round 976's reading, **to be confirmed by the design's owner**): 1 for "D_DONE", 2 when
+  HS3.3e3's `mark_of` gives its end a mark, 3 for any other closed end. *Its turns*: the turns whose prompt it began; *its
+  processes*: 1 (no decoy is resumed yet); *the round of its first join*: the head's clock round (`mtwit::clock_round`, no
+  call to the node) read when its JOINING was done.
+  (4) **The record.** The helper reads `{evidence}/draws/<16 hex of c>.exd` (the name the draw wrote it under, from the
+  pending entry's c), checks that it parses, is this head's, said "yes", holds no outcome part and has the entry's c;
+  makes the outcome part (`mtproj::outcome_make`), signs it (`mtdraw::out_seal`), reads the whole new record back by the
+  draw's own reader, writes it beside the old one (`.exd.tmp`) and renames it over. Nothing of the draw part is changed
+  (XC-I3). Its lines go to `outcome.txt` in the decoy's folder (the evidence folder's rights): one line a judged member
+  (the session's number and port, its counts, its verdict: no key, no text), the blocks' classes and judgements, the
+  record's path and size, the claim's line.
+  (5) **The claim.** Only when the record was written, the form has the pay path and MT_BLOCK_ECONOMY is on with its
+  folder (8l.7): `mtxc::claim_make` from the new record, the head's key, the judged members' channels (16 at most) and
+  the verdicts by key; then `mtxc::hand_claim` writes `claims/<EPOCH>/<ID>.xc` (8l.9). Every refusal of the claim maker is
+  a line ("OUTCOME: no claim: <why>") and no file: more than 16 channels or members, a claim the ledger's reader would
+  refuse. With the economy off: "no claim: MT_BLOCK_ECONOMY is off"; in the form without the pay path: "no claim: this
+  form has no pay path".
+  (6) **Failure cases.** The record not there (pruned after its 30 days, or the draw's folder moved): "no record of its
+  draw: no outcome part". The record another head's, a "no", or its c not the entry's: said, nothing written. An outcome
+  part already there (a run made twice): said, nothing written, no second claim. The write or the rename fails: said;
+  the old record stands whole (the `.tmp` beside it). No session of a block: said. The process ends while the helper
+  works: run_head joins its helpers before it returns; a process killed leaves the old record or the new one, never a
+  cut one (the rename). A vote that comes after the retire changes nothing (named: design 3.8 waits for every vote on the
+  I/O thread; here the end is judged on what came, and a late vote's message stays "not compared": a VOID, never a PASS).
+  (7) **Why the person's answer and wait cannot move.** The sets are written on a decoy's sessions only. His thread's
+  part at the retire is a copy under the lock the retire already takes and a thread's start; the retire already writes
+  the decoy's record file on that thread. The helper touches no engine, no socket, no context and no file of his.
+  **OUT-I1 (round 978):** with MT_BLOCK_EXAM_OUTCOME unset no set is written, no helper starts and no file of the draws'
+  folder is opened by a decoy's end. **OUT-I2:** a record's draw part is byte for byte the same before and after its
+  outcome part. **OUT-I3:** a record gets one outcome part at most. **OUT-I4:** a claim names only members the outcome
+  part's counts hold (the claim maker's own check). **OUT-I5:** his thread does no file work and no signature for an
+  outcome part.
+  (8) **Named limits.** The trust file's count of exams passed is not raised by a decoy's PASS here (the one-shot exam
+  raises it: it would move the head's later choices; with HS3.5b's review). A FAIL's evidence (EXEV, EXRW) is the
+  outvote's own, as before. The exams.log of design 3.8 is the decoy folder's outcome.txt here. A session's earlier
+  channels are kept only from the switch's on. Verdicts wait for no vote (above).
+  (9) **Cases (written, not run).** SX19a: a drawn decoy of one block with two members given as plain addresses (a
+  stranger's class), each with a key file of its own (two owners by the vote's rule), the draw and the decoy in one
+  evidence folder under one head key, the switch on: outcome.txt holds two PASS lines, "its record's outcome part written", the record read by
+  `mt-block draw-verify` exit 0, and his events equal the same run's with the switch unset. SX19b: the same with one
+  member alone: one VOID ("an answered message nobody compared"), how judged 0. SX19c: SX19a with the economy's folder
+  and switch: "its claim written" and its file; with MT_BLOCK_ECONOMY unset: "no claim: MT_BLOCK_ECONOMY is off".
+- **HS3.4a's keeping, HS3.4b and HS3.4c's take (round 978; mt-block v2.243; BUILT, NOT RUN).** Behind the NEW lab switch
+  `MT_BLOCK_EXAM_CHOOSE=1` (read once a process; unset: off; **a lab switch, named: no row of the release profile; in a
+  release a decoy's own members need strangers within head-serve's reach, which the reach does not take yet (7z: mine,
+  friends): stage B's**).
+  (1) **X_host, kept.** Where a session's greeting proves its key (the HELLO_OK's check): a session of the person's
+  conversation (number 0) puts its key in X_host for good, and its network when it is a stranger's (the candidate's
+  network: its route's NET, its given tag, else its address's /16, as I21 reads it). Never taken out (XS-I1): a session
+  parked, released or lost stays.
+  (2) **X_decoy, read.** Not a kept set: at each question the head reads its sessions (every block's two lists): a device
+  is in X_decoy while a session of a conversation above 0 that is not ended names its key or its address. So no end of a
+  session can be missed (the set cannot go stale).
+  (3) **The decoy's members (HS3.4b).** With the switch on a decoy (drawn or forced) joins, in place of his given
+  members, **one candidate a block**: the block's candidates as head-serve holds them (under `"cuts":"choose"` the cards
+  within the reach with their time left, 19.3c's rule; else every candidate of the block: the lab's candidates file and
+  probe list), by the start's order (a measured one by its expected time, else its order; a relayed route last), never
+  one in use, kept out, or refused by the line. **Refused for a decoy** (`xs_refuse`): a candidate whose key is not known
+  (no card names one and no greeting proved one: it could be a device of his by another address), a device of X_host, a
+  network of a stranger of X_host (`XSets::decoy_may`). While a decoy's conversation is the live one **every** choice of
+  the head passes the same rule, because the rule is in the one question every chooser already asks (`in_use`): I21's
+  checker, a second checker, a replacement, a spare, a dispute's third. So HS3.5b's "I21's real checker share with the
+  lead's prompt" needs no code of its own: the step path draws I21's chance for the live conversation whichever it is
+  (the decoy's start draws its `check_u` as a real start does) and its candidates pass (3). Two more guards: a join
+  asked for a refused address ends at once ("never a decoy's member"); a greeting that proves a key or a network of
+  X_host on a decoy's session ends that session, no fault, no bar.
+  (4) **No candidate.** A block with no candidate that passes: nothing more is joined, JOINING ends ("no candidate of
+  block N outside the host conversation's devices and networks"), a drawn decoy is PENDING again (c3b2a (7): its later
+  pause), counted with the JOINING ends. A lead that refuses (NO_ROOM, BUSY) is not followed by "the chooser's next"
+  inside one JOINING (named: the decoy is PENDING again and its next start picks again).
+  (5) **The host takes at once (HS3.4c's half built).** With the switch on, at **every join of the person's
+  conversation** (one place: the engine's `add`, so the first choice, a replacement, a re-plan's follower, 23.6's rejoin
+  by address, a cut's new sessions, a spare, a checker): when a live session of a conversation above 0 holds that address
+  or that key, or is a stranger's on that candidate's network (`XSets::host_takes`' rule), **that decoy is closed at
+  once**: every session of its is told BYE in the same call, its conversation is marked (HS3.3d1 (k)'s mark, the cause
+  "for the host: ..."), and at his next pause's start it is woken closing as a stalled decoy is ("CLOSED: a stall at his
+  op: for the host: ..."), so HS3.3e3's mark retires its project and its opening (named in its MARK line as the host's
+  close, `M_HOST`). His join goes on in the same call: **no wait** (252's 5 (c)). A decoy that ended at D_DONE and left
+  its sessions parked at their members is closed the same way (its sessions told BYE; nothing left to wake).
+  (6) **NOT built, named: the skip (HS3.4c's other half; decision 252's 5 (b)).** The design has his chooser *skip* a
+  device of X_decoy while another candidate is there. That makes **which member serves the person depend on a decoy**:
+  his chain could be a slower one than with no exam. Under this round's stop rule that is not built, even behind the
+  switch, without the owner's word: the take alone keeps every invariant of 3.5 (no device ever holds both, none sees
+  the two alternate, the decoy's label carried by nothing again) and leaves his choices exactly those of a head with no
+  decoy; its price is decoys closed more often (SX27's cell counts it). **For the owner:** whether the skip is wanted.
+  (7) **Failure cases.** The switch on and no candidate beyond his given members: every decoy PENDING again (4). A
+  candidate on the same /16 as a stranger of his with no tag (the lab on one computer): refused by its network; the lab's
+  candidates carry `@tags`. The open's marks are read at each greeting and never written after the open. A decoy's member
+  whose card names one key and whose greeting proves another of X_host: ended at its greeting (3). His join at a device a
+  decoy holds while the decoy is in D_FINISHING: the decoy's sessions are told BYE at once and BYE-I1 makes an answer in
+  flight no fault; its close follows at his pause.
+  (8) **Invariants.** XS-I1 and XS-I2 as round 976's. **XS-I3 (round 978):** with MT_BLOCK_EXAM_CHOOSE unset no set is
+  written, `in_use` and `add` ask nothing new, and a decoy's members are his given ones: v2.243 is v2.242. **XS-I4:** with
+  it on, no session of a conversation above 0 is asked at a device or on a stranger's network of X_host (SX-I39's first
+  half). **XS-I5:** with it on, after a join of the person's conversation no session of a conversation above 0 that was
+  not told BYE holds that device or a stranger on its network (SX-I39's second half). **XS-I6:** the switch changes no
+  choice of the person's conversation: his choosers read nothing of X_decoy.
+  (9) **Why the person's answer and wait cannot move.** Unset: (XS-I3). On: his choosers are untouched (XS-I6); the take
+  is a walk of the sessions under the lock his join already holds and a BYE queued to sessions that are not his; the
+  decoy's close runs at his pause, where HS3.3d1's stall close already runs under 8q's bounds (CO-I and SL-O are not
+  touched: no slot, no baton rule, no hold changes).
+  (10) **Cases (written, not run).** SX14a: two blocks, his members given, two more candidates a block in the
+  candidates file with tags, a forced decoy, the switch on: the decoy's JOINING line names 2 sessions, none at a port of
+  his; its log holds no "given at the start". SX14b: the same with no candidate beyond his members: "PENDING" or "CLOSED:
+  JOINING ended: no candidate of block 1 outside". SX14c: SX14a, then his block 1's member killed with the decoy's member
+  as his only other candidate: his replacement joins it in the same step ("EXAM: a decoy closed for the host"), the
+  decoy's log ends "for the host", no session of both conversations lives on one port at once (read from both logs).
+  SX14d: SX14a with the switch unset: the decoy's sessions are his given ones (today's), his events equal v2.242's.
+- **HS3.4d, HS3.5c, HS3.5d, HS3.3e4 and HS3.3e5, where each stands (round 978; nothing of them built).**
+  **HS3.4d, the class vectors:** the figures would keep, a model, each real chain's answer-1 vector (one class a block,
+  (3)'s rule of HS3.5a's wiring) with a decayed count, and a decoy would draw one with a stranger block at least and
+  pick each block's lead in its class. Not built: head-serve's reach takes no stranger (7z), so every vector counted
+  today has none and none could be drawn (design 3.5: "a vector with no stranger block is never drawn"); it comes with
+  stage B's strangers. **HS3.4d, the resume by a decoy's record:** RESUME_PREP and RESUMING are states no code has
+  (HS3.3e2d (7) gives their three ways); a round of its own, after the vectors. **HS3.5c, a second reading:** needs the
+  decoy's record of each stranger block's input rows as sent and its step times (design 3.8: about 5 MB a block, on
+  disk, the owner's rights), a conversation of one block that feeds them at the recorded pace, its reader chosen off
+  X_host and the decoy's members' networks (HS3.4b's rule serves it), and the marks M_READING; not built: a round of its
+  own (it adds a kind of conversation to head-serve). Until it is built "how judged" is 0 or 1 and an uncompared message
+  is a VOID. **HS3.5d:** the third reading comes after HS3.5c; **its evidence's form is a decision** (DNEX3 as design
+  3.8 names it, or DNEX4 of 8l.10 in its place): the integrity spec's owner decides, nothing is built on either.
+  **HS3.3e4, a lost member's replacement under the stall fit:** the fit must hold "for its join and feed" (design 4);
+  the feed's time is the line's (the rows of the whole decoy so far over the head's uplink), and the fits read the line
+  only with c3b2b and HS3.3d2 (`uplink_net_kbit` on a real line: a measure of the link's lane). **Stopped at that
+  measure.** Until then a member lost ends the decoy as today. **HS3.3e5:** "the lab's candidates" are HS3.4b's pick
+  when the open gives no cards (3); "one stranger block" needs each block's class (HS3.4d's vector).
 - **The Mac's package of mt-block (round 976; open items G.6 and G.35 (a); WRITTEN, NEVER RUN ON A MAC).**
   tools/mt-block/mac/pack-block-mac.ps1 named nine files and was stale since round 615. It now follows mt-block.cpp's own
   include closure (every quoted include that resolves beside the including file, through tools/mt-dir, tools/crypto and,
