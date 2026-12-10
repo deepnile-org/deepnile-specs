@@ -643,6 +643,11 @@ magic "MTB2" | u16 version (2) | u16 type | u32 msg_id | i32 pos0 | u32 n | u32 
     ERROR(NO_ROOM), its text "positions: N a place", before a place is taken (LN-I1).
   - from mt-block v2.40 (plan 06.9b, decision 112), a join only: "vs":1, the head asks for signed votes
     (docs\integrity-spec.md 6c); sent in every join, real or decoy.
+  - from mt-block v2.254 (round 994; later-phase-spec 1.10 (c), C0-I3), only with MT_BLOCK_RESERVE set (off): a join that
+    replaces a lost member carries "replace":1, "chain_of" (the ring's ch in hex, the conversation's id, or "star"; 64
+    characters at most) and "epoch" (the ring's epoch, or the step + 1 in a star); not signed. A member with
+    MT_BLOCK_RESERVE=n gives it one of its n reserve places (no A5 proof) when its ordinary places are full, once a head
+    key a minute; otherwise it is an ordinary join. A member that does not know the fields ignores them.
   - from mt-block v2.124 (plan 09.3), a probe or a join: "layers":[lo,hi], a slice of the member's run (section 8d); split, last
     and model are then the slice's.
   - from mt-block v2.43-v2.45 (plan 05.2-05.4), a join only: "notice":1 (it reads T_NOTICE: member-offer-spec 14),

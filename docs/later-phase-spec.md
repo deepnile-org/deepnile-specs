@@ -135,7 +135,84 @@ the WANT loop joins a follower again (unchanged).
   (MT_BLOCK_FEED_SPLIT=0 off); (c) the reserve on the member and `"replace"` in the head's HELLO (MT_BLOCK_RESERVE=0);
   (d) the TAKEOVER line (always on: a log line only). None changes a word. Suite cases: FM's cells with each switch on.
 - tools/chain-sim (capsim): (a)'s rank as a variant for C0-M4 (a patch file beside r967's).
+- **As built (round S5b, 10 Dec 2026; written, not run):** tools/chain-sim/patches/s5b-capsim-pause-price.py adds two
+  options to capsim, off by default (off: the same statements and draws; four tiny runs gave byte-equal output but for
+  the wall time). `--pause` is a measure only: each member and each head get an uplink (log-uniform 2-50 Mbit/s, from a
+  second generator, so the run's own draws are untouched and `--pause` alone gives base's figures plus its own); a lost
+  lead writes one pause, (d)'s TAKEOVER as the simulation sees it: warm 130 ms (round 154), cold DETECT 250 ms + Tc with
+  the new member's speed, none found counted over 1 s; the output's `pause` gives, for losses during an answer and
+  during reading, the share under 1 s (C0-M4's figure), warm/cold/none and p50/p95. `--follow-rank` (implies `--pause`)
+  is (a): D1's release, swarm-wide and r967's local one, goes in ascending Tc; a follower whose Tc is over
+  `--follow-keep-ms` (1,000) is kept while its member has a free place (read live: the card's ROOM is the truth here).
+  C0-I2 is checked as "the withdrawals come in ascending Tc"; a smaller-Tc follower kept by its member's room is not
+  withdrawn at all, so a larger one on a full member may go while it stays. Tc's parts as in (a), with the simulation's
+  guesses named in the code: g 100 ms (a head that greeted has measured it; 500 is (a)'s unknown), w 8 KiB a position
+  (the 35B's, taken for the 122B's block), positions 300 + 600 an answer done, t512 400 ms on a speed-1 member, R_src the
+  better of the head's and b-1's lead's uplinks. Checked by `python tools/chain-sim/capsim.py --members 40
+  --selfcheck-s5b` (Tc by hand, the sources, the rank's four cases, C0-I2's order; exit 0). C0-M4 itself is owed:
+  `--pause` against `--follow-rank` at round 196's seeds (and with `pressure-local`).
 - Not asked: the Mac's own member (B.13) waits for the Mac; the head's own device leaving has nothing to replace.
+
+### 1.10 As built in mt-block (round 994, mt-block v2.254, 10 Dec 2026; built only, every trial owed)
+Each part behind a NEW lab switch that is off; with every one unset a session is v2.253's, its logs included. Written
+before the code from 1.3-1.7; the mends the code showed are marked **mend**.
+- **(a) `MT_BLOCK_FOLLOW_RANK=1`** (and `MT_BLOCK_FOLLOW_KEEP_MS`, default 1,000). Tc(b) = g + P x w x 8 / R + P x t512 / 512
+  ms, where g is the greeting (connect to HELLO_OK) of the member of b this head joined last (500 ms when none), P the
+  positions in b's input log, w = n_embd x 4 bytes (rows travel as 32-bit numbers, MT_BLOCK_ROWS_BITS=16 included), R
+  the best uplink among b's sources (the head itself, b's FOLLOWING members, b-1's lead), t512 the largest HELLO_OK
+  t512 among b's members. **Mend 1:** no uplink is measured by the head (only MT_BLOCK_TEST_UPLINK_KBIT's "head:kbit"
+  and "@port:kbit" say one); with 1.6's row "R unknown: COLD-SLOW, keep" every follower would be kept and D1 would never
+  release one. An unknown uplink is therefore the chooser's 1,000 kbit/s (chain-spec M6 (3)). At 1,000 kbit/s and
+  8 KiB a position Tc passes 1 s at about 15 positions, so in practice the rule orders the releases (short
+  conversations' followers first) and keeps a follower whose member has room; it decides little else until uplinks are
+  measured. **Mend 2:** t512 is the member's own HELLO_OK figure, not this head's measure (the head times no 512-row
+  step); it only orders releases and judges nobody (F3-I2 is untouched).
+  The rule, where D1 releases today (block_policy: ROOM 0 or PRESSURE for the room clock's 30 s, two or more live): the
+  slowest follower w is chosen as today; then (i) **kept** when Tc(b) > the bar and w's member said free >= 1 in a
+  HELLO_OK within 120 s (line `FOLLOW b%d step %d: member %d (port %d) kept against D1: Tc .. ms over the bar .. ms, its
+  member says %d free`; the room clock restarts as after a release); (ii) else it **waits** while another block of the
+  same conversation, looked at in this step or the one before, has a release due with a follower not kept and a smaller
+  Tc (a tie: the lower block first): no release, and the room clock keeps running, so it looks again next step.
+  **Mend 3:** C0-I2 reads "of the same conversation's blocks": a head's other conversations (parked, decoys) hold other
+  engines' halves and are not compared. One line per change of a block's state (1.4): `FOLLOW b%d step %d: COVERED |
+  COLD-OK | COLD-SLOW (Tc .. ms, the bar .. ms)`; COVERED is two or more live. Nothing else of D1, the WANT loop or the
+  spare rule changes.
+- **(b) The split feed: NOT built. Mend 4:** contiguous pieces cannot work with the joiner as built. A fed joiner holds a
+  message above its next one only inside its CHAIN's gap, 32 MiB and 1 s at most (RingRx: held_max, hold_ms), then
+  closes the session (CLOSE_GAP). A later piece of 2,048 positions is 16 MiB on the 35B (256 MiB at 32,768) and would
+  arrive at once while the earlier piece streams for seconds to minutes. A design that fits the hold: the range cut
+  into runs of a few messages, interleaved over the sources (FEED's NEW optional `"every":k,"phase":i`; an old source
+  ignores them and sends the whole range: the doubles are dropped by RingRx's DROP_DOUBLE, bytes wasted, nothing
+  wrong); the head's progress the contiguous prefix of the joiner's REPORTs; a source lost or in ERROR: its phase to the
+  next source (7e's rule per phase); C0-I4 unchanged. Not built in this round: it changes the source's FEED, the fed
+  joiner's hold and the head's progress together, and the run length (against hold_ms and the 32 MiB) needs C0-M3's
+  measured feed first.
+- **(c) `MT_BLOCK_RESERVE=<n>`** (0; at most 64; applied only when the offer's places exceed n). On a member: an ordinary
+  join takes a place only while the network's places in use are under places - n; a join with `"replace":1`, a
+  non-empty `"chain_of"` (64 characters at most) and `"epoch"` >= 1, from a named head that is not its own and that it
+  serves, when the ordinary places are full and the offer is not, takes a reserve place, and A5's proof is not asked
+  for it; at most one a head key a minute (a second within the minute is an ordinary join: its proof, its bar, NO_ROOM
+  if full; no penalty: C0-I3). Its line: `RESERVE: a replacing join (head <name>, epoch N) took a reserve place: U of P
+  in use`. Its HELLO_OK's `free` is the ordinary places' (free - n, at least 0), so D1's ROOM does not count the
+  reserve. On a head (the same switch set to 1 or more): a join whose reason is replacing a lost member (EMERGENCY's
+  "to replace a lost member", in a step or between steps) carries `,"replace":1,"chain_of":"<the ring's ch in hex, or
+  the conversation's id, or star>","epoch":<the ring's epoch, or the step + 1 in a star>` (1.5; not signed: the member
+  checks nothing it cannot, the minute bounds it). **Mend 5:** "under load" is dropped: the reserve is held whenever
+  the switch is on; it shows as load only when the ordinary places are full (that refusal sets the member's PRESSURE as
+  a full member's does). A8's preemption and A9's newcomers' quarter still read the whole offer (named).
+- **(d) `MT_BLOCK_TAKEOVER_LOG=1`. Mend 6:** 1.3 (d) has the line always on; it is behind a switch because every
+  switch off must leave v2.253's logs byte for byte (the suites and the program read the head's log). The line:
+  `TAKEOVER b%d %s: loss seen at step %d, next word +%d ms (detect %d, decide %d, feed %d, first step %d)`. A takeover
+  is what the head already counts (Engine::use: the step's answer comes from another member than the last step's,
+  that one gone by a loss: gone 1, 2 or 4). Kind: **polite** (gone 4, its goodbye), **replay** (a replayed step),
+  **cold** (the new member joined after the loss), else **warm**. Times: detect = the loss less the send of the oldest
+  message the lost member owed (0 when it owed nothing: a loss between steps); decide (cold) = the new member's join
+  start less the loss; feed (cold) = caught up less joined; first step = the answer's use less the loss (cold: less
+  the later of the loss and caught up); next word = the STEPTIME line after that step's words less the oldest owed
+  send (or the loss): the person's pause, from the moment the lost member's step went out. Written once, after that
+  STEPTIME line (C0-I5).
+- **Not built here:** C0-M1 to C0-M4 (owed); the split feed (above); a member's card field for the reserve (the
+  directory's card still shows the whole offer's free places: named).
 
 ---
 
@@ -445,6 +522,23 @@ named: RELOAD may act on another program's reads: it only withdraws places not i
 mt-block (the block lane): (a) MT_BLOCK_TIER_P90 in tier_order's test and the rank; (b) the RELOAD watch beside 14b's.
 None changes a word (a choice among candidates of the same kind; the cross-kind choice is today's).
 
+### 6.8 As built in mt-block (round 994, mt-block v2.254, 10 Dec 2026; built only, every trial owed)
+- **(a) `MT_BLOCK_TIER_P90=1`.** Each candidate keeps its last 64 measured answer times with their rows (the samples
+  its smoothed speed is made from: from the message's last byte out to its answer, live steps only, not a replay's).
+  With 16 or more of the newest sample's rows, the tier test (tier_pool's figure against the tier's budget) reads
+  their 90th percentile (nearest rank) instead of today's figure, and one whose p90 is over twice its median goes after
+  every steady one in the tier's order (R0's "no free place last" still applies after it). **Mend 7:** today's figure
+  is not a median: it is expected(c), an exponential mean (0.8 old, 0.2 new) of the answer times, or t1 + its trip
+  before any; 6.2 (1)'s point stands (a mean hides rare slow steps less than a median, but still hides them).
+- **(b) `MT_BLOCK_RELOAD_FAULTS=<n>`** (0 off; the spec's 200 is a guess). Read every 2 s inside 14b's paging watch (so
+  only while MT_BLOCK_PAGING_PAGES is not 0). **Mend 8:** one reading on Linux and macOS, getrusage's ru_majflt of the
+  member's own process (macOS's NOT VERIFIED as reads from the disk); Windows the system's Memory\Page Reads/sec
+  (every program's reads: coarser, named). Over n on two readings in a row while at least one place is in use: the
+  places not in use withdrawn as 14b's LOW (the state lines' state 2: no new state, so the program's closed list is
+  unchanged), line `RELOAD: its model's pages read again from the disk (N a s): places not in use withdrawn: U
+  offered`; back by 14b's own ten minutes with neither paging, LOW nor RELOAD. The counter unreadable: said once, the
+  watch off. No notice, no penalty, no answer cut (F3-I1).
+
 ---
 
 ## 7. G.4: the scale designs, what is still open
@@ -500,6 +594,25 @@ the pay path is off (decision 297: a release ships without it).
 ### 7.6 Code
 tools/chain-sim (capsim; a patch file beside r967's, the chain-sim lane) and tools/econ-sim (a scenario; the econsim
 lane). Nothing in mt-block or the ledger until G4-R1 holds.
+
+**As built (round S5b, 10 Dec 2026; written, not run; tools/chain-sim/patches/s5b-capsim-pause-price.py):** capsim's
+`--price`, off by default (off: every figure as before). Every SNAP_S each region's m is 7.2's formula (`--price-mmax`
+3,000, `--price-l0` 700, the step of 50), rising at most `--price-ramp` (250) a minute and falling at once. Named
+shortcuts: the load L is the highest of the region's blocks' share of places held on online members (7.2 reads the busy
+share from counts; capsim has none), and there is no slow guard (a run of hours has no yesterday). One STEP costs
+m / 1,000 credits a block, the same for anyone. An honest answer is 270 STEPs a block (a guess) at the answer's m,
+fixed for it, and is never refused (G4-I2; an honest person's balance is not modelled, so G4-R1's second half reads the
+price paid, not refusals). A hoarder identity starts with `--price-hoard-credits` (0: no stake) and earns
+`--price-hoard-earn` credits an hour (the verified work it would serve first); each of its STEPs costs one STEP a block
+it holds (a chain's 4 when it holds none and would join again) and is refused under its balance: its places then free by
+the idle limit (C-I1). Its first join at arrival is not charged (a join is not a STEP): with 0 credits it still holds
+places for up to 25 s + the idle limit, which the measure will show. The output's `price`: m's highest and its mean in
+the peak hour, the honest answers' price in the peak hour (mean and p95, times base), the hoarders' STEPs paid and
+refused, what was paid into the pool and `credits_made` (0 by G4-I1); the hoarders' share stays the existing
+`hoarders_share_of_places_peak`. G4-R1 is read over the seeds, not per run. Checked by `--selfcheck-s5b` (m's formula
+at six loads, the ramp's 16 ticks to 3x and its fall (ECO-I33), a hoarder refused, paying, earning and refused at 2x, an
+honest answer at 2x, G4-I1; exit 0). G4-M1 is owed: `--variant hoard --price` at round 196's seeds, swept over
+`--price-hoard-credits` and `--price-hoard-earn` as well as M_MAX and L0, after G4-M2.
 
 ---
 

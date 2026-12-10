@@ -158,6 +158,12 @@ for the messages whose h_out equals the digest), then (no source holds a message
 head's own record as a resume is (block-layer-spec 9, replay ahead). The joiner checks each fed message against
 DIGESTS before computing it (FEED_BAD otherwise: the source dropped, another source fed). A joiner goes live when
 the head names it in b-1's lead's next (CHAIN e+1, "from" = the first message not fed).
+*Round 994 (mt-block v2.254; docs/later-phase-spec.md 1.10; each off by default):* the pause a person sees at a
+takeover is written as one line per takeover, `TAKEOVER b<b> warm|polite|cold|replay: loss seen at step k, next word
++ms (detect, decide, feed, first step)` (MT_BLOCK_TAKEOVER_LOG=1); under D1 the followers go in ascending Tc, the time
+a cold replacement of their block would take (MT_BLOCK_FOLLOW_RANK=1); a replacement's join may take a member's
+reserve place (MT_BLOCK_RESERVE). The feed split over several sources is specified there, not built (this section's
+one source at a time stands: a fed joiner's hold cannot take a later contiguous piece).
 
 ## 7a. Epochs and order (M1)
 Control messages and rows travel different paths, so arrivals are ordered by the
