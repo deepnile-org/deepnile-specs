@@ -7237,6 +7237,198 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   are "The outcome's resume states" above). So a message no live checker compared stays a VOID. Case (written, not run):
   SX19m (a forced outvote in a drawn decoy, MT_BLOCK_EXAM_OUTCOME=1 and MT_BLOCK_ECONOMY=1 with rules.txt: the .exrw in its
   folder, the .ev in the node's folder, read by a real node with --pay-evidence).
+- **Round 991: plan 12 step 3's leftovers in mt-block (10 Dec 2026; mt-block v2.250; BUILT, NOT RUN; the piece built behind
+  round 990's switch, off).** Specified here before its code.
+  (1) **HS3.4d's resume half (RESUME_PREP, RESUMING): NOT BUILT, stopped with its readings.** What stands: a drawn decoy whose
+  plan has more than one process ends at its planned break as `CLOSED: a planned process break` and its outcome is kept OPEN
+  (outcome.keep, round 979); its pending entry is carried, and a later process starts it as a new PENDING decoy from turn 1. What
+  the resume needs that no code holds: (a) **the decoy's record on disk** at its break: today its history (its prompt's and its
+  answers' words, its turns' places, its answers' records) lives only in its conversation object in RAM; the folder's record
+  file holds its turns' texts, never its answers; (b) a candidate state RESUME_PENDING read from that record at a later
+  process's pause (its plan's next turn, its outcome's OPEN state taken up: OUT-I6 to OUT-I9); (c) RESUME_PREP: the record's and
+  its next turn's head part computed in pieces under the gate, nothing sent; (d) RESUMING: new sessions and **a replay in the
+  shape of a real resume** (head-serve's records replayed in their shapes, HS-I31 to HS-I34, or the text path's one prompt),
+  drawn by the share of real resumes of each shape: a replay whose shape no real resume has would tell a member it serves a
+  decoy (design 3.1); (e) its three ways at his op and the gate (HS3.3e2d (7)) and SX11's mid-RESUMING. (a) and (d) are the
+  parts a member can see; neither may be guessed in a build-only round. Its next round: its spec first ((a)'s file and its
+  seal, (b)'s states, (d)'s shapes and their share), then its code.
+  (2) **HS3.5c's second reading: NOT BUILT, stopped with its readings.** What stands: an outvoted session's reading parts kept
+  in RAM at its outvote (round 990 (4); at most 4,096 tokens; the first outvote of a session) and the DNEX4 of the decoy's own
+  conversation. What the reading needs: (a) the record of **every stranger block's input rows as sent and their step times**
+  for every drawn decoy (design 3.8: about 5 MB a block, on disk, the owner's rights), written as the steps go (not only at an
+  outvote); (b) **a new kind of conversation** in head-serve: one block, no head part (no front, heads or tail), its reader chosen
+  by HS3.4b's rule off X_host and the decoy's members' networks, the recorded STEP messages fed at the recorded pace, its
+  answers compared row for row with the recorded ones by its own checker, the mark M_READING, the gate before each send (3.4:
+  full_screen and the month's ceiling only), its stall rule (a recorded prompt message cut: the reading CLOSED, VOID); (c) the
+  outcome's states while it waits (round 979's "The outcome's resume states") and its result into the outcome part (a compared
+  message's PASS or FAIL in place of a VOID). (b) is a second session driver beside conv_loop; it cannot be made safely without
+  a run in this round. Its next round: its spec first (the record's file, the reading's states and messages, its failures, its
+  invariants), then its code.
+  **Round 990's Q51 feed traced end to end (no change):** a decoy's member outvoted (Engine::penalize with co_live above 0 and
+  MT_BLOCK_EXAM_OUTCOME=1) keeps its parts on its session (xo_sv, xo_rw, xo_nets: the messages to the failed one, their tokens,
+  the votes of its kind with signatures, the EXRW bytes and their hash, the networks); the session stays in its block's list
+  after it is gone (only finished probes are taken out), so at the decoy's retire its parts move into its XoSess with its class
+  and its outvote; the helper at RECORDED with a FAIL takes the first outvoted stranger (class 4) with parts, writes
+  `<rows hash>.exrw` in the decoy's folder, then evf_served's DNEX4 through evf_write into the node's folder. It covers a served
+  conversation's exam as far as its deciding reading is the decoy's own. **Its limits, named:** no DNEX4 without a stranger in
+  the decoy (MT_BLOCK_REACH_NETWORK off: none), with MT_BLOCK_ECONOMY off, past 4,096 tokens to the failed message, for a
+  taken-up OPEN outcome (RAM only), or for a session's second outvote (the first kept); a message no live checker compared
+  stays a VOID until (2).
+  (3) **chain-spec 27.11 stage 4's hidden answer: BUILT behind MT_BLOCK_SUMMARY=1** (chain-spec 27.11's round 991 paragraph:
+  the trigger, the hidden turn told to nobody, the summary cut, the event; SUM-I3, SUM-I4; the request's wording provisional).
+  (4) **directory-spec 5c.23's three checks for mt-block (round 986c): all three hold, no change.** (a) read_cards takes every
+  `.card` of MT_BLOCK_CARDS (and of MT_BLOCK_LOCAL_CARDS under choose) with no position, count or time rule: the only bound is
+  proven2's eight new kind-2 proofs a read, which delays a card ("CARD waits") and never drops it. (b) The chain chooser
+  (choose_chain) keeps a block's 16 best by compute + trip / 2 from its own HELLO_OK figures and measures, ties by the member's
+  place in its block's order (members joined, not the folder) and then the key; start_pick and join_best rank by the measured
+  answer time, else the HELLO_OK figures. **Named:** a candidate with neither (its probe not answered within start_block's 3 s)
+  ranks after every measured one by its creation order, which is the order a first folder read met its card: a tie-break among
+  unmeasured candidates only, never above a measured one (5c.23's B members are unmeasured by mt-block until probed, as A's).
+  (c) speeds.txt writes a line only for a candidate with an answer it measured (step8, filled at an answer's arrival from the
+  message's last byte out, never a replayed step's) and a card's key: a B member it never chose writes nothing (DIR-I71).
+  Owed with the node's trial (round 986c's): a head with --dir-two-halves feeding mt-block's folder, a B member chosen by
+  mt-block's own ranking.
+- **Round 992: the two pieces round 991 stopped, each its spec first (10 Dec 2026; mt-block v2.253 (its earlier builds: v2.251 writing the rows record on the decoy's own thread, v2.252 the writer thread with two lines g++ warns of); every part behind a NEW lab
+  switch that is off; with both unset a session is v2.250's: RSM-I6, RR-I5).** Written before the code. (1) is HS3.4d's resume
+  half (design 3.2's "Resumed", 3.3's RESUME_PENDING, RESUME_PREP, RESUMING); (2) is HS3.5c's second reading (design 3.5, 3.8).
+  (1) **HS3.4d's resume half: NEW lab switch `MT_BLOCK_EXAM_RESUME=1`.**
+  *What a member may never learn (the rule every part below serves):* a resumed decoy is served to its members exactly as a real
+  conversation resumed in a later process: new sessions joined as at any start (no member keeps a state across processes, CH-I70),
+  then the history in one of the two shapes a real resume has (7z, HS-O2 (2a)): **the text path** (D6: one prompt message holding
+  the system text, every resumed turn and its answer, and the next turn), or **the records shape** (the conversation's first
+  prompt, then every recorded step replayed ahead in its first shape, then the next turn's step). The shape a decoy takes is drawn
+  by the share of each shape among his own real resumes, so the share a member sees is the real one; a shape the build cannot
+  make is never replaced by the other (that would raise the other's share): the decoy is then not resumed, as every decoy is today.
+  Nothing a person sees changes: his conversation, its events and its text are untouched; his figures gain one line (below).
+  - *The states (design 3.3, as built here):*
+    ```
+    D_GAP or D_PARKED --its plan's turns in this process done, its plan has more processes (CLOSED: a planned process break),
+        every answer kept whole--> its record written (resume.keep, below); its outcome OPEN (round 979)
+    (a later process, its first pause) --the scan (below) reads the record--> RESUME_PENDING (a candidate: its plan for this
+        process drawn with the history's room, its shape drawn)
+    RESUME_PENDING --its shape is the records shape (not built)--> dropped for this process (counted "records shape"); its record
+        stays for a later process, its outcome OPEN
+    RESUME_PENDING --a pause, the gate, the turn fit and the stall fit over its whole prompt hold--> RESUME_PREP (as STARTING is
+        built: nothing sent; no head part in pieces, named) --> JOINING (new sessions; an end there: PENDING again with nothing
+        sent, its record kept) --> RESUMING by the text path = D_PROMPT of one prompt (the history and its next turn): from
+        there every state, edge and abandon is D_PROMPT's and its successors' as built (a stall at his op closes it at once and
+        retires its project and opening: never resumed again)
+    its answers here --> D_GAP, D_PARKED as any decoy's; at its next planned process break its record written again (the old
+        turns and this process's); at any other end (D_DONE, CLOSED) its record moved to resume.used (never read again)
+    RESUME_PENDING --its life passes (7 days from its draw), its project or opening retired, its model gone--> never started; its
+        outcome judged by round 979's scan at its life's end
+    ```
+  - *(a) Its history as it goes (`MT_BLOCK_EXAM_RESUME=1` only):* at each answer's last end (its answer whole: not a stopped
+    answer whose continue follows) the decoy keeps, in its object (RAM, synthetic: no word or row of his), the turn's text and
+    the answer's words exactly as told to its sink (the conversation's told text from the answer's start: what an engine would
+    hold as that answer's text). A retract that reaches back before the answer's start marks the history broken: no record.
+  - *(b) Its record, `resume.keep` in its folder (text, as outcome.keep; written whole under this process's name, renamed over):*
+    ```
+    DNRK1 ID C16 DRAWN_AT PROCS NB MODEL LANG PROJECT OPENING VEC NONCE WROTE
+    t USER_HEX ANSWER_HEX                     (one a turn, in order: the whole history, earlier processes' turns first)
+    end HEX                                   (BLAKE2b-256 of every byte before it)
+    ```
+    ID the decoy's 16 hex (its folder's name); C16 its draw's 32 hex; DRAWN_AT its pending entry's ms; PROCS the processes left
+    (1-32); NB its blocks (1-8); MODEL the 32 hex of the draw's model (dk_m32); LANG its seed language's id (1-32 of
+    `A-Za-z0-9_-`); PROJECT and OPENING 16 hex or `-`; VEC its class vector or `-`; NONCE the writing process's 16 hex; WROTE
+    unix s; each text as lower-case hex of its UTF-8 bytes (a user text not empty); 1 to 64 turns; the file at most 1 MiB.
+    Written only at `CLOSED: a planned process break`, with the switch on, every answered turn kept whole, the model known, and
+    the file within its bounds; else said in the decoy's log and nothing written (its outcome stays OPEN until its life's end, as
+    before). Synthetic only: no word or row of his conversation is ever in it (HS-I34's scope).
+  - *(c) RESUME_PENDING, the scan:* at each pause where the pending entries are listed (dk_scan), with the switch on, each folder
+    of `<MT_BLOCK_EVIDENCE_DIR>/decoys` (at most 4,096 entries listed, at most 8 candidates a process) whose `resume.keep` reads is
+    a candidate when: its seal and every field check; ID is the folder's name; MODEL is this process's; NB is this head's blocks;
+    DRAWN_AT + 7 days is ahead of the wall clock; its PROJECT and OPENING are not retired in his figures (a retired one, by a mark
+    or by its uses, is never resumed: SX-I45, named for the use-retired); the folder's `pending.dnxp1` reads as a pending entry of
+    this model; it is not the live decoy's nor a candidate already. A file that does not read is left as it is (counted).
+  - *(d) Its plan and its shape (drawn once a process, as any candidate's):* the shape first: the text path when u < the share of
+    real resumes read as text (below), else the records shape. Then the history's positions H (the system text and every turn,
+    read by the prompt reader as a real resume's) and `draw_plan_resumed`: the processes = PROCS; the turns drawn as draw_plan's
+    within the context less H, every turn here a later turn (its positions from `h later`, never `h first`, whose counts are the
+    first prompts with their history); a context left under 64 positions: dropped ("no room"). Each turn's text by the seed's
+    shaped turn in LANG at its positions, measured as a later turn's; the first turn's figure (made[0], read by the fits) the
+    whole prompt's positions (history + its turn), so the stall fit covers the whole message a cut would stall. Its language not
+    in the seed, a text the reader refuses, or the whole prompt and its answer's room past the context: dropped, said.
+  - *His figures' share (written only with the switch on):* NEW line `x rshape <hits> <total>`: at each of his processes opened
+    with a resume, one sample, a hit when the resume was read as text (D6: no record, a record that does not check, the cuts not
+    chosen), decayed as every share (HALF_FIG). The share used is (hits + 50 x 0) / (total + 50): its prior 0 (the lane's figure,
+    named: no real resume seen, no decoy resumed by text). An older version keeps the line verbatim (FIG-I7: an `x` line it does
+    not use); this one reads and writes it back.
+  - *(e) RESUMING by the text path:* its prompt is `mtpr::first(history, its next turn, "", its system text)`, read as his text
+    path's (D6), its units the cut's whole turns as his (chain-spec 23.5); its first answer's limit its plan's; its answers
+    numbered from 1 (design 3.2's j). Every member sees one prompt message of that size, as a real text-path resume: the message,
+    its pace, its joins and its abandon are D_PROMPT's as built (HS3.3e1, HS3.3e2b-d).
+  - *(f) The outcome:* at the resumed decoy's end, with MT_BLOCK_EXAM_OUTCOME=1, its folder's `outcome.keep` in the state OPEN of
+    its own ID is read and its sessions and turns are added to this process's before the helper takes them (its first join's
+    round kept); one that does not read: judged on this process's alone, said. Its record.txt is appended to, never overwritten.
+  - *Failure cases:* the record not written (the switch off; a turn not kept whole; a retract past an answer's start; over its
+    bounds; no model; its folder not writable): said, the outcome OPEN as round 979's; the record cut, changed or of another model,
+    blocks, project or life: not a candidate (counted, left); the records shape drawn: dropped for the process (counted); no
+    room, its language gone, a text refused: dropped (said); its pending entry gone between the scan and its start: listed again
+    later (dk_new's rule); JOINING ended: PENDING again, its record kept; a stall in its prompt: CLOSED, its project and opening
+    retired, its record moved to resume.used; the host's close or a fault: CLOSED, its record moved to resume.used (design 3.2's
+    "closed before its plan's end is resumed later" is not built: named); two head processes of one model on one device may both
+    start the same record (as two may start one pending entry today: named).
+  - *Invariants:* **RSM-I1** a resumed decoy's history reaches a member only in the text path's one prompt, after new sessions
+    joined as at any start; never by a shape no real resume has. **RSM-I2** a decoy is resumed by text only with the probability
+    of his own real resumes read as text; a records draw is never served by text. **RSM-I3** resume.keep holds the decoy's own
+    turns and answers only; it is written only at a planned process break, read only when its seal, model, blocks, project and
+    life check. **RSM-I4** a decoy whose project or opening was marked, or that stalled, is never resumed. **RSM-I5** the outcome
+    of a resumed decoy holds every process's sessions once. **RSM-I6** with MT_BLOCK_EXAM_RESUME unset nothing above is reached:
+    no history kept, no record written or read, no `x rshape` counted (a line read is written back as it was).
+  - *Not built, named (the records shape, a round of its own):* the decoys' records (their answers' `rec`, the open's record for
+    a decoy), the dk_start branch that sets the records path's fields (rec_plan over the decoy's records, the journal ahead, the
+    later resumed turns), and above all **RESUMING's abandon with the replay ahead**: at his op the replay may hold up to
+    MT_BLOCK_REPLAY_AHEAD steps in flight, and D_FINISHING finishes one step (its slot, its upto); a replay ahead cut at his op
+    has no rule for the steps after the first (finished through every block, or a stall) and no slot for them. Its spec: each
+    in-flight replay step finished through every block as D_FINISHING's (decision 256 (1)) with one slot over the last, or the
+    replay ahead held to one step while a decoy replays (a pace a member would see: it must then be measured against a real
+    replay's first). Until then the records shape is never served (RSM-I2). RESUME_PREP's head part in pieces is STARTING's as
+    built (none), named.
+  (2) **HS3.5c's second reading: NEW lab switch `MT_BLOCK_EXAM_ROWS=1` for its record; the reading itself not built.**
+  - *(a) The record of every stranger block's rows (design 3.8), as the steps go:* at Engine::submit (the head's lock held) each
+    message of a decoy's live conversation (co_live above 0) with its rows is queued with its log index, its step and its moment
+    (the same rows buffer: no copy; at most 64 MB queued an engine, past it the message is not queued and the block's record is
+    marked incomplete); at each of the decoy's answer ends (its yield, its object live) and at its end (dk_end) its thread takes
+    the queues under the lock with each queued message's votes known then (the member's key and its answer hash), finds each
+    block's class (its vector's, else a session of the block of class 4), and hands them to the decoy's own writer thread (started
+    at its first hand-over, its jobs in order, joined at run_head's end before the decoy's log closes), which, no lock held and
+    nothing of his waiting on it, appends each stranger block's messages to `rows-<block>.dnrr` of its folder; another block's
+    are dropped (the hand-over at the end comes before the decoy is marked done, so dk_retire's move of the decoy never races it). Messages of another conversation number are
+    dropped (counted).
+    ```
+    DNRR1 | width u32 | block u32 (1-8) | decoy id (8 bytes)                       (once, at the file's start)
+    pos0 u32 | n u32 | step u32 | t_ms u64 | h_in (32: SHA-256 of the rows) | nv u16 | nv x (key 32 | hash 16) | rows (n x width x 4)
+    ```
+    little-endian; t_ms from the decoy object's creation (its steady clock); the rows as sent (bfloat16-rounded when
+    MT_BLOCK_ROWS_BITS=16); at most 64 MiB a block's file (past it: no more records of that block, said once); the votes known at
+    the flush only (a vote come later is not in it: counted in the line). A reader (the reading's round, the selftest's) checks
+    each record's h_in.
+  - *Invariants:* **RR-I1** only a decoy's messages are queued (co_live above 0): no row of his conversation is ever written
+    (HS-I34). **RR-I2** no file is written under the head's lock. **RR-I3** a record's rows are the rows as sent and its h_in
+    their SHA-256. **RR-I4** the queue holds at most 64 MB an engine and every queued buffer is released at the decoy's next
+    answer end or its end. **RR-I5** with MT_BLOCK_EXAM_ROWS unset nothing is queued or written.
+  - *(b) The reading itself (design 3.5, 3.3's last paragraph; HS3.5c): its spec, written here; NOT BUILT.*
+    *States:* `R_PENDING` (a decoy's end left a stranger block with messages no live checker compared: a reading entry beside
+    its record, its life 30 days) --a pause, the gate before each send (full_screen and the month's ceiling only: no compute),
+    a reader of that block's kind chosen by HS3.4b's rule off X_host and off the decoy's members' networks--> `R_JOINING` (one
+    session, one block, no head part: no front, heads or tail) --joined--> `R_PROMPT` (the record's prompt message under the stall
+    fit, as a decoy's) --> `R_STEPS` (each recorded step message fed at its recorded pace: no sooner than its t_ms after the
+    prompt's answer) --his op--> a step in flight ends on the I/O thread (its answer; no slot), parked; the rest later in a
+    continue's shape; a recorded prompt message in flight: dropped (2.6), a stall, the reading CLOSED (VOID for its reader)
+    --> `R_DONE` (every recorded message answered; BYE as a left conversation's) --> its result into the outcome part: each
+    compared message PASS (the reader's answer hash the examinee's) or FAIL, in place of its VOID; a FAIL a mark (3.6) and its
+    DNEX4 from the reading's own parts (HS3.5d's form, the owner's decision).
+    *Messages:* the existing join (its conversation id its own), STEP messages of the record's rows as recorded, the answers and
+    votes as any; the mark `M_READING` on its project and opening at the reading's start.
+    *Failure cases:* no reader outside X_host and the networks (waits; its life); the reader lost (another, a later pause); a
+    record whose h_in does not check (no reading: VOID); his op mid-prompt (a stall: CLOSED, VOID); the gate closing (parked).
+    *Invariants owed:* RD-I1 the reader never belongs to X_host or a decoy member's network; RD-I2 its feed is the recorded rows
+    and pace only; RD-I3 a reading's verdict replaces only its own messages' VOIDs; RD-I4 its stall is a mark.
+    *What is missing (why it stops here):* a second session driver beside conv_loop, with its own sends on the I/O thread at a
+    recorded pace, its own hold and drop at his op, its stall rule and its slot-free park; every one of them is what a member sees
+    and must be measured against a real conversation's (SX11's reading rows, SX21, SX33) before it is called built. Its next
+    round: the driver's code behind this record, then those cases.
 - **The Mac's package of mt-block (round 976; open items G.6 and G.35 (a); WRITTEN, NEVER RUN ON A MAC).**
   tools/mt-block/mac/pack-block-mac.ps1 named nine files and was stale since round 615. It now follows mt-block.cpp's own
   include closure (every quoted include that resolves beside the including file, through tools/mt-dir, tools/crypto and,

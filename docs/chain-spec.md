@@ -4590,6 +4590,50 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   newest kept turn and never replaces a turn after the dropped ones (LN-I9). Cases (written, not run): LN14a (the switch on, an
   open with a `summary` entry after M1: `ready`'s used counts its turn, the first answer's prompt holds it after M1), LN14b (the
   switch off: `refused bad_field resume`), LN14c (a misplaced or doubled entry: refused).
+  **(round 991; plan 12 step 3; mt-block v2.250; BUILT, NOT RUN, off) Stage 4's hidden answer built behind round 990's
+  `MT_BLOCK_SUMMARY=1`.** Specified here before its code. **The request's wording (`sum_ask`, round 990's) stays PROVISIONAL:
+  it shapes what the person is shown; the owner reads it before LN-M4's trial, and LN-M4 stays the gate for turning it on.**
+  *Where:* the person's own conversation in head-serve only (never a decoy's, never the own run), with 23.5's cut on
+  (MT_BLOCK_SHORTEN unset or not 0), no exam, no writer (MT_BLOCK_WRITER) and no journal; anything else: no summary, 23.5's
+  cut as before. *The trigger, at his turn's intake:* P the place his turn starts at (his last answer's end), N his turn's words
+  (19.4's turn, by its pieces), W = min(his answer's limit as taken, R_SUM): **due** when P + N + W > C (his words with his
+  answer's room would pass C), P + R_SUM <= C (the room) and the hidden turn's own words H fit with the summary's 300 and a
+  margin of 64 (H + 300 + 64 <= R_SUM = 1,024); P + N + W > C without the room: `SUMMARY: ... no room ...: the cut alone`
+  (said; his turn goes on as 23.5's). *The hidden turn:* made right before his (one more entry of the turns, the request's text)
+  and read as any later turn (19.4: the last answer's end, `<|im_start|>user\n` request `<|im_end|>\n<|im_start|>assistant\n
+  <think>\n\n</think>\n\n`) on the same sessions (no replay). Its answer is written by the chain as any answer (its votes, its
+  checks, a lost member's replay, an outvote's redo) but **told to nobody**: no `words`, `retract`, `end`, record, T_ENDC, park
+  or figure of it; its limit is 300 of the model's words (the lab's "words", the vocabulary's tokens: a 300-word English summary
+  may need about 400 and is then cut at 300: named, LN-M4 reads it). *At its end* (its last votes waited for 2 s, as before any
+  cut: an outvote is redone first) his turn is made and the **summary cut** runs before his step: (1) the hidden turn's and its
+  answer's positions taken out (from the hidden turn's `<|im_start|>` to his turn's; his unit moved to the hidden unit's place;
+  the hidden entry out of the turns; the turn counters one back), and its answer's words out of the conversation's text; (2) the
+  summary = those words with white space trimmed at both ends (at most 8,192 bytes, cut at a whole character); (3) the summary
+  turn S = `<|im_start|>user\nSummary of the earlier conversation:\n` + summary + `<|im_end|>\n` + the empty answer's
+  `<|im_start|>assistant\n<think>\n\n</think>\n\n<|im_end|>\n` (mtpr::history of one turn with an empty answer, the summary turn of round 990); (4) the kept
+  plan `shorten_plan_sum` (round 990): K = M1's span + S + units m to J (the newest whole turns, his the last), the kept units'
+  places after S; (5) every member in a new session with K as step 0, as 23.5's cut (one code: 23.5's tail made the lambda
+  `cut_to`, which both cuts call); (6) `{"ev":"summary","turn":j,"dropped":[b,e],"text":...}` sent, j his turn's number as his
+  `end` will give it, b = max(1, j - (J - 1)), e = max(b, j - (J - m)); then his answer's first step. S is no unit: a later 23.5
+  cut keeps M1 and the newest whole turns and so drops it (a later summary is asked over the whole conversation, the old
+  summary in it). **No plan with a summary** (the summary empty, its words do not read, or no m keeps K within C / 2):
+  `SUMMARY: no summary kept (<why>)`, the hidden turn still taken out (1), then 23.5's cut over the conversation without it (no
+  event). **The log:** counts only (HS-I8): `SUMMARY: the hidden turn made before turn <j> ...`, `SHORTENED with a summary: ...`
+  (positions, turns, the summary's bytes and positions), never a word. **Failure cases:** a member lost in the hidden answer: its
+  replay (23.4) as any answer's; the hidden answer then goes on from the replay's end, the replay having made the same steps
+  again (chain-spec's "again from the start of the hidden turn" met by that replay: named); an outvote in it: the redo, as any
+  answer's; his stop or close while it is written: read at his answer's first step (the hidden answer runs on to its end, at most
+  300 steps: named); 23.5's END cases as before (the first user message and the newest turn not under C). **SUM-I3:** the hidden
+  turn's and its answer's words never reach the engine but as the `summary` event's text, and K holds neither (after the cut no
+  session or record holds them). **SUM-I4:** with MT_BLOCK_SUMMARY unset no hidden turn is made and every cut is v2.249's (cut_to
+  is shorten's tail moved, its text unchanged). SUM-I1 and SUM-I2 hold as before. **Named:** the summary state (the hidden
+  turn's index and its text's start) is not a field of the conversation object (HS_CONV_FIELDS): it is set at his turn's intake
+  and cleared at the summary cut, and no swap falls between the two (a decoy runs in his pauses only). Cases (written, not run):
+  LN14d (the switch on, a conversation near C with a turn that would pass it: the SUMMARY lines, the `summary` event before his
+  first `words`, no hidden word in any `words`, his answer's step 0 K = M1 + S + the kept turns), LN14e (no room:
+  the cut alone, said), LN14f (a member killed in the hidden answer: the replay, then the summary cut), LN14g (an outvote in the
+  hidden answer: the redo, then the summary cut), LN14h (the switch off: v2.249's cuts, the comparison set's texts equal); then
+  LN-M4 with the owner's reading of the request's wording.
 - **Beyond 32,768 (65,536-262,144):** the members' places (1.5 GiB a 3-attention-layer place at 262,144 f16, 0.8 at q8_0: one place a
   card of 8 GB), the head's tail (1 GiB at 262,144) and the wire (2 GiB a hop for a 262,144-position replay at f32) set the figure;
   the release raises C when stages 2 and 3 pass and LN-M1/LN-M2 show the places' cost and the step's slowdown at 65,536 and 131,072
