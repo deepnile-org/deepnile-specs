@@ -570,6 +570,79 @@ data.
     session ends as a session of a stranger's, and what each computer said of the record it holds (3b.11) is
     forgotten. The device keeps its `.owner` and its REVOKEs and waits for the new owner's OWNSIG, which it takes
     as written above.
+  - **Two SUCCEEDs of one old owner: the ledger's order (round 986, 10 Dec 2026; plan 12 Q13, decision 292; mt-node
+    v9.8zf; economy-protocol-spec 16.8 (a); BUILT, NOT RUN but the self check).** One rule for the devices and the
+    ledger: the SUCCEED the ledger registered first wins (a time inside a SUCCEED is its maker's word: whoever holds
+    the recovery key can set it back). A device follows its own rule (the earlier time inside; equal times, the
+    smaller new key) only while it holds no word of the ledger for that old owner key, and yields to the word when it
+    comes.
+    - *The ledger's word* for an old owner key O is a new owner key N with its proof: a PAYA plain (economy-protocol-
+      spec 1.4, format 1, status 1; or under a root of format 2 with `--pay-answers9`) that checks against the
+      signers the node holds (the root's signatures and threshold, the leaf's proof), its own nonce (bytes 7 to 22)
+      taken as the nonce: it proves what a signed root holds, it is not an answer to this node. Its leaf's owner key
+      is N and its part 7 (the OWNREC the payee registered at its birth) names O, N not O. One kept a O: the newer
+      root's epoch replaces the older; 64 at most (the one of the oldest epoch leaves). Kept as
+      `D\owner\succledger-OLDHEX.paya` (the plain in hex, one line), checked again at every start after the signers
+      are read; a file that does not check is not used (it stays where it is). A build without the path to the ledger
+      holds no word (it checks none): its own rule stays.
+    - *Where a word comes from.* (1) A home's own answer: an answer of the ledger taken for this home's owner key N
+      whose part 7 names another key O gives the word O to N and writes its file, which the program carries to the
+      owner's other computers as it carries a SUCCEED. (2) `dir owner succeed-ledger FILE` (the program's token; FILE
+      holds the plain in hex): `ok OLD8 NEW8 EPOCH` (the two keys' first 4 bytes in hex); `err succeed-ledger: no
+      ledger` (no signers file that checks, or a build without the path); `err succeed-ledger: does not check`;
+      `err succeed-ledger: not a recovery` (status not 1, no part 7, or part 7 names the leaf's own owner key).
+    - *The rule* (`dir_succeeded(O, N)`): the candidates are the held SUCCEEDs of O that check against this device's
+      OWNREC (as before). With a word for O: N wins exactly when N is the word's key and a candidate names it (a word
+      naming a key no held SUCCEED names lets nobody in by a SUCCEED of O until that SUCCEED is held). With no word:
+      the candidate of the earliest time, equal times the smaller new key (v9.5j-v9.8ze: equal times, the first in
+      the file).
+    - *Yielding.* A device that took N1's OWNSIG by its own rule and then holds a word for O naming N2 (N2 not N1)
+      takes N2's OWNSIG when N2 offers it (an own pairing or the OWNSIG's step): the check "paired to another owner"
+      passes when the current owner N1 and the offered N2 are both new keys of held SUCCEEDs of O that check (against
+      the OWNRECs kept beside them, `succrecs`, or its own) and the word for O names N2. It is then N2's, as any
+      pairing by a SUCCEED; nothing is undone before N2 comes (N1 stays the owner until then). Counted (`yields`).
+    - *A home that lost.* A home whose owner key N1 is the new key of a held SUCCEED of O, while a word for O names
+      another key, sends neither that SUCCEED nor a PAYREG (until v9.8ze: the SUCCEED, refused with code 4, then a
+      PAYREG: a second payee for the losing key), and says once `PAY: this owner key lost: the ledger registered
+      another SUCCEED of its replaced key (directory-spec 3b.2)`; a refusal 4 of its SUCCEED while such a word is held
+      is counted, not read as "never a payee's". Without a word, code 4 is read as before. **Named, for the ledger
+      lane:** refusal 4 does not tell "the old key was never a payee's" from "it was replaced by another SUCCEED"; a
+      distinct code would let a home that lost know it without a carried word. The losing home learns the word only
+      when the program carries the winner's file (the winner's home writes it).
+    - *Failure cases.* A plain that does not check: refused, nothing kept. A word for an old key this device holds no
+      SUCCEED of: kept, used when one comes. A word of an older epoch than the one held for O: dropped. A device with
+      no path to the ledger: no word; it may stay with the loser until its owner pairs it again (named). Words are
+      about old keys only: a later recovery FROM N goes by N's own SUCCEEDs.
+    - *Invariants.* **SUC-I1** with a word for O held, no key but the word's is let in by a SUCCEED of O. **SUC-I2**
+      with no word the rule is v9.8ze's (the earliest time), equal times now to the smaller new key. **SUC-I3** a word
+      is taken only from a PAYA plain that checks against this node's signers, at its taking and at every start.
+      **SUC-I4** a home whose key lost by a word sends no PAYREG for it.
+    - *As built with the ledger's round L12 (round 986b, 10 Dec 2026; economy-protocol-spec 22.3; mt-node v9.8zg; BUILT,
+      NOT RUN but the self check).* A ledger with `ledger.succeed_first` answers a SUCCEED of an old key whose other
+      SUCCEED it registered first with kind 2's refusal **code 5** (SUCCEED_LOST: "another SUCCEED of its old owner key
+      was registered first"), and the same SUCCEED again with a BACK of 0. The node:
+      (1) *The pick* is the ledger header's own function `succeed_follow12(held, codes)` in a build with the path to the
+      ledger (a build without it keeps the rule above, the same rule with no code). held: the SUCCEEDs of O that check
+      against this device's OWNREC, in the file's order. A code each: **1** when the word for O names its new key, or
+      (no word) this home's own SUCCEED of O got a BACK and is that one; **2** when a word names another key, or (no
+      word) this home got a BACK for another SUCCEED of O, or a refusal 5 for this one; else **0**. The header's rule:
+      the first with a code 1; else, of those not 2, the earliest time inside, equal times the smaller new key; none
+      when every one is 2 (the device then waits for its owner's pairing under the key the ledger holds).
+      (2) *The home's own answer.* A BACK (registered, or 0: the same again) of its SUCCEED of O for N keeps "O: N, 1"
+      and says once `PAY: the ledger registered this owner key's SUCCEED first (directory-spec 3b.2)`; a refusal 5
+      keeps "O: N, 2", is counted, and the line of a home that lost is said once; that SUCCEED is not sent again and no
+      PAYREG is sent (SUC-I4, now: lost by a word OR by its own refusal 5). Kept as `D\owner\succown-OLDHEX` (two
+      lines: the new key in hex, the code 1 or 2), one an old key, the newer answer over the older; read at the start
+      after the words; a file of another form is not used (it stays where it is). A BACK or a refusal is sealed to the
+      home alone: it is this home's own knowledge and never carried (the owner's other computers learn the order from
+      the word, as above). A refusal 4 is read as v9.8zf reads it (a ledger before L12, or one without the switch).
+      *Failure cases.* A ledger without the switch: no code 5 comes, nothing changes. A word and an own code that do not
+      agree: the word wins (a proof under the signers' root against an answer to this home alone). A home whose own
+      record names N1 and a word that names N2: the word. A kept file changed by hand: read for this home only, it can
+      make the home send no SUCCEED and no PAYREG (named: the folder is the owner's own, as the pay state's files).
+      **SUC-I5** a home that got a refusal 5 for its SUCCEED of O sends no SUCCEED of O and no PAYREG for its key while
+      that record is held. **SUC-I6** with no word and no own code the pick is SUC-I2's (the selftest's M986b compares
+      the two rules on SUCCEEDs made in memory).
 - **Field 13 in a public card** only with `--dir-show-owner` (the owner's choice, off: DIR-I27); then a REVOKE would
   spread as 5b's kind 6 (**not built**: kind 6 stays reserved). *(round 977)* Built behind `--dir-revoke-swarm`, off by
   default: 5b.5.
@@ -586,7 +659,7 @@ data.
 | an OWNP replayed from another session | the nonce and the head's link key in its signature | not "own" (selftests) |
 | a stranger or another owner's head sends OWNQ | the AEAD does not open | the decoy after 50 ms: nothing told (OW5) |
 | a device paired to owner A claims owner B | B's signature over the device key is missing | not "own" |
-| two SUCCEEDs by one recovery key | their times | the earlier wins |
+| two SUCCEEDs by one recovery key | the ledger's word (a PAYA that checks: 3b.2, round 986), the home's own BACK or refusal 5 (round 986b), else their times | the one the ledger registered first; the earlier time inside only while the ledger has said nothing, until its word comes (decision 292; the header's succeed_follow12) |
 | a device off when its owner revoked another | the `revokes` hash differs at its next OWNQ | OWNL_ASK: it learns the REVOKE (OW6) |
 | a head's session to a member dialled by card, the member not yet holding the head's card (DC-I2) | `dc_dgram_ok` false | the OWNQ waits, neither sent nor counted (3b.7, DIR-I70); v9.5j-v9.6s sent nothing and counted it: the next try 60 s later (B.50) |
 | an owner key used to sign a stranger's device | allowed (the owner chose) | the owner's own loss, no fraud |
@@ -3025,7 +3098,9 @@ added.
     proof under the head's root, as the ledger gives it; at most 1,024 bytes). NAMED, A LIMIT OF TODAY: no path
     brings a page to a node yet. The ledger's intake answers a question with the head alone, and its signers serve
     no file (economy-protocol-spec 21.7's transport is not built). Until one does, the folder stays empty outside
-    a trial and a list in pages stays `unknown`, as with `--pay-answers9`.
+    a trial and a list in pages stays `unknown`, as with `--pay-answers9`. *(Round 986b: members carry the pages among
+    themselves behind `--pay-pages-carry`, "The carrier of the pages" below; the first copy still comes only from a
+    file put in the folder.)*
   - **The look** (when a head is first held, then every 30 s while its list is not whole; only with `--pay-work`
     on): a head whose total is above 30,000 ids is not followed (`denied.txt`'s own bound, 3b.13a: a list cut
     short would deny too little without saying so): `pages=too-many`, said once a head. Else the page files that
@@ -3055,6 +3130,62 @@ added.
   list or none: a proof that one ticket is NOT denied from one page and its neighbours is not built (the ledger's
   own named point). The newer record of the run also names the pool's account and the list's form and total: the
   node reads them for no decision. Under the newer record a list sent whole (part 15) is checked as before.
+- **The carrier of the pages (round 986b, 10 Dec 2026; plan 12 step 3, open item G.30 (e)/(h); mt-node v9.8zg; specified
+  before its code; BUILT, NOT RUN but the self check).** `--pay-pages-carry` (no argument; OFF by default; needs
+  `--pay-answers10` and `--pay-work`, else said at the start and off, the node goes on: WK-I2). A page proves itself
+  under the head's root, so any member that holds the list whole can give it, and a member that waits for it can take
+  it from anyone. Without the option neither type below is read (unknown, as v9.8zf) and nothing is asked or served.
+  - **The messages** (the directory's datagram, user 1, on a session that carries it (DC-I2), never a session of keys
+    alone; integers little-endian, as every economy byte):
+
+    | Type | Name | Body after the type and its 8 zero bytes | Bytes |
+    |---|---|---|---|
+    | 0x7A | PAY_DPGQ | rid (8) \| epoch (u32) \| total (u32) \| pages (u32) \| root (32) \| page (u32) | 56 |
+    | 0x7B | PAY_DPGA | rid (8) \| page (u32) \| status (u8) \| part (u8) \| parts (u8) \| bytes | 15 to 1,039 |
+
+    A DPGQ names the head its asker holds (part 17's four fields) and one page below `pages`; another length, or a
+    page at or above `pages`, is dropped and counted. DPGA's status **0**: a part follows (parts 1 to 19, part below
+    parts, 1 to 1,024 bytes, every part but the last exactly 1,024); **1**: not held (no list written here from that
+    same head); **2**: busy (the pace below); with 1 or 2, part and parts are 0 and no byte follows; any other form is
+    dropped and counted. The parts joined, in their order: the page's length (u16) | the page (the ledger's bytes, at
+    most 17,423) | its proof under the head's root (economy-protocol-spec 21.8; 1 to 1,024 bytes; made by the server
+    from the pages it holds, by the header's tree_root).
+  - **The server.** A DPGQ is answered with parts only when this node's look wrote `denied.txt` from that same head's
+    pages (`pages=ok`): what it serves is the bytes that then checked together (held in memory from that check, 30
+    pages at most by 3b.13a's bound; a new head, or a look that is not `ok`, ends them). Its pace: one page a second
+    over every asker, one an asker each 2 s, 1,000 pages an hour (17.4 MB at most, inside DIR-I2's hour); beyond it,
+    status 2. The parts of one page go at once (19 datagrams at most).
+  - **The asker.** With a head held whose pages are not all there (the look's `waiting`), once a second: when no
+    question is open, the first page with no `.pg` file is asked of the first session that carries the directory's
+    datagrams and is not set aside; one question at a time, 10 s for all its parts. An answer is taken only from the
+    session asked, with the question's rid and page. A status 1 or 2, a part of another count of parts or a part
+    twice, a page whose join or check fails, or 10 s with no whole page: the question ends and that session is set
+    aside for 10 minutes. A whole page is checked ALONE by `denied_page_check10` (the head held, its number the one
+    asked, its count, ids that rise, reasons known, the proof under the root) before a byte is written; then `P.proof`
+    and `P.pg` are written (`.tmp` and renamed) where no file of that name is, and the look runs at the next second.
+    The carrier never changes, renames or removes a file; 3b.13c's look, its checks and the writing of `denied.txt` are
+    unchanged.
+  - **What is said.** `dir pay denied carry` (the program's token; only with the option, else `err pay denied carry:
+    not on`): `CARRY asked=A got=G bad=B none=N busy=Y late=L stray=S served=V refused=R busied=Z` then `ok` (the
+    asker: questions sent, pages written, pages or parts refused, answers "not held", answers "busy", questions with no
+    whole page in 10 s, answers of no open question; the server: pages served, questions of a head not held, questions
+    over the pace). At the start: `PAY: --pay-pages-carry: ...`.
+  - **The first copy.** A member holds a list only from files or from another member: the ledger's own door is not
+    built. *For the ledger lane (a note):* the signers' files of 21.7 (kind 5, `denied/<page>`) over HTTPS are the
+    design's carrier and a node has no HTTPS client (the program has one: it may put the files in the folder); an
+    intake question for one page (a PAYQ-like request naming the head and the page, answered with the page and its
+    proof sealed to the asker) would let a node take its first copy from the ledger itself. Neither is built.
+  - **Failure cases.** A liar's page: refused alone by its proof, nothing written, its sender set aside. A server's
+    pages that are not the head's: they cannot be, its list was written from them after the check of all together. A
+    head that changes while a question is open: the question ends at the next second. A wrong page file put by hand:
+    the look says `bad` and the carrier stops asking (the state is no longer `waiting`); nothing removes it (named, as
+    3b.13c). Every session set aside: nothing is asked until one's 10 minutes end. A head of 30 pages: 30 questions,
+    about 30 s when every answer comes at once.
+  - **Invariants.** **WK-I37** a page is written by the carrier only after it checked alone against the head held, its
+    number the one asked, and never over a file that is there. **WK-I38** a node serves only the bytes of a list it
+    wrote `denied.txt` from, for that same head. **WK-I39** without `--pay-pages-carry` 0x7A and 0x7B are unknown and
+    nothing is asked, served or written by it. **WK-I40** a server sends at most one page a second, one an asker each
+    2 s and 1,000 an hour; an asker has one question open at a time.
 
 **(B) `--pay-kinds` (no argument; needs `--pay-signers FILE` that checks, `--dir` and a device key; the keeping
 side needs `--pay-work DIR` on): counts of work that is not chain work, signed by the RECEIVER's device.**
@@ -3454,6 +3585,98 @@ MEASURES and nothing else: sums in memory, behind the same option `--pay-kinds` 
   relay's `to-` sum for its id, the sender's `out` not below it); a head and a member in test_dirnet's frame (the
   head's `ans-in` not above the member's `ans-out`); the relay's speed with the option on against off (8d's
   measure, ten runs: WK-I29 is by reading until then).
+
+**(C) Round 986 (10 Dec 2026; plan 12 Q46 and Q47, decision 297; mt-node v9.8zf; BUILT, NOT RUN but the self check): the
+ties and the asker's counts.** The owner's answers close (A)'s question 1 and (B)'s four: the device signs a statement
+naming its relay key, no card changes and the tie is shown only to the ledger (Q46); for directory work the key of the
+day signs and the device claims it by the same statement; the unit is bytes asked for and served; bytes pushed unasked
+are worth nothing; counted on the asker's side only, so nothing is counted twice; tied to the ledger's day and to the
+directory's link (Q47). Everything here is behind `--pay-kinds` WITH `--pay-work DIR` (the counts need the work folder
+and its intake); OFF by default; a node without both signs, keeps and sends nothing of it (WK-I33).
+- **KEYTIE** (a statement for the ledger alone; 210 bytes; integers little-endian as every economy statement (dn-econ.h's `put`); DOM(s) is
+  economy-protocol-spec 0.3's: the string, then the network's cluster and pool ids):
+
+  | At | Bytes | Field |
+  |---|---|---|
+  | 0 | 5 | `"DNKT1"` |
+  | 5 | 1 | kind: 1 a relay key, 2 a key of the day |
+  | 6 | 32 | the device key (Ed25519) |
+  | 38 | 32 | the tied key: kind 1 the node's link key (X25519; the key its relay door answers 'K' with: link-path-spec 8d, the "relay key" of a card's relay entry); kind 2 the day key (Ed25519, 3a.1) |
+  | 70 | 4 | epoch: the ledger's day (unix seconds / 86,400) the tie is made for |
+  | 74 | 8 | made (unix seconds) |
+  | 82 | 64 | the proof. Kind 1: the intake key it is sealed to (32) \| MAC (32) = BLAKE2b-256 keyed with K over bytes 0 to 113, K = BLAKE2b-256(X25519(the relay key's secret, the intake key) \| DOM("DNILE-KEYTIE-RELAY1")). Kind 2: Ed25519 by the day key over DOM("DNILE-KEYTIE-DAY1") \| bytes 0 to 81 |
+  | 146 | 64 | Ed25519 by the device key over DOM("DNILE-KEYTIE1") \| bytes 0 to 145 |
+
+  *Why a MAC for kind 1:* an X25519 key cannot sign; the MAC proves the relay key's secret to the one holder of the
+  intake's secret (the ledger computes X25519(the intake's secret, the relay key)): no device can claim another's relay
+  key. Other signers cannot check it (as they cannot check what an intake says a sealed entry held: plan 11.3; named).
+  *The ledger's rule (written for the ledger lane, not built here):* a KEYTIE is a statement of its own, told apart by
+  its magic and size; checked in this order: the form; kind 1 or 2; the device key not the tied key; the device key's
+  signature; kind 2 the day key's signature, kind 1 the intake key is this intake's own and the MAC; the epoch within
+  the statements' window. The first KEYTIE registered for a tied key and an epoch wins; another device's for the same
+  key and epoch is refused. A tie holds for its epoch (kind 2: the day key lives one day) and, for kind 1, every later
+  epoch until a newer tie of the same key by the same device (a relay key is the device's link key: it changes only
+  with the device key). The ledger maps a count's worker or receiver key that is no device key through the ties of the
+  count's epoch; a count whose tied key has no tie waits one epoch (a late tie), then is dropped.
+- **When a node sends a KEYTIE** (through the path to the ledger, as a PAYREG: a statement of kind 10 in the node's
+  queue, sealed to the intake): kind 1 once an epoch in which this node passed relayed packets (8d's pairs), sealed to
+  the counts' intake (`wk_intake`, the intake its MAC names); kind 2 once an epoch in which it signed a count with its
+  day key. A BACK that registers it, or a refusal: not sent again that epoch; a failed carriage: tried again a minute
+  later. Counted: `ties-sent`, `ties-taken`, `ties-refused`.
+- **The asker's counts.** A WCOUNT (economy-protocol-spec 17.1; 222 bytes; no ticket, no model, no units, no A, tier 0,
+  m 0) signed by the ASKER, the receiver of the work:
+  - *Kind 2, relay work.* Receiver: this device key. Worker: the relay's key (the relay entry's key, X25519; the ledger
+    maps it by the relay's kind 1 KEYTIE). Amount: the `MTR3D` bytes that came from that relay for this node (round
+    983's `in`, the unit of (A)): every relayed packet was asked for by its registration, none is pushed. A relay
+    whose key is this node's own is not counted.
+  - *Kind 4, directory work.* Receiver: the core's own key: the device key for a member's core, the day key for a
+    head's core that observes under it (3a.1). Worker: the neighbour's directory key (a member's device key; a head's
+    day key: its own kind 2 KEYTIE ties it). Amount: the ASKED bytes the core received from that neighbour (round
+    983's `ans-in`: (B)'s asker's rule). PUSHED bytes count nothing. A neighbour that is this device or another
+    computer of its owner is not counted (as kind 3's WK-I21).
+  - *The channel:* one a (kind, receiver, worker, epoch): 16 random bytes made at its first byte; the epoch is the pay
+    clock's day (the ledger's day). The directory's link: a kind 4 channel holds the bytes of one pair of keys over
+    every swarm they share that day.
+  - *The clock:* a count is signed when the bytes not yet signed reach 16 MiB, or when there are some and the last
+    count of the channel is 60 s old (kind 2) or 600 s old (kind 4) (economy-protocol-spec 17.1's carriers' clocks; a
+    new channel waits its first period); at the first look after its epoch ended a channel is signed once more with
+    flag 1 (final), then forgotten. The sums are read once a second: kind 2 from each relay entry's `in` (summed by
+    relay key), kind 4 from each core's sums (round 983's), each taken as the growth since the last read (a sum that
+    went down, a relay entry or a core made again, is taken from zero: what grew in the second before it was made
+    again is lost, never counted twice).
+  - *Kept:* `counts\EPOCH\CHANNEL.wc` in the work folder, the kept count's file form of block-layer-spec 8l.7 (the
+    entry sealed to this computer's intake, with no ticket), written again over itself by each newer count of the
+    channel; 3b.13's look reads it again when it changes and carries it in a bundle after the epoch ended, as any
+    kept count. NOTHING is sent to the worker and the worker counts nothing ("counted on the asker's side only").
+    *For the ledger lane (not built here):* a bundle may carry a count whose receiver is the bundle's own computer (or
+    a key that computer tied); the worker is paid from the pool (21.2) through its key or its tie; the count's bound
+    is the pool's caps (per device, per day: decision 296's cap), since no worker checks it. Named: an asker could
+    sign for bytes it never received; the caps bound the loss, as for kind 3's named limit (1).
+  - *A key it cannot sign with:* a core of a day key that is no longer this node's (the day turned): its last bytes
+    are not signed (`no-key`); the final count of that channel is not made (named: up to 600 s of a head's asked bytes
+    at the day's turn).
+  - *Bounds:* 1,024 channels (beyond: the bytes not put, `full`); 1,024 sums read (kind 4's by core and neighbour).
+- **What is said.** `dir pay kinds asked` (the program's token; `err pay kinds: not on` without `--pay-kinds`; `err
+  pay kinds: no work folder` without `--pay-work`): `KASKED relay-channels=N relay-bytes=N directory-channels=N
+  directory-bytes=N signed=N kept=N unsigned=N full=N no-key=N ties-sent=N ties-taken=N ties-refused=N` then `ok`
+  (bytes: the channels' amounts held, signed or not; unsigned: those not yet signed). No key, no address.
+- **Invariants.** **WK-I33** without `--pay-kinds` and `--pay-work` together no count of kind 2 or 4 is signed or kept
+  and no KEYTIE is made (WK-I32 holds there as before). **WK-I34** a count of kind 2 or 4 never holds a pushed byte
+  and is signed by its asker alone; nothing is sent to its worker. **WK-I35** a channel's amount never goes down and
+  never counts one received byte twice (the growth rule). **WK-I36** a KEYTIE names only a key whose secret this node
+  holds (its link key, its day key), and is shown only to the ledger (sealed to its intake).
+- **Failure cases.** No intake known (`wk_intake` empty): nothing is sealed, the count is signed and not kept (said by
+  `kept=` below `signed=`). A file that cannot be written: the same. A node stopped: its sums start at zero at the
+  next start and new channels are made (the old channels' last kept counts stand). A relay with no key (`MTR1`, the
+  lab's): not counted. The day key not yet made: a head's core observes under the device key (3a.1) and its counts
+  are signed by it.
+- **Tests (written, not run but the self checks).** The selftest's M986 (its pay part): KEYTIE of both kinds made
+  and checked byte for byte at the places of the table, each signature and the MAC changed by one bit refused, a MAC
+  checked with the intake's secret against the relay key's public half, a tie of a key to itself refused; the clock's
+  rule; the growth rule; the line with the option off. OWED: two homes through an emulated relay with both options
+  (the receiver's kept kind 2 count equal to its `in`, the relay's KEYTIE sent once); a head and a member in
+  test_dirnet's frame (the head's kept kind 4 count signed by its day key, its day key's KEYTIE); the ledger's side
+  (the ledger lane's round: KEYTIE's checks, the carrier, the pool's pay by tie).
 
 ## 4. Cards
 - **The fields:**
@@ -4316,6 +4539,24 @@ Lifeguard (Dadgar et al. 2018) runs over them with one change home routers force
     script takes the build line now: `MTL_MAC_POWER=1 bash build-node-mac.sh` compiles `-DMTL_MAC_POWER` with the two
     frameworks; without it the build is unchanged. On the Mac, as on Linux, the node watches only under
     `--suspend-notice`. Still code no compiler has read (the Mac's); the Linux half is in the round's WSL compile.
+    *(round 986, 10 Dec 2026; plan 12 Q23, decision 293; mt-node v9.8zf; BUILT, NOT RUN but the self check.)* **Linux:
+    on by default where gdbus is.** A node with the directory on Linux watches the notice WITHOUT `--suspend-notice`
+    when `gdbus` is found at the start: the first folder of PATH, in its order, that holds a regular file `gdbus` this
+    user may run (a folder that is empty or not absolute is skipped: the current folder is never searched; a path that
+    holds a single quote is skipped); the child is started by that full path. When none is found nothing is watched
+    and NOTHING is said (no error, no line: a system without gdbus is not at fault, and a sleep is then a crash and a
+    wake, as before). `--suspend-notice` stays: given, the node says the old line "cannot be had on this system" when
+    gdbus is not found. **`--no-suspend-notice`** (new, off by default) turns the watch off on every system, Windows'
+    too; without it Windows and macOS do exactly as before (Windows always with the directory; macOS only with
+    `--suspend-notice` in a build with MTL_MAC_POWER). The rule is one pure function of five facts (the system, the
+    directory on, the two options, gdbus found): the selftest's M986 holds its table. *Failure cases added:* gdbus found
+    but no system bus (a container, WSL without systemd): the child exits at once, its error thrown away, nothing is
+    said, no notice ever comes (named: the line "is watched" was said at the start and stays untrue); a `gdbus` that is
+    another program: only lines holding both `PrepareForSleep` and `true` are read. **DIR-I157** on Linux a node with
+    the directory and without `--no-suspend-notice` watches the notice exactly when gdbus is found, and says nothing of
+    its absence unless `--suspend-notice` was given. Owed: N3s on a Linux computer with systemd and a real sleep
+    (`systemctl suspend`), once without `--suspend-notice`; the start in WSL with no system bus (silent, no child left
+    after the node's end); a PATH without gdbus (no line).
   - *Failure cases.*
 
     | case | what happens |
@@ -8994,6 +9235,106 @@ unchanged but for what follows. This section fixes what a build needs to the byt
   set ordered by the key (behind ViewConf's NEW `two_halves`, false by default: with it off the ranked set of today,
   checked by a digest as RB's (J)); (4) the kept view across the hour; (5) WATCH at a source and the UPDATEs it draws;
   (6) MPONG's busy byte and the 24 contacts; (7) the selftest HN and dir-emu's HN1-HN4; (8) swarmsim's piece 10.
+
+#### 5c.23 as built (round 986c, 10 Dec 2026; mt-node v9.8zh, dir-emu v50k, swarmsim piece 10; plan 12; written before its code; every rule OFF by default)
+- **The switch.** ViewConf's NEW `two_halves` (false). mt-node's NEW `--dir-two-halves` (every core of the node; off by
+  default), dir-emu's NEW `--two-halves 1`, swarmsim's NEW `--view 5c11` (9a.15's piece 10). **With it off** nothing of
+  this section runs: the new frames are not view frames (they fall to the core's default drop, before its frame time is
+  set, exactly as v9.8zg), no NEARQ, NEARA or WATCH is sent, an MPONG is 8 bytes, view() is v9.8zg's code, and the head's
+  whole record in the selftest RB (J)'s scenario hashes to RBJ_V49A (DIR-I158). Build step (1) was already in the tree
+  (10.14: the step times' file, mt-node v9.6u's reader, mt-block v2.181's writer) and the order key (3) is P's order since
+  round 438: this round adds who is in the view, not a new order of the cards file (mt-node writes the view's cards as a
+  set; mt-block ranks by its own measures).
+- **MPONG's busy byte, mended against the table above.** A node before this compares an MPONG's whole body with the 8-byte
+  nonce, so a 9-byte MPONG is no answer there. Built: **busy 0 is sent as today's 8 bytes** (every node reads it); **busy
+  1 as nonce | 0x01** (9 bytes). A head with the switch takes both; a head without it reads a busy answer as a lost MPING,
+  which ranks the key last as busy does. A member with the switch answers busy when 24 measuring contacts are held and the
+  asker is not one: a measuring contact is a key whose MPING came in the last 15 s (DIR-I159). The 4 MPINGs a key a
+  second of 5c stay. A head reading busy 1 ends that measure at once: the key is ranked as unmeasured (last) until its
+  next re-measure (meas_again_s), and the key counts as heard (5c.15's rules see an answer).
+- **The member's near list (view::Near, one a member core; rule (6), DIR-I147).** States: a measure table (key: its
+  one-way trip, when measured, running or not, its nonce), the list (at most 16 keys), the named keys waiting for their
+  card (key: who named it, when; at most 64), the exchange's clock. Its sample: each 10 s the host gives the union over
+  the three hour-salts of the TOP its own store gives its own key (5c.9's P; its own key out). Measures: 4 MPINGs as a
+  head's, the first opening the contact; at most 16 new measures a 10 minutes over the sample and the named; a key again
+  after 30 minutes; a key the host holds DEAD or LEFT (held_gone) leaves the table at once. The list: the measured keys
+  (trip below 1e8) measured within 30 minutes whose card is held fresh, nearest first by its own trip, 2 a network, 1
+  young key a network, 16 at most. The exchange: 60 s after the core's start and every 600 s, NEARQ (n 16) to 4 of its 8
+  nearest, from 4 networks when 4 are among them, drawn at random; their NEARAs' keys GRAFTed from the answerer when
+  their card is not held (5b), then measured once held (10 s to come, else forgotten); a NEARA from a key it did not ask
+  in the last 10 s is dropped and counted. Answering: a NEARQ is answered from the list as it stands (no measure for an
+  ask): the first n keys' ids (key | the held card's sequence); at most 2 answers a second over every asker (beyond:
+  NEARA n 0, busy); a member with no list answers n 0. A malformed NEARQ (n 0, n over 16, a length not 2) is dropped,
+  counted, never answered.
+- **The head's walk (rules (2), (3); DIR-I146, DIR-I161).** States: the walk's clock (its first 120 s after the head's
+  first finished measure of the block, then every 1,800 s), its round (0 idle, 1, 2), the round's asked keys (key: when
+  sent), the answerers asked in the last 1,800 s, the strikes (key: their times, an hour kept), the named table (key:
+  its answerer, when named, its round), the round's named count. A round: the 8 nearest of the view now by its own
+  trip (measured, not unmeasured), less the keys asked in the last 30 minutes and the keys with 3 strikes in the last
+  hour; 4 drawn at random, one a network first while 4 networks are among them, then the rest; NEARQ n 16 to each. An
+  answerer silent 2 s, or answering n 0, is replaced once by the next of the 8 not yet asked. A NEARA from a key not
+  asked in this round, a second NEARA of one answerer, or a malformed one (a length not 1 + 40 n, n over 16) is dropped
+  and counted. Each id named: the head's own key and a key it holds DEAD or LEFT left out (the second a strike to the
+  answerer); the rest enter the named table up to 16 new keys a round (the rest of a NEARA dropped, counted); a key not
+  held at that sequence is GRAFTed from the answerer. The measure takes named keys whose card is held beside P's (the same
+  caps: 16 at once, 4 new a second). A named key leaves the table, with a strike to its answerer, when its card is not
+  held 10 s after it was named, when it is DEAD or LEFT, or when its first measure answered nothing; a named key whose
+  measure answered stays a candidate of B while it is re-measured and its card is fresh, and leaves 3,600 s after it was
+  last named while it is not in the view. Round 2 starts at once from the new 8 nearest when every named key of round 1
+  is measured or out, or 30 s after round 1's start. Three strikes within an hour: that key is not asked for an hour.
+- **The view in two halves (rule (1)).** With n the block's view (32; the core's cap when smaller), a = n / 2 (rounded
+  down) and b = n - a: A's candidates are P and the kept keys (below) whose card is held fresh and that are not held DEAD
+  or LEFT; B's are the named keys measured (a trip below 1e8), their card fresh, not in A's candidates, not unheard
+  (5c.15). Each side is sorted by the order key of 10.14 (the step time's median over A and B together), then the weight,
+  then XOR, then the key, as today. DIR-I30's caps (2 a network, 1 young key a network) are counted over the whole view.
+  Taken in three passes: A's best up to a, then B's best up to b, then A's next until n (A takes what B leaves: never a
+  hole). The view's order out: the union sorted by the same key. So B holds at most b <= half the view, and a named key
+  enters only measured by the head itself (DIR-I146).
+- **The kept view (rule (4), DIR-I160).** At the first tick of a new hour (the host's unix clock) every key of the view
+  then is kept (key: since when, lost re-measures 0), and is measured as P's keys are. A kept key leaves at DEAD or LEFT
+  (held_gone), at its second measure in a row that answered nothing, 43,200 s after it was kept, or when its card is no
+  longer held fresh (named: a kept key's newer card comes only by the ways that exist, a TOP or a NEARA naming it; the
+  re-measure's F_CARD of the draft is not built, so a kept key with neither leaves at its card's end). The store's prune
+  keeps the named and the kept keys' cards.
+- **WATCH (rule (5), DIR-I148).** The head: the watched set is B's keys in the view and the kept keys, at most 48 (B
+  first, in the view's order). Sent to 2 of its three sources (answered once, of two networks when two are among them)
+  when the set differs from the one that source last took, at most once a minute a source (the head waits 65 s, so a
+  source's 60 s never drops a first frame that came late): part 0 with the first 24,
+  part 1 with the rest (none when 24 or fewer); an empty set is sent as part 0 n 0 (it clears). The source (a member
+  core's Serve): a WATCH from a key that is not its observer is dropped and counted; part 0 within 60 s of the last
+  part 0 of that observer is dropped and counted; part 0 replaces the set; part 1 adds only within 5 s of a part 0 and up
+  to 48 (beyond: dropped, counted); a malformed WATCH (part over 1, n over 24, a length not 2 + 32 n) is dropped and
+  counted. Its events: an UPDATE (5a's SUSPECT, DEAD, LEAVE, a refuting ALIVE) of a watched key goes to that observer as
+  for the keys of its TOPs (event_out, event_to); never a GOSSIP of a watched key (the cards go to the keys of its TOPs
+  only). The watched set ends with the observer (UNOBSERVE, its 150 s).
+- **Failure cases (as built).** NEARQ, NEARA or WATCH at a node with the switch off: dropped as an unknown frame
+  (v9.8zg). A head whose block has no measured view key: no walk until it has one. Every candidate of the 8 struck or
+  asked: the round ends with nothing asked; the next walk in 30 minutes. A liar answerer naming 16 colluders of one
+  network: the head's own measures order them; at most 2 of that network enter the whole view (DIR-I30 over A and B).
+  An answerer naming keys with no card it gives: GRAFT fails, 10 s, a strike each. An answerer naming DEAD keys: a strike
+  each at once. Busy everywhere: B empty, A takes the whole view (today's view). A member that lies in its NEARA order:
+  nothing a NEARA says orders anything (DIR-I71). A source that ignores WATCH (an older node): the watched keys' events
+  come by the other watching source or not at all; their re-measure fails within meas_again_s and they leave (kept: two
+  lost re-measures; named: not answering). A head at 512 cards: the store's prune holds P, the sources, the draws, the
+  named and the kept (named: no separate bound over the named beyond 64 a block).
+- **Invariants.** DIR-I146 to DIR-I148 as above (built). **DIR-I158** with `two_halves` off a node sends, writes and
+  decides as v9.8zg: no 0x3B-0x3D frame sent or read, MPONG 8 bytes, RB (J)'s record RBJ_V49A. **DIR-I159** an MPONG is
+  9 bytes only when busy; busy only to a key beyond 24 measuring contacts of the last 15 s. **DIR-I160** a kept key leaves
+  at DEAD or LEFT, two lost re-measures in a row, 12 hours, or its card's end. **DIR-I161** a NEARA is read only from a
+  key asked in the round, once; three strikes within an hour keep a key unasked for an hour.
+- **Tests.** The selftest HN (mt-view.h; mt-node's line M986c, dir-emu's --dir-selftest line HN): (A) off: RB (J)'s
+  record equals RBJ_V49A, and a head with two_halves on gives another (the test can fail); (B) Near's NEARA from its list:
+  only keys measured within 30 minutes, 16 at most, 2 a network, 1 young a network; the third NEARQ in a second answered
+  n 0; malformed NEARQs dropped unanswered; (C) the walk: 4 NEARQs to 4 networks of the 8 nearest at 120 s after the
+  first measures; a NEARA from a key not asked dropped; named keys measured, B filled; a liar naming 16 keys of one
+  network: at most 2 of it in the view; B at most half; (D) strikes: a key naming DEAD keys three times is not asked
+  again within the hour; (E) WATCH at a source: a stranger's dropped, 48 kept and the 49th refused, a second part 0 within
+  60 s dropped, a watched key's event goes to that observer; (F) MPONG busy: the 25th contact answered busy (9 bytes),
+  the others 8 bytes; a head reads 9 bytes busy as last; (G) the kept view: kept at the hour, out after two lost
+  re-measures and after 12 hours. dir-emu's HN1 to HN4 (written, not run): HN1 a walk (4 answerers, 2 rounds, B from
+  measured keys only), HN2 a liar answerer naming 16 colluders of one network (at most 2 enter the view), HN3 a watched
+  key's LEAVE (`.gone` within 2 s), HN4 busy (a third NEARQ in a second answered n 0). swarmsim's piece 10 (9a.15): SS7 at
+  seeds 1-3 with 1,000 heads, `--near-liar N`, 3,000 and 10,000 heads for the hot spots, and its selfcheck SC32.
 
 ## 7. Correlated failures (H3)
 *(Rewritten by 03.8, 18 Nov; D-R6 without trusting the card.)* The failure domain is the head's own observation: the

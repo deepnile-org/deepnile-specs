@@ -362,6 +362,11 @@ Every edge is a log line, as before.
 - **Without the define** (every build script today: build-msvc.ps1, the Linux and Mac lines) the file adds two pure
   functions and a constant and no read changes: the binary's behaviour is v9.8y's, the 24 stay "read without
   MTL_TEST" in the list, and lint_switches.py's verdict is unchanged.
+- **Round 986 (10 Dec 2026; plan 12 Q34, decision 295): the release's build gives it.** tools\mt-link\build-msvc.ps1
+  gains `-Release`, which gives `/DMTL_GATE_TEST_SWITCHES`; `-ReleaseKeys` (the release's line) gives it too; and
+  tools\release\repro-check.ps1 `-Release` builds its two mt-node copies with it. Every lab build (no `-Release`, no
+  `-ReleaseKeys`) is unchanged, so the test frames need no MTL_TEST of their own and lint_switches.py's rule stands.
+  The gated build's own selftest ran (round 986); its whole emulation list is the end's (tests owed).
 - **Turning it on is a decision with a whole list run behind it** (section I of the open items, 34). Then: (1) the
   build line gains `/DMTL_GATE_TEST_SWITCHES` (`-D` on Linux and the Mac); (2) the 24 lines of the list lose "read
   without MTL_TEST" and lint_switches.py's rule for the gate reads the define (today it looks for the gate's words on
