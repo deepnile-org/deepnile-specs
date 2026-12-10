@@ -1486,7 +1486,7 @@ any state --a failure--> ev end with its code --> CLOSED
       the head never cuts its own slices (chain-spec 26.7 is `mt-block head`'s). Refused (nothing changes, HS-I11): `bad_field`
       `members` (a wrong shape, a block over 16; `[]` or an empty block without `choose`), `bad_field` `choose` (not a boolean),
       `not_built` `choose` while the head has no MT_BLOCK_CARDS (a profile before round 450: the refusal every head gave before it),
-      `not_built` `reach` for `network` (stage B: a stranger is never joined). At the start, one `end` failed `start`: `choose` with
+      `not_built` `reach` for `network` (stage B: a stranger is never joined). (Round 990: taken behind the lab switch MT_BLOCK_REACH_NETWORK=1, off: 8q "Round 990" (1).) At the start, one `end` failed `start`: `choose` with
       MT_BLOCK_CANDIDATES or MT_BLOCK_PROBE (the lab's lists, whose addresses no card proves: HS-I23).
       - *Who asks the node for the cards (decided, delegated): the engine alone.* The head sends no `dir want` and no `dir drop`
         (directory-spec 10.3); the engine does, on its own control connection. Why: (1) the node's wants are one set (at most 16, 32
@@ -2878,6 +2878,8 @@ any state --a failure--> ev end with its code --> CLOSED
 - **The card:** the discrete adapter (DXGI: the adapter with the most dedicated memory, not a software one), named by its
   LUID; its total is DXGI's DedicatedVideoMemory. **The whole card's use:** Windows' counter `\GPU Adapter Memory(luid_
   <high>_<low>_phys_*)\Dedicated Usage` (PDH, English names, no admin), never read more often than every 500 ms (its lag).
+  **(round 987)** The card a member's model goes to on a device with two cards: `MT_BLOCK_PLANNED_CARD`, off by
+  default (open item A.20, decision 302): 8q "Round 987: plan 12's answers in mt-block" (5).
 - **The register:** every mt-block process that puts something on the card writes its share in a section named by the
   card (Windows: a named file mapping `Local\DeepNile.card.<LUID hex>` under a named mutex of the same name with
   `.lock`): 16 entries {pid, role (1 head, 2 member, 3 writer), MB, heartbeat (unix ms), waiting}; a process beats every
@@ -4082,7 +4084,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   stays"** (an EXEV of two conversations' votes): the node's file reads only a record that opens `DNEX4` under form 0,
   so either the wrapper gains a form or a second magic (the node lane's and the ledger's to take, with the ledger's
   reader of kind 9), or a DNEX3 is carried as two DNEX4s that name each other (a field no DNEX4 has).
-  Nothing of either is built. **Stopped here for the code.**
+  Nothing of either is built. **Stopped here for the code.** **(round 987) Decided: DNEX4, one form (plan 12 Q51,
+  decision 298):** built as 8q "Round 987: plan 12's answers in mt-block" (3) says; the reading's kept parts still wait.
 - **Named shortcuts and limits.** (a) The networks' sources: the lab's file and the head's own dial; the directory's
   cards (source 2) are read by no build, and a head behind its own node's link sees a loopback address unless the node
   wrote a route, so outside the lab most networks are "not known" until source 2 or the node's word is taken. (b) The
@@ -6748,6 +6751,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   switch, without the owner's word: the take alone keeps every invariant of 3.5 (no device ever holds both, none sees
   the two alternate, the decoy's label carried by nothing again) and leaves his choices exactly those of a head with no
   decoy; its price is decoys closed more often (SX27's cell counts it). **For the owner:** whether the skip is wanted.
+  **(round 987) Decided, both in order (plan 12 Q49, decision 298), and built behind the same switch:** "Round 987:
+  plan 12's answers in mt-block" (2); XS-I6 below is replaced there.
   (7) **Failure cases.** The switch on and no candidate beyond his given members: every decoy PENDING again (4). A
   candidate on the same /16 as a stranger of his with no tag (the lab on one computer): refused by its network; the lab's
   candidates carry `@tags`. The open's marks are read at each greeting and never written after the open. A decoy's member
@@ -6936,6 +6941,8 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   `decoys/`, nothing inside touched or read again. **30 days is THE LAB'S SHORTCUT, named:** a number chosen here (more
   than a decoy's 7 days and than the ledger's late epochs); how long a decoy's files are kept, and when the OLD folder
   itself may be emptied, are the owner's (design 3.8's rights of the evidence folder) and no code empties it.
+  **(round 987) Decided (plan 12 Q53, decision 298): 30 days confirmed, and decoys-old's entries removed after 180 days:**
+  "Round 987: plan 12's answers in mt-block" (4).
   (2) **Who does it and when.** The resume's helper thread (the outcome's resume states (4)): in its one scan it notes
   the folders that are due, and after the last unfinished outcome was taken up it moves them, one rename each, stopping
   between two when the process ends. His thread starts that thread at his first pause and goes on (OUT-I5): no rename,
@@ -7054,6 +7061,182 @@ What the node (or the engine) writes for mt-block, and what mt-block writes for 
   bytes 16 to 23 are under T_idle and whose bytes 0 to 7 are not: a record of result 2, draw-verify says idle), SX50b
   (both under: result 1, no idle exam), SX50c (no idle candidate: PENDING again, counted), SX50d (the examinee busy at
   the join: no fault), SX50e (a verifier of before: exit 4), SX50f (his op during an idle exam: SX11's rows).
+  **(round 987, plan 12 Q1, decision 290)** (3)'s choice gains its order: see "Round 987: plan 12's answers in
+  mt-block" (1) below.
+- **Round 987: plan 12's answers in mt-block (10 Dec 2026; decisions 290, 298, 302; mt-block v2.247; BUILT, NOT RUN;
+  each part off by default).** Written before the code; v2.247 with every switch unset is v2.246 in every session.
+  (1) **Q1, the idle exam's examinee (decision 290; G.30).** The owner kept the stricter confirmation (a device never
+  examined keeps its earnings unconfirmed) and added: the drawer gives a never-examined EARNING device the first idle
+  draws, so "no exam was drawn" cannot last. In (3) above, the one member is chosen thus: **eligible** are the block's
+  candidates whose card says idle ((4)) and that this head has not examined in the last hour (a time ahead of the
+  clock: not eligible); of the eligible, those that are **earning** (they serve strangers' counted work: a stranger-
+  class candidate of a head with the economy on) AND **never examined** form the first group, and the head's own random
+  picks within the first group when it is not empty, else within all the eligible; none eligible: (7)'s PENDING again.
+  `mtproj::idle_pick` (mt-proj.h, pure). **Named:** "never examined" is the caller's word; the only one a head has
+  today is its own (no exam of that key in its trust file or in this process); the network's word (the ledger's count
+  of passed exams by device, economy-protocol-spec 18.3) replaces it when the ledger publishes it (the ledger lane's).
+  The idle exam itself still has no code: (9)'s four points stand and IDLE-I6 keeps it unreachable (p_idle and
+  IDLE_EXAM_CAP are null in the rules), so nothing new runs; the selftest alone calls `idle_pick`. **IDLE-I7:** of the
+  eligible, a never-examined earning device is chosen whenever one is eligible; the head's random never reaches past
+  the first group while it holds one. Cases for the idle exam's build: SX50g (two idle candidates, one never examined
+  and earning: it is the examinee at every seed), SX50h (none of the first group: any eligible, the hour's bar kept).
+  (2) **Q49, HS3.4c's skip (decision 298; G.36 (ag)): both in order.** Behind the existing lab switch
+  `MT_BLOCK_EXAM_CHOOSE=1`, and only while the person's conversation is live (number 0): every chooser of his that
+  picks among candidates **ranks a device a decoy holds after every other candidate that passes the chooser's own
+  rules**: `join_best` (its tier order too), `start_pick`, the paused block's last resort, the step's pool (sorted,
+  then the held ones moved after the rest, each part in its order; the tier's order the same way), I21's checker and
+  T2's second checker (drawn at random: the held ones dropped from the draw only when one that is not held stays).
+  "Held" is round 978's take rule asked as a question (`xs_last`): a live session of a conversation above 0 names that
+  address or its key, or is a stranger's on its network. When the held device is the only one that passes, it is
+  chosen, and the `add` of round 978 (5) closes that decoy in the same call: **a person never waits** for an exam.
+  Not ranked, named: the test's forced joins (MT_BLOCK_JOIN), a region step's card holders joined to be measured
+  (chain-spec 19.3b: named keys), a dispute's third (ring's third list); each still takes the device at once by (5).
+  **XS-I6 is replaced:** with the switch on, his choosers read X_decoy to rank, and only to rank. **XS-I7 (round
+  987):** with the switch on and his conversation live, a chooser takes a held device only when no candidate that is
+  not held passes its rules. **XS-I8:** the rank removes no candidate: every chooser finds a member exactly when it
+  found one before (the person's wait and refusals cannot grow; his chain may be other than with no decoy, which is
+  the price the owner chose). **Why behind the switch:** which member serves him can differ from a head with no
+  decoy, and a member's kind can change the numbers: plan 12's rule (4). Cases (written, not run): SX14e (SX14a's
+  decoy holding one of two free candidates of block 1, his replacement asked: he joins the other, no "closed for the
+  host" line), SX14f (the held one the only candidate: joined at once and the decoy closed, as SX14c), SX14g (the
+  switch unset: SX14d's events).
+  (3) **Q51, a served exam's evidence: DNEX4, one form (decision 298; G.36 (af), 8l.14).** No DNEX3 is ever written.
+  The record of a served conversation's exam is a DNEX4 of the DECIDING reading's ONE conversation (design 3.8: only
+  the last reading's outcome is evidence): its messages, its failed message, its votes with their voters' own
+  signatures, its rows file's hash, as that reading keeps them; each key's network by EVF-I5's rule; sealed under
+  `rules.txt`'s two names (`mtev::ev4_served`, mt-ev.h); written by 8l.14's writer as it is (`evf_write`, through
+  `evf_served`). **Where:** at the outcome's RECORDED state, when its outcome part holds a FAIL. **What is still
+  missing, named:** the reading's kept parts (HS3.5c's, the second reading; HS3.5d's, the third): not built, so every
+  such call has none and the outcome says one line, `OUTCOME EVIDENCE: no DNEX4 for this device's node: no reading's
+  kept parts (...)` (with MT_BLOCK_EXAM_OUTCOME=1 and a FAIL only). Failure cases are 8l.14's, plus: a reading with no
+  failed message among its messages, no vote, a vote of a wrong size, the accuser as its own examinee, a part of a wrong
+  size: not written, said. **EVF-I7:** a served exam's evidence record holds one conversation's votes, never two.
+  (4) **Q53, decoys-old emptied after 180 days (decision 298; G.36 (ag)).** "A DONE outcome's folder" (1)'s "no code
+  empties it" is replaced: on the same helper thread, in each pass, BEFORE that pass's moves, every entry of
+  `decoys-old/` that is a plain folder (never a link or a junction), whose own `outcome.keep` reads, names its folder's
+  id, says DONE and was written **180 days** ago or more by the time in the file, is **removed** with all it holds
+  (the program's own data on the member's device; the privacy notice says so: the program lane's text). An entry with
+  no state file that reads, another id, a state other than DONE, or a time ahead of the clock: left and counted. At
+  most 4,096 entries a pass. **This is a member's own data, not the lab's:** the lab's rule "move, never delete" is for
+  the lab's own folder and is kept (the selftest works in the system's temp directory alone). **OUT-I14 (round 987):** only a
+  `decoys-old` entry whose own state file says DONE for 180 days is removed; nothing in `decoys/` is ever removed;
+  with MT_BLOCK_EXAM_OUTCOME unset nothing is removed. The process's end line now reads `EXAM OUTCOME old folders: M
+  moved to decoys-old (DONE for 30 days or more), N due and not moved; R removed from decoys-old (DONE for 180 days or
+  more), U left there unread`. Case (written, not run): SX19l (SX19j's moved folder, its time set 181 days back: gone
+  at the next process, a 179-day one kept, a folder with no state file left).
+  (5) **Part 2 Q-A, the engine's planned card (decision 302; A.20).** NEW variable `MT_BLOCK_PLANNED_CARD=<PCI bus
+  id>` (`0000:01:00.0`, or `01:00.0` for domain 0; any case), **unset by default; no row of the release profile until
+  its trial**. The engine plans for one card (program-spec 143.12: the most memory of its own, the first of equals);
+  the two programs list cards from different lists (DXGI or sysfs against ggml's backends), so the bus id is the key
+  both can read (ggml's `device_id`). With it given and **two cards or more** in the process: the GPU device whose bus
+  id is the one given is the model's only device (`llama_model_params.devices`) in every load of the process (the
+  member's and head's model, the own run's dry loads, the head's writer), and the card the process reads and names (its
+  free memory for the fit, `card_free_mb`, the keep-warm helper, the kind's device text) is that one. **Not bound, one
+  line each, the process as before:** unset (said only when two cards or more are seen: "not bound to the engine's
+  planned card"); one card or none ("nothing to bind"); an RPC device; CPU ONLY; no card or more than one with that id.
+  The engine's handing of the bus id (and its reading of it) is the engine lane's; the card registry's own adapter
+  (8c: DXGI's adapter with the most dedicated memory, the engine's rule on Windows) is unchanged. **No two-card device
+  is in the lab: it stays off and says so until one is tried** (part 2's comparison: the texts with it off and on).
+  `card_pick` (pure). **CARD-I1:** with it unset no load is given a device list and no card is chosen otherwise than
+  before. Case (owed, needs hardware): PCARD1 (a two-card laptop, the engine's planned card given: the member's CARD line
+  names it, its steps run there, the comparison set's texts with it off and on).
+- **Round 989: plan 12 step 3's items in mt-block, where each stands (10 Dec 2026; mt-block v2.248 builds part 2's switches
+  only: chain-spec 27.10 (4), 27.11, 8r (14)).** **HS3.4d:** not buildable in this lane: head-serve's reach takes no stranger
+  (7z), so no class vector with a stranger block exists to count or draw (design 3.5); it comes with stage B's strangers
+  (the directory's and the node's lanes first); its resume half (RESUME_PREP, RESUMING) is a round of its own after the
+  vectors. **HS3.3e5:** waits for HS3.4d's vector (round 978). **HS3.5c, the second reading:** a new kind of conversation in
+  head-serve (one block, a reader off X_host and the decoy's members' networks, the recorded steps at the recorded pace,
+  its own checker, the mark M_READING) and the decoy's record of each stranger block's input rows as sent (design 3.8,
+  about 5 MB a block on disk): a round of its own, its spec first; with no stranger block in any decoy there is nothing for
+  it to read yet. So round 987's DNEX4 for a served exam (its (3)) still has no reading's kept parts and writes nothing.
+  **chain-spec 27.11's stage 4** (the summary before a cut): not built: a hidden answer inside head-serve's turn on the
+  person's own sessions, a NEW event `summary` and a NEW resume entry `summary` (the program's closed lists first: the
+  program lane adds both before code that sends them is committed) and its switch (proposed MT_BLOCK_SUMMARY, off; no profile
+  row until LN-M4); a round of its own. **Q1's idle exam:** its examinee rule alone is built (round 987, mtproj::idle_pick);
+  the draw itself (p_idle, IDLE_EXAM_CAP, its stranger session) has no code (IDLE-I6).
+- **Round 990: plan 12 step 3 built in mt-block (10 Dec 2026; mt-block v2.249; each part behind a NEW switch that is off; with
+  every new switch unset v2.249 is v2.248 in a session; BUILT, NOT RUN).** Specified here before its code.
+  (1) **Stage B in head-serve: strangers by reach (program-spec 9.1's `network`; 7z's `not_built` `reach`).** NEW lab switch
+  `MT_BLOCK_REACH_NETWORK=1` (read once a process at head-serve's start; any other value or unset: off; **no row of the
+  release profile: decision 224's "nothing launches outside the lab before the exams are built" holds, and the price, the
+  quote and the queue are the program's and the economy's, program-spec 9.7, open item G.30 (c)**). *Off:* the open's
+  `"reach":"network"` is refused `not_built` `reach` as before. *On:* it is taken. **The classes:** a card's key is 1 this
+  device's, 2 own (its route's OWN), 3 a friend's (MT_BLOCK_FRIENDS), and **4 a stranger's** (any other key of a node; under
+  `mine` and `friends` such a card stays class 0, "not within the reach", as before). `reach_takes("network", c)` is true for
+  1 to 4. A given member (the engine's entry) is a stranger when it is marked neither `own` nor `friend` (7z's rule, the lab's
+  already). **The order (program-spec 9.1: "those first, the public network for what is missing"):** every chooser that joins a
+  member of the person's conversation (start_pick at the start, join_best's replacement, the pause's last resort) ranks a
+  stranger after every own or friend's candidate that passes its own rules: a rank, never a removal (`xs_rank` + 2; round
+  987's decoy rank keeps its place inside each group: an own device a decoy holds comes before a free stranger, a stranger a
+  decoy holds last). The rank is applied in the person's conversation only (co_live 0; a decoy's chooser has its own rule,
+  (2) below) and only with the reach `network`. **A friend who leaves the friends file** is a stranger then, still within
+  `network`: his session stays (no REACH release; 7z's HS-I25 release is `friends`'s). **The pay:** a stranger's session is
+  counted by 8l's work count as built (MT_BLOCK_ECONOMY; the member serves uncounted and says so when the head shows none:
+  8l), nothing new; the credits the person pays are the program's. **The log:** `SERVE: choose: ... within the reach network
+  (... every stranger's card, ranked after the owner's and friends' devices: stage B, MT_BLOCK_REACH_NETWORK=1)`. Messages: none
+  new (the HELLO, the join, the work count as built). **Failure cases:** the switch off and `network` asked: refused as
+  before; no card of any class for a block: 19.3c's wait and `end` failed `no_chain` as today; a stranger refusing (NO_ROOM,
+  BUSY): the next, as any candidate; a stranger that leaves: replaced as any member (no reach release). **NET-I1:** with the
+  switch off no open with `network` is taken and no class 4 exists. **NET-I2:** in the person's conversation a stranger is
+  never joined while an own or friend's candidate passes the same chooser's rules at that moment. **NET-I3:** the reach
+  `network` never releases a member for its class. Cases (written, not run): HS40 (the switch on, two cards of block 1, an own
+  one and a stranger's, `choose` true: the own one joined, its kill: the stranger joined as its replacement, the `chain` event's
+  members 1), HS40b (the switch off: `refused not_built reach`), HS40c (a friend's key taken out of MT_BLOCK_FRIENDS under
+  `network`: no REACH line, his session goes on).
+  (2) **HS3.4d's class vectors (design 3.5; the table's HS3.4d, its first half).** NEW lab switch `MT_BLOCK_EXAM_VECTORS=1`
+  (read once; off: nothing below, the figures' `v` lines read and written back as they are). **The count:** at answer 1 of
+  the person's conversation of a process whose figures are kept (MT_BLOCK_EXAM_FIGURES), the head reads each block's
+  FOLLOWING sessions of his conversation under its lock: a block's class is 4 when one of them is a stranger's (the class
+  rule of xo_judge and endc_send: the open's marks, then the card's class), else 3 when one is a friend's, else 2; a block
+  with none: no vector this process. The vector is the classes in block order (`"424"`); its model is the draw's record's
+  model (16 bytes, as 32 hex). **The NEW line kind** of the figures file (8o, DNFIG1): `v <model 32 hex> <vector> <count>
+  <day>`, one line a vector of a model, at most 64 vectors a model; a version before 990 keeps such lines as they are
+  (FIG-I7). At a count, every vector of that model is multiplied by **0.98** (a half-life of about 34 processes: the lane's
+  figure, named; the design gives no number) and the seen one gets 1 more and today's day; a vector under 0.01 is dropped;
+  over 64, the smallest is dropped. A `v` line that does not read (a model not 32 hex, a vector not 1 to 8 of `2`, `3`, `4`,
+  a count not a number): dropped and counted bad (8o's rule). **The draw:** when a drawn decoy's plan is made (dk_draw), it
+  draws a vector of this model with as many blocks as this head has, **at least one `4` in it** (design 3.5: "a vector with no
+  stranger block is never drawn"; HS3.3e5's "one stranger block"), with weight its count, from the decoys' generator. None:
+  the candidate dropped for the process (its pending entry left: carried), counted "without a vector". **The chooser:**
+  dk_pick takes for block b only a candidate whose class (`xs_class`) is the vector's class of b; none: JOINING ends with
+  `no candidate of class <own|a friend's|a stranger's> for block b outside the host conversation's devices and networks`, the
+  decoy back to PENDING (HS3.3c3b2a (7)), **counted by class** in the end line `EXAM VECTORS: ...`. It acts with
+  MT_BLOCK_EXAM_CHOOSE=1 (dk_pick is HS3.4b's; without it a decoy's members are his given ones and the vector is drawn and
+  said, not used). **Failure cases:** no figures kept: nothing counted, no vector, every candidate dropped "without a vector"
+  (said once); a head with one block: vectors of length 1 (`"4"` alone is drawn); the own run (no member): nothing counted.
+  **VEC-I1:** no vector without a `4` is ever drawn. **VEC-I2:** a decoy's member of block b is of the vector's class of b.
+  **VEC-I3:** with the switch off no well-formed `v` line changes and no choice reads a vector. **Not built (named):** HS3.4d's second
+  half, several decoys pending and one resumed by its record (RESUME_PREP, RESUMING's three ways, HS3.3e2d (7)): a round of
+  its own after the vectors, as the table orders it; a carried decoy still starts as a new process's PENDING one. Cases
+  (written, not run): SX14h (two processes of the person with a stranger block, the figures' `v` line counted twice and
+  decayed), SX14i (a decoy drawn: its PENDING line names its vector, its block-1 member of that class), SX14j (no stranger
+  in his chains: "without a vector", no decoy).
+  (3) **HS3.3e5 (design 3.5, "one stranger block and the lab's candidates"):** built by (2): a drawn decoy's vector holds a
+  stranger block (VEC-I1), and its candidates are HS3.4b's pick from head-serve's cards within the reach (with (1) on, the
+  strangers' cards). Nothing else.
+  (4) **HS3.5c, its first half: the deciding reading's kept parts (design 3.8), and Q51 fed (decision 298; round 987's
+  (3)).** Behind `MT_BLOCK_EXAM_OUTCOME=1` (round 978's lab switch). When a member of a **decoy's** conversation (co above 0)
+  is outvoted (I22's penalty, the same moment as the plain head's EXEV keeping, plan 06.7), the head keeps, on that session's
+  record, the reading's parts exactly as 9.6b's EXEV takes them: its messages from the first to the failed one (pos0, rows,
+  each input's SHA-256), their tokens, the failed message's number, the votes of its kind on it with their voters' own
+  signatures, the rows of those messages as EXRW's bytes (exrw_make) and their SHA-256, the conversation's id, the block's
+  identity, split, last, width, the kind, and each key's network text (EVF-I5's sources, as round 981's). At the decoy's
+  retire they go with that session's counts to the outcome's helper thread (in RAM; never in outcome.keep). At the outcome's
+  RECORDED state with a FAIL, the helper takes the first outvoted stranger-class session that has kept parts: writes the rows
+  as `<decoy folder>/<rows hash>.exrw` (the owner's rights; a FAIL's rows become its EXRW, design 3.8), then hands the parts
+  to round 987's evf_served (ev4_served, evf_write): the DNEX4 of the decoy's own conversation, its deciding reading while no
+  second reading exists. `OUTCOME EVIDENCE: its DNEX4 for this device's node: written: ...`, or `no DNEX4 ...: <why>`.
+  **Failure cases:** no session with kept parts (an outvote before this build's process, a taken-up OPEN outcome: the parts
+  are RAM only): `no reading's kept parts in this process`; a message's rows that do not read from the spill: not kept, said;
+  more than 4,096 tokens: not kept, said; an unsigned vote: ev4_served's `a vote of a wrong size`; the rows file not written:
+  no DNEX4, said; MT_BLOCK_ECONOMY off: said. **EVF-I8:** a served DNEX4 holds the votes of one message of one conversation,
+  the decoy's own, and its rows file's hash is the SHA-256 of the file written beside it. **Not built (named): the second
+  reading itself** (a NEW kind of conversation in head-serve: one block, a reader off X_host and the decoy's members'
+  networks, the recorded steps fed at the recorded pace, its own checker, the mark M_READING) and the record of every
+  stranger block's input rows for it (design 3.8, about 5 MB a block on disk): a round of its own, its spec first (its states
+  are "The outcome's resume states" above). So a message no live checker compared stays a VOID. Case (written, not run):
+  SX19m (a forced outvote in a drawn decoy, MT_BLOCK_EXAM_OUTCOME=1 and MT_BLOCK_ECONOMY=1 with rules.txt: the .exrw in its
+  folder, the .ev in the node's folder, read by a real node with --pay-evidence).
 - **The Mac's package of mt-block (round 976; open items G.6 and G.35 (a); WRITTEN, NEVER RUN ON A MAC).**
   tools/mt-block/mac/pack-block-mac.ps1 named nine files and was stale since round 615. It now follows mt-block.cpp's own
   include closure (every quoted include that resolves beside the including file, through tools/mt-dir, tools/crypto and,
@@ -7214,6 +7397,22 @@ most of the gap, the own run for its own user moves to one context once its forc
   all its positions (MT_BLOCK_FORCE; round 688's way).
   (13) **Named.** M's 512 MB until measured on more cards; the dry run costs one metadata read of the file and the contexts' dry
   creation at the start (a second or two, said by the case); (h)'s window; macOS and Linux keep the experts on the CPU (no register).
+  (14) **macOS and Linux, behind NEW MT_BLOCK_OWN_SYS_ROOM=1 (round 989; plan 12 part 2 Q-D; open item G.20 (f2); decision
+  302; mt-block v2.248; BUILT, NOT RUN; off by default).** Where no card register opens (macOS, Linux; a Windows device with
+  no discrete card), the rule's room is read from what the system gives, through ggml's first GPU device
+  (`ggml_backend_dev_memory`): on Linux the backend's figure (CUDA's cudaMemGetInfo, the driver's free memory; on a unified
+  memory device ggml's own reading of the system's available memory), and with no figure (0 of 0) amdgpu's sysfs
+  (/sys/class/drm/card0-7/device/mem_info_vram_total less mem_info_vram_used); on macOS Metal's recommendedMaxWorkingSetSize
+  less the device's currentAllocatedSize. The room is that free figure less 8c's margin (MT_BLOCK_CARD_MARGIN_MB, 320); then
+  (4) to (6) as on Windows: the dry run's need D plus M (512) within the room, every tensor on the card, else the experts on
+  the CPU. The OWN card line ends `[the room read from <its source>, less 8c's margin of %.0f MB: MT_BLOCK_OWN_SYS_ROOM]`.
+  Failure cases: no GPU device in the process, or no figure: the room unread, the experts on the CPU as before, the line
+  says why. Named: the figure is read once, at the start, after the backend made its own context (the runtime already in
+  the free figure); no register on these systems, so two processes of one device do not see each other's plans (the margin
+  and M alone); round 987's MT_BLOCK_PLANNED_CARD is not read here (the first card). **EXC-I6:** with MT_BLOCK_OWN_SYS_ROOM
+  unset macOS and Linux keep the experts on the CPU (v2.247); on Windows with a register it changes nothing. Cases (owed):
+  EC7, Linux in WSL where a card is seen (the line's source, the decision, plan 12 part 2's comparison of the standard
+  set's texts with it off and on); EC8, the same on the Mac (waits for the Mac).
 
 ## 8s. A card backend that cannot wipe: its owner's own devices only (decision 236; open item G.32 (1); round 964: specified before its code; mt-block v2.235, built, not run)
 - **Why.** Decision 131 (docs\zero-backends-design.md 10c, Z-I6) made a member refuse to serve (exit 7) when any backend it

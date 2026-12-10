@@ -4469,6 +4469,58 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   LN10's "one FEED line" reads as the joiner's catch-up lines. The same rule leaves out, named: feeding every block from its
   kept log at a pause's resume in place of 23.3's chain replay (other batches than today's would reach the logits after a
   pause). 27.6's window of the ring's logs is not touched (a lab switch).
+  **(4) (round 989; plan 12 part 2 Q-C, decision 302; mt-block v2.248; BUILT, NOT RUN) Both of (3) built behind switches
+  that are off.** Plan 12 part 2's rule: each stays off until LN-M5 and the part 2 comparison (the standard comparison set's
+  texts with the switch off and on) show the texts identical with a measured gain; a text that differs: it stays off, the
+  difference written down word for word, the owner told.
+  - **The compacted feed (NEW MT_BLOCK_FEED_COMPACT=1).** Who: a joiner of a star block (its FEEDING), not a probe, not a
+    decoy's session, not the ring, D = 1 (no pipeline). **The plan** (the pure `cf_plan`, at the join): F0, the first message
+    of the log's two newest steps; Q, the lowest pos0 among the messages from F0 on (with D = 1 a step never starts below the
+    step before it, so every rollback the joiner meets later lands at Q or above, inside messages fed as they were sent);
+    for each position p < Q the newest message before F0 that holds p and its row there (one row a position: a refused
+    guess's row replaced by the row that later took its position). No plan, fed as today and said `COMPACT FEED: not used
+    (%s): fed as sent`: two messages or fewer; every message of the two newest steps; Q = 0; a message without rows (the
+    ring's); a position below Q in no message.
+  - **Its messages.** The compacted part as STEPs (type 3) of min(512, Q - a) rows from a = 0, 512, ... (pos0 a; the rows
+    gathered from the log, read back from the spill where spilled), header id 0x40000000 + k (k from 0: no log index; a
+    star member only echoes ids), sealed and tagged as any STEP; then the log's messages from F0 on, as sent. The member is
+    unchanged (a STEP at its end position is a STEP). Its answers to the compacted STEPs: the header checked against the
+    oldest one owed (id, n, pos0, size), its numbers by round 160's rule, its signature (a member that signs) over its own
+    chain (below); their rows are not voted, compared or kept (no other member computed those messages); the work count
+    counts their rows. Said once: `COMPACT FEED: positions 0-%d (%zu messages as sent) fed as %d rows in STEPs of up to
+    512, then the newest %zu messages as sent; its catch-up answers checked, not compared (chain-spec 27.10 (3),
+    MT_BLOCK_FEED_COMPACT)`, and `COMPACT FEED: its %d positions computed` at its last compacted answer.
+  - **The chain.** A member's chain is of what it was fed (6c). The head keeps the joiner's own: the chain after the
+    compacted STEPs, folded as each is queued, then the log's messages from F0 on folded onto it (`chain_for`); its answers
+    to log messages are checked against that chain, and its kept vote (8p's 196 bytes) carries it. **Named:** its votes do
+    not verify under the log's chain, so an evidence built from the log's chain (EXEV, DNEX2) leaves its vote out; its
+    answers' hashes are compared as any member's (I15), which is LN-M5's question: an honest compact-fed member whose
+    bytes differed would be outvoted. That is why the switch is off.
+  - **Failure cases.** A compacted part's source does not read from the spill: the joiner released (BYE, no fault), as the
+    feed's case of (2). The log emptied or shortened under F0 during the feed (a cut, a replay: every session is made
+    again): the joiner released, `the log its compacted feed was planned on changed`, no fault. Its queue full (I13):
+    FEEDING waits, as today. Its catch-up deadline (I11) as today (reckoned on the whole log: never shorter). A wrong
+    answer header: the protocol broken, as today. The member lost: as today.
+  - **The resume from kept logs (NEW MT_BLOCK_RESUME_KEPT=1).** 23.3's resume after the let-go: a holder found for the
+    paused block is joined (join_best) and fed its block's kept input as any joiner; every member the let-go told goodbye
+    is joined again by its kept address and fed its own block's kept input (the let-go never empties a log; only the chain
+    replay does); no chain replay, no REPLAY line; said `PAUSED: a holder of layers %d-%d is joined (port %d) after %.1f s,
+    and %d let-go members of the other blocks joined again, each fed from its block's kept input: no chain replay
+    (chain-spec 27.10 (3), MT_BLOCK_RESUME_KEPT)`. The let-go may come again KEEP_S after that resume (KEEP counted from it;
+    MAX_S still from the pause's start: CH-I90 unchanged). Not taken (today's chain replay): the ring; any block whose kept
+    input does not read (LN-I15's case); no holder that join_best takes. A let-go member that does not come back: its
+    block meets 23.3 at its wait (a second block's pause keeps the clock). **What it changes:** the step in flight and the
+    blocks after the paused one are computed from the kept inputs instead of the replay's recomputed ones; nothing already
+    shown is computed again.
+  - **LN-I16:** with MT_BLOCK_FEED_COMPACT unset a joiner is fed the log from message 0 as sent (v2.247). **LN-I17:** a
+    compacted feed sends every position below Q once, with the newest row the log holds for it, then every message from F0
+    on as sent; no position at or above Q is in a compacted STEP. **LN-I18:** a compact-fed member is FOLLOWING only after
+    every compacted STEP is answered and checked. **LN-I19:** with MT_BLOCK_RESUME_KEPT unset 23.3 is as in v2.247.
+  - **Tests (owed):** LN13a (LN10's three blocks, MT_BLOCK_FEED_COMPACT=1, a conversation with refused guesses, block 2's
+    only member killed: the COMPACT FEED line, its replacement FOLLOWING, the text the uninterrupted run's on the fake;
+    LN-M5 on the 35B's slice decides the real bytes); LN13b (MT_BLOCK_RESUME_KEPT=1, MT_BLOCK_PAUSE_KEEP_S=5, block 2's
+    only member killed and a holder given after 8 s: the let-go, then the kept resume's line, no REPLAY line, the other
+    blocks' members FEEDING and FOLLOWING); LN13c (each switch unset: v2.247's events); then plan 12 part 2's comparison.
   **Tests (written, not run; tools/mt-block/suite/test_inlog.py):** LN10 (three blocks of fake members, a conversation of
   several turns, block 2's only member killed between two answers: its replacement fed, no second join in blocks 1 and 3, no
   REPLAY line, the text the uninterrupted run's); LN11 (the same with MT_BLOCK_INLOG_MB=1 and a folder: the INLOG line, a
@@ -4482,6 +4534,19 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   it is under 0.10 below the plain run's top word at that step) measured on the card at 2,048, 8,192 and 32,768 positions (LN-M3),
   and the founder told exactly what changed (CLAUDE.md: a step that changes number precision stops the work; decision 248 (o)'s way).
   NEW profile row MT_BLOCK_ROWS_BITS (32 | 16; the release 32 until then) and the members' NEW MT_BLOCK_KV_TYPE (f16 | q8_0).
+  **(round 989; plan 12 part 2 Q-C, decision 302; mt-block v2.248; BUILT, NOT RUN) Both behind their switches, off.**
+  MT_BLOCK_ROWS_BITS=16 (a head): every row the head puts in a block's log (its submit: block 1's input from its front, each
+  later block's from the answer used) and every answer it uses (so the last block's, to its tail) rounded to bfloat16 (to
+  nearest, ties to even; inf and NaN kept), kept and sent as 32-bit numbers. **Named shortcut:** the wire and the logs keep 4
+  bytes a number, so this measures stage 3's numerics (LN-M3's question), not its bytes; the halved wire needs the STEP's
+  and ANSWER's size rules and a kind's numerics version: a later round, after LN-M3. Under the ring not applied (its
+  trailers sign the rows as sent), said once; 32 or unset: as before; another value: said once, taken as 32. Not rounded,
+  named: the lab's local fallback's and a decoy's D_FINISHING rows (the head's own computations). MT_BLOCK_KV_TYPE=q8_0 (a
+  member): every context of its places made with K and V at q8_0 (a quantized V needs llama.cpp's flash attention: a
+  backend that cannot gives no context, said as today's "its context could not be made"); its kind gains ` | kv q8_0` (I15:
+  never compared by hash with an f16 member); f16 or unset: as before; another value: said, taken as f16. Named: its places
+  are counted at f16's size (fewer than q8_0 allows). **LN-I20:** with both unset no row and no cache differs from
+  v2.247's. Tests (owed): LN-M3 with each on, then plan 12 part 2's comparison (the standard set's texts).
 - **Stage 4, the summary before a cut (decision 190 (d), the last resort):** when a turn arrives whose words with the answer's room
   (min(max_words, 1,024)) would pass C, and the sessions still have room for it (P + R_SUM <= C, R_SUM = 1,024), the head first
   writes a hidden answer on the same sessions (no replay: they hold the whole conversation): a NEW hidden turn asking the model, in
@@ -4499,6 +4564,32 @@ case: a graph without "units", and a head without MT_BLOCK_UNIT_LAYERS, are v2.1
   hidden answer inside head-serve's turn (a step loop that writes for nobody), a NEW event the program must show and a NEW
   resume entry the engine must carry (the program session's closed lists first), and the first of these touches the
   person's own conversation's sessions. Nothing of it is in mt-block v2.243.
+  **(round 990; plan 12 step 3; mt-block v2.249; PART BUILT, NOT RUN, off) Stage 4's names, its event, its resume entry and its
+  kept plan built behind NEW `MT_BLOCK_SUMMARY=1` (read once a process; unset or any other value: off; no row of the release
+  profile until LN-M4).** Specified here before its code. *The names (for the program's closed lists, before code that sends
+  them is committed):* the event `{"ev":"summary","turn":<j>,"dropped":[<b>,<e>],"text":"<the summary>"}` (j the turn it
+  comes before, as `end`'s; b and e the first and last dropped turn's numbers, 1 for the first turn of the conversation; the
+  text RFC 8259 escaped as `words`), sent before that turn's first `words`; the resume entry `{"summary":"<text>"}`, at most
+  one, right after the first entry (M1's turn), a string of 1 to 8,192 bytes of UTF-8 with no other field; the switch
+  `MT_BLOCK_SUMMARY`. *The summary turn* (the cut's kept unit, as the head writes it in the model's own template): a user
+  message `Summary of the earlier conversation:\n` + the text, and an empty answer. *The hidden turn's request* (the words the
+  head asks the model with, a NEW user turn on the same sessions): `Summarize the conversation so far in at most 300 words.
+  Keep every name, number, decision and open question. Write only the summary.` (the lane's wording, named: what the person
+  sees is the summary it gives; LN-M4 judges it). *The kept plan* (pure, `shorten_plan_sum`): 23.5's plan with a summary unit
+  of S positions: kept = M1 + the summary unit + U_m..U_J for the smallest m with |M1| + S + (|H| - b_m) <= B; none: 23.5's
+  plan without a summary (the summary is dropped, said), never a cut answer with a summary. **As built:** (a) the open: with
+  the switch on, a `summary` entry is taken in its place and becomes a resume turn (the summary turn: its text after the lead,
+  an empty answer, no record) right after M1; with it off, such an entry is refused `bad_field` `resume` as before (an entry
+  without `user`); a second `summary` entry, one not right after the first, one with another field, an empty or longer text:
+  refused `bad_field` `resume`. (b) the event's writer (`hs::ev_summary`), the summary turn's text and the kept plan, each
+  proved by the selftest's line. **Not built (named), so with the switch on no summary is ever made in a session:** the hidden
+  answer itself, a step loop that writes for nobody inside the person's turn on his own sessions (the turn path of conv_loop:
+  its stop, its replay after a member lost inside it, its record, the words' 300 bound), which this round could not make
+  safely beside its four other pieces: a round of its own. Until it exists a cut is 23.5's alone, the switch on or off.
+  **SUM-I1:** with the switch off the open, the events and every cut are v2.248's. **SUM-I2:** a summary turn is never the
+  newest kept turn and never replaces a turn after the dropped ones (LN-I9). Cases (written, not run): LN14a (the switch on, an
+  open with a `summary` entry after M1: `ready`'s used counts its turn, the first answer's prompt holds it after M1), LN14b (the
+  switch off: `refused bad_field resume`), LN14c (a misplaced or doubled entry: refused).
 - **Beyond 32,768 (65,536-262,144):** the members' places (1.5 GiB a 3-attention-layer place at 262,144 f16, 0.8 at q8_0: one place a
   card of 8 GB), the head's tail (1 GiB at 262,144) and the wire (2 GiB a hop for a 262,144-position replay at f32) set the figure;
   the release raises C when stages 2 and 3 pass and LN-M1/LN-M2 show the places' cost and the step's slowdown at 65,536 and 131,072
