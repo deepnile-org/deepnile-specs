@@ -157,10 +157,18 @@
 - **F6** a file installed in the program's folder always has its version's hash (E.1).
 
 ## 8. What is left (named, not a shortcut presented as the design)
-- **The manifest's signature:** a release's manifest must be signed with the release key (Ed25519), and the program
-  must refuse an unsigned or wrongly signed manifest. The update keys are built by Claude and held by the founder; until
-  they exist, the reference downloader takes a manifest it is given and checks every byte against it, and nothing is
-  published.
+- **The manifest's signature (open item E.1b):** a release's manifest must be signed with the release key (Ed25519), and
+  the program must refuse an unsigned or wrongly signed manifest. *Built, as update-trust-spec 3b says ("one format, not
+  two: E.1b is TUF's targets signature"):* a manifest reaches the installed program only as a `model-manifest` target
+  of the signed targets.json, verified by the engine's own TUF client before its bytes are kept (program-spec 46, MD-I1;
+  a tampered manifest under its signed name is refused: test_models' MD8; the client's metadata checks: tuf-conformance);
+  the program's files are `bin`, `cuda` and `program` targets of the same file (program-spec 97). The reference updater
+  is dn_update.py (python-tuf's ngclient). **Left:** the release key itself, made at the key ceremony (decision 248 (b);
+  the founder holds the private keys, the programs carry the public ones); until then nothing is published and every
+  signed file in the lab is signed by a TEST key a test makes (engtest's repositories, named test keys). **Named, a lab
+  tool:** dn_fetch.py's `fetch MANIFEST` takes a bare manifest it is given and checks every byte against it; it checks no
+  signature and is never the program's way (the program has no path that loads a manifest from outside the signed
+  targets).
 - **Members as a source** (decision 85's fallback, when the publisher fails): built in the reference (dn_fetch.py's
   `serve`, and holders after the publisher within `--yes-mb`: 6c, FT14) and in the program's downloader as a client
   (program-spec 45: holders only after the publisher failed and within the owner's yes, SH-I3); the program's own

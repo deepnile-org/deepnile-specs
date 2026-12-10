@@ -651,7 +651,74 @@ A child:
   whose include closure holds tools\ledger\dn-econ.h builds the counts of work in (`MT_WC_PAY`, set by mt-wc.h itself),
   off without MT_BLOCK_ECONOMY and its folder. Named, the release lane's with the release's commit: which of the two forms
   a release ships is not decided here; repro-check.ps1's mt-node copy takes no tools\ledger, so the form it builds twice
-  is the one without the path.
+  is the one without the path. *(Decided since: decision 297, plan 12 Q48, and built in round 993R: the next point.)*
+- **The release's form: no pay path until the economy opens (round 993R; decision 297; open item G.49 (h)).** A release
+  ships mt-node and mt-block without the path to the ledger of credits. The private tree holds tools\ledger, so the form
+  cannot be left to a file's absence alone.
+  - *mt-block (build-block.ps1).* A switch `-Pay`, OFF. Without it: `-Step source` follows the include closure as before
+    but takes no path under `tools/ledger/` (each one reached is written in SOURCE-FILES.txt's second line and in
+    SOURCE.txt's line `mt-block's form (round 993R, NP-I1): the form without the pay path (decision 297; left out: ...)`,
+    which the set's FILES.txt carries); `-Step block` gives `/DMT_NO_PAY` beside `/DMT_BLOCK_REPRO=1`; `-Step check`
+    requires the set's own selftest to hold the text `not in this form (no pay path)` (round 976's line) when the
+    source holds mt-xc.h. With `-Pay` (the day the economy opens, by the owner's word): the closure whole, no
+    MT_NO_PAY, the line `the form WITH the pay path (-Pay)`. One build gives `-Pay` to every step or to none.
+  - *mt-node (repro-check.ps1).* Its copy of the sources holds no tools\ledger (the form by absence, unchanged). With
+    `-Release` and without `-Pay`, each of the two builds' selftest must hold `credits path PAY not in this build`,
+    else `NOT A RELEASE` and exit 1. repro-check's `-Pay` is given on to build-block's steps; it does not add
+    tools\ledger to mt-node's copy (named: the pay form of mt-node in a release is the economy's day's work).
+  - *The set's check (repro-check.ps1, `-Release` and `-CheckSet`).* The FILES.txt line is read: `SET mt-block's form:
+    without the pay path | WITH the pay path | none named (a set built before round 993R)`. WITH without `-Pay`: NOT A
+    RELEASE SET. With `-Release` and without `-Pay`, anything but "without": NOT A RELEASE SET. Under `-CheckSet` alone a
+    set naming no form is said, not refused (the installer's IN16 to IN18 sets are made by their tests and name none).
+  - **Failure cases:** the closure reaches tools/ledger and a later edit puts it back in the archive list: the source step
+    stops (NP-I1); the source folder holds tools\ledger at the block step (an older source step): stop, "-Step source
+    again, or -Pay"; the line lacks MT_NO_PAY after the replace (the line's text changed): stop; the selftest lacks the
+    no-pay text: the check stops (NP-I3); a source older than mt-xc.h (v2.146): no selftest text is required (that
+    version has no pay path at all).
+  - **Invariants.** NP-I1: without -Pay no file under tools/ledger is in the release's mt-block source. NP-I2: without
+    -Pay the mt-block line holds /DMT_NO_PAY. NP-I3: without -Pay a set whose source holds mt-xc.h passes the check only
+    when its own selftest says it has no pay path. NP-I4: a -Release call without -Pay passes only when both mt-node
+    builds say their credits path is not built and the set names the form without the pay path; a set naming the form
+    with it never passes without -Pay.
+  - **Owed (built only, round 993R):** the next real build (tests owed 280's night list, or the release's -Release call)
+    shows NP-I1 to NP-I4 in its log; a -Pay build once, to see the other branch; a set built before round 993R through
+    -CheckSet: said, not refused.
+
+### 4.8 The kit check: a package installs exactly its form's `bin` targets (round 993R; open item G.49 (b); program-spec 97.1)
+- **Why.** program-spec 97.1 makes the duty per form: each form's package installs in `{bin}` exactly its form's `bin`
+  targets, byte for byte. The engine's install check (97.3) then finds nothing to repair on a new install. A package
+  that carried one other byte would make every first start repair itself, or run a file no signature covers.
+- **The tool.** tools\release\kit_check.py, run with the release's .venv Python (python-tuf) on the signing computer,
+  after the package is made (step 2 of 97.2's two steps) and before targets N+1 names it:
+  `kit_check.py --msi P --targets T --root R --version V [--form windows]`. The Windows form only; the Mac's disk image
+  and Linux's .run are named, not built (sections 93 and 91 unpack them their own way).
+- **States.** READ (targets.json verified against root.json's targets role: signatures, not expiry, as dn_update.py's
+  install check) -> UNPACKED (the package's Property, Component and File tables read by msilib; the cabinet taken out
+  by the SDK's MsiDb and opened by Windows' expand into a folder under %TEMP%, removed in every case; nothing installed,
+  no UAC) -> JUDGED: `KIT OK` and exit 0, or one MISS line each and exit 1; an input that cannot be read: `INPUT: ...`,
+  exit 2, nothing judged.
+- **What is compared.** The targets: every `bin/<form>/<V>/<name>` of kind `bin` and version V. The package's `{bin}`:
+  the files whose component's folder is INSTALLDIR (msibuild's stage root, the engine's own folder: program-spec 89.2
+  step 4). Other forms' and versions' targets, and the `program` and `cuda` targets, are not this package's.
+- **The misses.** KK0 targets.json not verified by root.json; KK1 no bin target of this form and version; KK2 a
+  `bin/<form>/<V>/` path that is not a bin target as 97.1 makes one (another kind or version in custom, a subfolder,
+  no SHA-256 or length); KK3 a bin target the package does not install in `{bin}`, or installs with other bytes, or
+  names in its File table without the bytes in its cabinet; KK4 a file of `{bin}` with a network name (profile.json,
+  mt-*.exe, ggml*.dll, llama*.dll, libomp.dll, vcomp140.dll, the CUDA runtime's three, FILES.txt, DEPENDS.txt,
+  exam-share.txt, beacon.json, decoy-seed.txt, release-keys.txt) that is no bin target of this release; KK5 two files of
+  `{bin}` whose names differ only in case; KK6 the package's ProductVersion is not V. Names compare without case
+  (Windows' disk).
+- **Invariants.** KK-I1: KIT OK only when every bin target of the form and version is in `{bin}` with its length and
+  SHA-256. KK-I2: KIT OK only when no file of `{bin}` with a network name is outside those targets. KK-I3: nothing is
+  judged before targets.json is verified by the root the package carries. KK-I4: the check writes nothing but its own
+  folder under %TEMP%, removed in every case, and asks for no right the user lacks. KK-I5: its --selftest (12 cases made
+  in memory) passes before any use.
+- **Owed.** A run on a lab package with a TEST root and TEST targets key (dn_release.py keygen in a folder outside the
+  tree; named a test key, never the release's): the good package, one with a byte changed in the stage, one with the set's
+  FILES.txt added; then on the release's own package at the key day. Whether the shipped package holds any file the
+  network-name list catches that is not a target (e.g. a release-keys.txt beside the engine): read on the first real
+  package (program-spec 98.5 puts release-keys.txt in the data folder, written by the engine).
+
 
 ## 5. Choices made here, and what is proposed
 **Decided here (delegated; none changes what a user sees):** the form (4.1); the placeholders and how the engine fills
