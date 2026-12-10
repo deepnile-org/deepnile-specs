@@ -244,6 +244,7 @@
 ## 9. Later (named, not in v7.0)
 - The open network's identities from signed cards (phase 4), instead of the peers file.
 - Keys in the OS's protected store (Windows DPAPI, macOS Keychain) instead of a file readable by the user.
+- A node that can only be sealed, whatever its arguments; the clear and shared-secret modes' code out of the source: section 9g.
 
 ## 9b. Two first messages that cross (v9.0; open item B.30; found by round 271's CK4)
 - **The fault:** both ends sent a first message at once; each answered the other's and, by answering, dropped its own
@@ -697,3 +698,114 @@ on one core of this PC between two nodes on the loopback (each packet sealed by 
 3. **Measured first, if it is ever raised again:** where the 30 MB/s went (the cipher's bytes, or the per-packet work around
    it: the nonce, the context's set-up and wipe, the copies), by a bench of seal and open on 1,200-byte packets beside the
    link's own count; a per-packet cost the cipher does not explain is mended before any cipher is changed.
+
+## 9g. The sealed-only node (round 993, 10 Dec 2026; mt-node v9.8zj; open item G.3's last part; plan 12 step 5; written before its code; OFF by default)
+
+### ملخص بالعربي
+اختيار جديد `--sealed-only` مقفول افتراضيًا. لما يتفتح: العقدة ما تقومش من غير مفتاح (ولا بالسر المشترك ولا مكشوفة)،
+وبترمي أي بطاقة أو تعريف من نظام v6.4 القديم (F_CARDS و F_INTRO) ييجي من شريك مختوم، وبتعد رسائل MTR1 اللي بترميها
+أصلًا. من غيره العقدة بتبعت وبتكتب بالظبط زي v9.8zi. شيل كود الوضع المكشوف والسر المشترك من المصدر مستني إن 17 اختبار
+في قائمة المحاكاة يتنقلوا للمفاتيح.
+
+### 9g.1 What G.3 still held, and why an option
+*Read from mt-node v9.8zi's code, 10 Dec.* The sealed form G.3 named as "the next step" is built for relays (v8.1, v8.3:
+link-path-spec 8c), for members that relay (v9.2: 8d) and for a stranger's introduction by a member's relay (v9.3k: 19a). A
+partner-to-partner introduction (v6.4) stays off with keys by decision (02.10, 17 Nov: it would hand a device's partners'
+addresses to each other). What was still open:
+- **(a) A clear start by arguments.** A node with neither --keys nor --device-key starts in v2's clear form (no secret) or in the
+  shared secret's (--secret-file; --seek; a keyless --relay-serve or --intro-serve: v5's relay, v6.3's introducer). S6 ("a node
+  with keys never speaks plaintext") holds per configuration only: a program whose profile lost its key argument would start a
+  node that speaks in the clear, with no word of it.
+- **(b) The receiving half of v6.4's introductions runs with keys.** With keys this node never SENDS an F_CARDS frame (`!v7`),
+  but an F_CARDS frame that comes over a sealed session is still registered (the v5/v6.4 table relay_regs; the status line then
+  says "introducing its partners: names=N"); two such cards that name each other (from two partners, or both from one) make
+  this node send F_INTRO frames over its sealed sessions with the address it sees the cards' sender at (v6.4's work, which
+  02.10 keeps off with keys); an F_INTRO frame whose card names one of this node's sessions (the partner's key id and this
+  node's: both public) is checked against the keyed node's random local string (v7's "secret", never sent), always fails,
+  and moves `bad_hellos`. No honest keyed node sends either frame; a modified partner can, and then a security counter moves
+  by an authenticated partner's frame and this node does v6.4's work it should not.
+- **(c) An "MTR1" datagram to a keyed node** is dropped (v7.0) but not counted: nothing tells that the old protocol is knocking.
+- **(d) The code itself.** Plan 02 says the shared-secret mode and v5's relay are "removed before the code is public" (plan 08).
+  The code is public since 7 Dec and still holds them: 17 scripts of the emulation list start nodes with --secret-file (the v5/v6
+  transport tests underneath the sealed link). Removing the code before those scripts move to keys would break the owed list.
+  So the removal is in two steps: this option now (what the release turns on), the code's removal after the trials (9g.6).
+
+Changing (b) or (c) for every keyed node would change v9.8zi's behaviour, which this round may not do; so all of it is behind one
+option. It changes no answer a person reads: it is a start rule and two drops.
+
+### 9g.2 The option and its states
+- `--sealed-only` (an argument, no environment name; no value). **OFF** (the default): none of 9g.3-9g.5 runs; every byte the node
+  sends, writes and prints is v9.8zi's. **ON**: the three rules below for the whole run. There is no third state and no way to
+  turn it off while the node runs (no control line).
+
+### 9g.3 The start rule (before START is printed, before any socket or file is made)
+- Refused, exit 2, with one line on stderr, when the option is on and:
+  - neither --keys nor --device-key is given: `--sealed-only: this node has no key (give --device-key FILE or --keys FILE); a
+    node with --sealed-only never starts in the clear nor on a shared secret (link-security-spec 9g)`;
+  - --intro-serve is given: `--sealed-only: --intro-serve is v6.3's introducer, the shared secret's form; with keys a relay is
+    --relay-serve (link-security-spec 9g)`.
+- --secret-file with a key, and --pair, --seek, --open, --card, --dgram and --dir without one, are refused by the older rules
+  first or after, with their own lines; the option adds no other refusal. A key file that cannot be read stays exit 1 (9d).
+- Accepted: one line on stdout after the option's checks: `SEALED-ONLY: this node speaks only sealed (MTL3, MTR3); v6.4's cards
+  and introductions and v5's MTR1 are dropped and counted (link-security-spec 9g)`.
+
+### 9g.4 What is dropped (no new message; the bytes named are the old ones)
+- **A datagram whose first four bytes are "MTR1"** (4D 54 52 31; then its type: R, S, F, D, I, r) on any socket: dropped where
+  v7.0 drops it (the receive loop's first look at "MTR1"), now counted `so_mtr1`. Nothing is answered (as before).
+- **A stream-0 frame of kind 8 (F_CARDS: n cards of 60 bytes, each my id 16 | partner id 16 | first door IPv4 4, port 2 |
+  second door 4, 2 | 16 bytes of HMAC-SHA-256 over "MTR1 intro|" and the 44 before) or kind 9 (F_INTRO: one card of 60 |
+  where the introducer saw its owner, IPv4 4, port 2)** that came inside an opened MTL3 packet: dropped in the main loop's
+  intake of the session's control frames, before card_register or intro_take, counted `so_frames`. relay_regs, intros_sent
+  and bad_hellos are not touched.
+- Every other frame kind of that intake (F_CANDS 11, F_CANDS6, F_NAT, F_DOOR, F_FD, F_MINVER, F_BS, F_CARD, F_CARDANS, the
+  beacon's three) is taken as before.
+
+### 9g.5 What it says
+- The status line's v7 part (after `own_echo=`) ends ` sealed_only=on so_mtr1=N so_frames=N` with the option on; nothing is added
+  with it off (the line is v9.8zi's).
+
+### 9g.6 Failure cases
+1. Started with the option and no key: exit 2 before anything is made (9g.3); the program's profile is wrong and says so.
+2. Started with the option and --intro-serve: exit 2 (9g.3).
+3. A keyed partner of an older version (v6.4's sender is `!v7` only: none sends F_CARDS with keys) or a modified one sends
+   F_CARDS or F_INTRO: dropped and counted; the session goes on; no table grows; no frame leaves this node because of it.
+4. A flood of F_CARDS from one partner: each frame costs its opening (already paid by the session) and one compare; the counter
+   is 64-bit; no memory grows.
+5. MTR1 datagrams from anywhere (an old v5 node, a scan): dropped and counted, no answer, no table, no security counter.
+6. A v6.5 clear hello to the node: refused as before (S6; `plain_refused`), the option changes nothing there.
+7. The option given to a build that knows it not (v9.8zi and older): that node refuses the unknown argument at its start (the
+   program's profile must not name it before its binary has it: the release profile's closed list, release-profile-spec 4).
+8. The option on with --relay-serve and a key: a keyed relay (v8.1, MTR3) as before; v5's relay (MTR1) never runs (rule 9g.4).
+
+### 9g.7 Invariants
+- **SO-I1:** with the option off, no byte the node sends, writes or prints differs from v9.8zi's but the version (the three
+  paths each start at a test of the option).
+- **SO-I2:** with the option on, the node never runs without v7: it starts only with a key, and v7 is set before the first
+  packet and never cleared (only the selftest's pure parts set it and give it back).
+- **SO-I3:** with the option on, relay_regs (v5's and v6.4's table) stays empty and intros_sent stays 0 for the whole run, a
+  keyed relay's too (with keys the MTR1 branch that fills it for a relay is never reached): no v6.4 introduction is
+  received, made or passed (02.10's decision, both halves).
+- **SO-I4:** with the option on, neither an MTR1 datagram nor an F_CARDS or F_INTRO frame moves hs_bad, bad_hellos, mac1_bad or
+  plain_refused: only so_mtr1 and so_frames.
+- **SO-I5:** a dropped frame is dropped after its packet's seal opened (it is the partner's own) and before any table is touched.
+
+### 9g.8 Tests
+- **The selftest (pure, no socket): M993.** The option off by default and its one name; the start rule's table (no key: refused;
+  --device-key or --keys: accepted; --intro-serve with a key: refused; the option off: nothing refused, whatever else is
+  given); the frame rule (8 and 9 dropped with the option on; every other kind of the intake's list kept; nothing dropped with
+  it off); the datagram rule ("MTR1" and nothing else: "MTR3", "MTL3", a DHT message, STUN, three bytes "MTR" kept; nothing
+  with it off); the status words empty with it off and the three counters' form with it on.
+- **Owed (emulation; tools\mt-link\test\test_sealed_only.py, NEW, written in the round's notes, run with the trials):**
+  SO1 a start with the option and no key: exit 2, the line, no socket bound (the port free right after); SO2 with
+  --intro-serve and a key: exit 2; SO3 two keyed nodes with the option up and carrying a stream as without it (the session
+  line's v7 part ends sealed_only=on so_mtr1=0 so_frames=0); SO4 a third, modified node (MTL_TEST_SO_SEND_CARDS: it sends
+  F_CARDS and F_INTRO over its sealed session; a test switch, gated) to an option-on node: so_frames counts them, the status line
+  has no "introducing its partners", bad_hellos 0, the stream intact; the same against an option-off node shows today's
+  behaviour (the status line's "introducing its partners: names=2 introductions=N" and, where the receiver's session is a
+  seek session, the DHT line's bad_hellos moved: the fault named in 9g.1 (b)); SO5 MTR1 datagrams sent by the test to an option-on node:
+  so_mtr1 counts them, no reply; SO6 SO-I1: the emulation list's keyed tests once with the option on, and the whole list once
+  with it off (the list's run on the final binary, decision 216).
+- **9g.6's removal, after the trials:** the 17 scripts move from --secret-file to keys (each a keyed form of its own test, its
+  checks unchanged); then the code of the clear and shared-secret modes (v2's clear form, the HMAC'd hellos, v5's relay, v6.3's
+  introducer, v6.4's introductions, the "MTR1" branch) leaves mt-node.cpp for tools\mt-link\old (moved, never deleted) and
+  `--sealed-only` becomes the only behaviour; the option stays accepted as a word that changes nothing.
