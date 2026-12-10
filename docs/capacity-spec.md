@@ -144,6 +144,12 @@ any --over the share--> ERROR(BUSY, retry after)
     pressure lasted 30 s. `pressure-local-own` also counts a refusal of the head's own join at once. Its output says how
     often the two readings agreed when a follower was wanted. The question it answers: served against base at round 196's
     seeds, beside `pressure`'s 1.43; if the local reading loses it, a card bit for refusals is the directory lane's.
+  - *The pause, the follower rank and the price as options (round S5b, 10 Dec 2026; written, not run; later-phase-spec
+    1.9 and 7.6):* capsim's `--pause` (a measure only: 3c's T_cold per lost lead, the person's pause written per loss),
+    `--follow-rank` (C0-M4: D1's release in ascending T_cold, a follower over `--follow-keep-ms` kept while its member has
+    room) and `--price` (G4-M1: economy-protocol-spec 7.2's m against the hoarders' credits); all off, and with them off
+    every figure is as before (tools\chain-sim\patches\s5b-capsim-pause-price.py). Their questions and assumptions are
+    later-phase-spec 1.9's and 7.6's as-built notes.
 - **Whose identity:** the head's key (plan 06), or, while heads have none, nothing is scored (every head is "new" for
   A9's age and score 0 for A4: named; A5 still works, it needs no identity).
 - **A5, the join puzzle:** a member's difficulty `jd` (0-22 bits) is in field 9's second byte and in HELLO_OK
