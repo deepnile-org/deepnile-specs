@@ -308,6 +308,8 @@ above reduces to today's (a block = a unit = a run = a slice). So the change is 
           entry's variables filled, a value filled to the empty string left out (RP-I1). The placeholders are filled for a lab
           run in a temporary folder the step makes and removes whatever happens: `{data}` and `{logs}` there (with `keys`, `D`,
           `D\cards`, `D\local`, `D\wit`, `D\evidence` and `run` made, as the engine makes them); `{bin}` the binary's folder;
+          `{files}` by the engine's rule (program-spec 98.2: `{bin}` itself, a Mac bundle's `Contents/Resources` when `{bin}` is
+          its `Contents/MacOS`; round P157c, the profile's MT_BLOCK_BEACON being `{files}/beacon.json` since P146);
           `{ctl}` `127.0.0.1:P`, a port nobody serves; `{ctl_token_file}` `{data}\run\ctl-token` with a token made for this run
           (never shown); `{status_file}` and `{log_file}` in `{data}\run` and `{logs}`; `{friends_file}` an empty file;
           `{local_cards}` `{data}\D\local`; `{exam_share}` by the engine's rule from `{bin}\exam-share.txt`
