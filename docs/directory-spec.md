@@ -2313,8 +2313,9 @@ the DHT, as every first contact.
     one home; `deepnile://pair/`.
   - *Tests (test_frinvite.py, written, not run):* **FI9** turned (the home stopped right after PAIRED and started:
     B ends "used" or "no answer", never "expired"; A's `invite.used` holds one line, its peers file no `i` line;
-    `used_out` at least 1 when B was still looking); **FI17** `usedrs` (FI4's third home takes the text after A's
-    restart: "used"); **FI18** `takers` (B stopped while `looking`, A started later than B's stop, B started
+    `used_out` at least 1 when B was still looking, or no `used_out` on A's line once A holds no made invite (`none`:
+    round P997m, 12 Dec, the line names the count only while an invite is made)); **FI17** `usedrs` (FI4's third home
+    takes the text after A's restart: "used"; A's `used_out` grows, or neither count is on its line once A holds none); **FI18** `takers` (B stopped while `looking`, A started later than B's stop, B started
     again without a new take: both done; `invite.take` gone on B); **FI19** `lines` (after FI1: neither peers
     file holds a line of the invite's role; a home B knew before under its own role keeps its line).
 
@@ -4639,6 +4640,9 @@ Lifeguard (Dadgar et al. 2018) runs over them with one change home routers force
 - **The directory's sessions and the link's KEEP** (G.5 (d)): a datagram-only session (a short contact, a directory
   stranger) with no stream open sends its KEEP every 25 s, not every second, and the link does not repair it on its
   own (no QUIET at 2 s of silence; DOWN after 60 s without a packet as before): SWIM is its failure detector.
+  Nor is it reset by the link's 60 s without progress (link-spec K1's exception, mt-node v9.8zk, round 1001: v9.5c to
+  v9.8zj reset every such session 60 s after it came up, as its KEEPs' echoes come later than K1's 3 s; round 997's night
+  counted 135); after 40 s without a packet it looks for the partner again (QUIET), keeping the session. test_dial DL11.
 - **Failure cases:**
   | Case | Seen | Done |
   |---|---|---|

@@ -31,6 +31,7 @@
   - A session is healthy only while progress was seen within 3 s.
   - It goes QUIET (looks for the partner again; the streams stay) after 3 s without progress, even when packets still arrive.
   - It is reset (DOWN) after 60 s without progress, even when packets still arrive.
+  - Its one exception (v9.8zk, round 1001): an idle datagram-only session (directory-spec G.5 (d): a directory session with no stream and nothing in flight) is never reset by it. Its KEEPs are 25 s apart, so no echo comes within 3 s; QUIET at 40 s without a packet, DOWN at 60 s without a packet and the directory's SWIM are its detectors. Its progress clock follows the last packet heard, so a stream opened later starts K1 from a fresh clock. (v9.5c to v9.8zj reset every such session 60 s after it came up: round 997's night counted 135.)
 - **K2 The quiet side finds out too.** The side with nothing in flight learns of a one-way-dead link as fast as the busy side: its KEEPs must be echoed.
 - **K3 The two ends stay in step.** Two impossible states are detected:
   - the partner expects data this side never sent (its rcv_next > our snd_next);
@@ -73,7 +74,7 @@
 ```
 looking --hello both ways--> UP --3 s without progress (K1)--> QUIET (repairing; streams kept) --progress--> UP (BACK)
 UP (warm) --0.45-0.7 s of silence, its probe unanswered (section 18)--> QUIET (warm: paths proved again; K1's repair at 3 s)
-UP / QUIET --60 s without progress--> DOWN (reset: streams closed, a new life)
+UP / QUIET --60 s without progress (never an idle datagram-only session: K1's exception)--> DOWN (reset: streams closed, a new life)
 UP / QUIET --out of step (K3)--> reset ("the two ends are out of step"), a new life: the partner resets too
 UP --the partner's goodbye--> reset (v6.4)          UP --the partner's new life (v6.1)--> reset
 any --a loop stall over 2 s (K9)--> the same state, its timers moved forward
@@ -576,8 +577,10 @@ a door, or its port. This is part 2: the holder's card says it, and a dialer nam
   card's field 21, read after the card's structure and used only once the card checked (its signature covers the
   field as every byte of the card). The answers are `dial CARDFILE PORT`'s own (`ok 127.0.1.x:PORT` once the
   stream is mapped). One new refusal: `err the card names no store door` (no field 21, or one not of the form):
-  said from the card's structure, before the card is checked, and no count moves (a card that does not read at
-  all is `err the card does not check`, as before). The holder's side is 15a's: the stream opens only if the holder's
+  said from the card's structure, before the card is checked, and no count of a card's checks or of the store door
+  moves (card_bad, old, store_nofit; the `DIAL` line's `dials` counts every dial line past its form, this one too:
+  round 1001's reading of v9.8zj, which counts it so) (a card that does not read at all is `err the card does not
+  check`, as before). The holder's side is 15a's: the stream opens only if the holder's
   node holds that door when the `F_OPEN` is read.
 - **The status.** The `DIAL` line gains ` store_card=0|1` (the newest published card of this node names the door)
   and ` store_nofit=N` at its end, after `store_lapsed=`.
