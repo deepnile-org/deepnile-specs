@@ -9352,6 +9352,24 @@ unchanged but for what follows. This section fixes what a build needs to the byt
   values and gate, the release's 6, a quiet member's 0); NEW test_obscap.py OC1-OC4 (a holder with the switch and MTL_TEST
   says its line; one without MTL_TEST, one given 65 and one without the switch do not); test_dirtwo.py's DT6 and DT7 with
   the switch on its holders (that file's change is its own round's).
+- **The measuring contacts' test switch (round 1004, mt-node v9.8zm; 12 Dec 2026; written before its code).** Round 1003
+  ran DT6 with 32 observers a swarm and the heads on their own day card: every head measured both members, yet T never
+  held 25 measuring contacts within 15 s. A head's short contact to a member becomes a dialed partner, and the member
+  admits at most 8 serving strangers a minute, 2 a network (DC_SRV_RATE: G.5's and 5c.12's protection, unchanged). The
+  refused heads dial again 15 to 25 s later, so 28 strangers started at once reach one member over 17 to 22 s. With the
+  release's rates no frame of strangers reaches DIR-I159's 24; in the real network the busy byte is met by heads that
+  already hold their contact (an hour's turn, many re-measures at once). DT6 therefore tests the mechanism with a lower
+  cap. mt-node's NEW test switch MTD_TEST_MP_CONTACTS, read only with MTL_TEST (link-spec 14a), sets the measuring
+  contacts a member holds before it answers busy (ViewConf's mp_contacts) to its value, 1 to 24. Any other value, or no
+  MTL_TEST, leaves 24. The window (mp_contact_s, 15 s) is unchanged, and nothing raises the cap above 24. It acts only
+  where rule (6) acts, a member with two halves on. Said once at the first core: `DIR: a member answers busy past N
+  measuring contacts in 15 s (a test switch: directory-spec 5c.23's DT6 and DT7, DIR-I163; 24 without it)`.
+  **DIR-I163** without MTL_TEST and the switch, a member answers busy only when it holds 24 measuring contacts of the last
+  15 s and the asker is not one (DIR-I159); with them, at the switch's value (1 to 24) instead of 24, never above 24.
+  Tests: the selftest's M1004 (the rule's values and gate, the release's 24 and 15 s, MpBusy's answer at a cap of 3: the
+  fourth key busy, a key already held not, a key free again after 15 s); NEW test_mpcap.py MC1-MC4 (a holder with the
+  switch and MTL_TEST says its line; one without MTL_TEST, one given 25 and one without the switch do not);
+  test_dirtwo.py's DT6 and DT7 with T at 8 measuring contacts (round 1004's change of that file).
 
 ## 7. Correlated failures (H3)
 *(Rewritten by 03.8, 18 Nov; D-R6 without trusting the card.)* The failure domain is the head's own observation: the
