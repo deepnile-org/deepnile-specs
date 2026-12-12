@@ -1094,7 +1094,8 @@ its own clock: its data and acknowledgements come every trip. Decided here (deci
 4. **QUIET (warm):** on a warm session whose partner is known to answer, nothing from it for T1 + T2 (T2 = clamp(3 srtt + 4
    rttvar, 0.25, 0.40) s), so within 0.45-0.7 s of its last packet: QUIET at once, the line `QUIET NAME: a warm session's
    partner is silent (S s; link-spec 18): ...`. What it does is light: every path proves itself again (as K1's QUIET); no DHT
-   lookup, announce or STUN ask. BACK when a packet comes after it (K1's other conditions as before). If the silence reaches
+   lookup, announce or STUN ask (since v9.8zl one STUN ask and the pair's registrations, bounded: section 19 (2)). BACK
+   when a packet comes after it (K1's other conditions as before). If the silence reaches
    K1's 3 s, K1's repair begins then (its lookups, said once: `QUIET NAME: ... (3 s): looking for it again now`).
 5. **Unchanged:** an idle session (K1, 3 s), DOWN at 60 s, the BYE (0.1 s), the KEEP's 1-s schedule, the wire for older nodes.
 - **Failure cases:** a pause of the partner's own program on a warm session (its node still answers): the flagged KEEP is
@@ -1103,9 +1104,112 @@ its own clock: its data and acknowledgements come every trip. Decided here (deci
   a path whose trip jumps past 0.2 s: T1 and T2 grow with srtt (to 0.7 s at most), and a jump beyond it is a QUIET of one
   path proof; an older partner: K1 alone (3).
 - **Invariants:** **LK-I1** a warm session whose partner answers at once and has gone silent says QUIET within T1 + T2 (at
-  most 0.7 s) of its last packet. **LK-I2** a warm QUIET starts no DHT lookup, announce or STUN ask before K1's 3 s. **LK-I3**
+  most 0.7 s) of its last packet. **LK-I2** a warm QUIET starts no DHT lookup or announce before K1's 3 s (restated by section 19 (2) in
+  round 1002: its STUN ask and its pair's registrations are bounded there, LK-I6; from v9.7f to v9.8zk its repairing flag
+  started v8.6's home record get at once, against this line). **LK-I3**
   a session never sends more than 20 answers at once in a second, and never one to a KEEP without bit 0.
 - **Tests:** the selftest's NEW WS (the pure rule: T1 and T2 at a 20-ms and a 150-ms trip; a probe at T1 on a warm session,
   none on an idle or datagram-only one; QUIET at T1 + T2 only when known to answer; none before); the scenario m2-numbers
   (link-emulation-spec 11) with pF made warm by a probe from 28 s: R6 within 0.7 s, SC2 ten times; test_v65.py's K cases
   once (the KEEP touched).
+
+## 19. A first contact and a moved node through a member relay (mt-node v9.8zl; open item G.27 (ap)'s R2 and R4; round 1002, 12 Dec 2026; specified before its code)
+*Why: the plan's numbers (link-emulation-spec 11, the core plan's M2): a first contact within 0.5 s (R2, the median of the
+easy pairs) and, with a member relay, a moved node's probe back within 1 s (R4). Measured on v9.8zj and v9.8zk (round 997's
+night and after, results\t6\p3-link): SC1's R2 2.70-2.82 s, SC2's R4 3.33-3.58 s. Two causes, read in SC2's logs.
+(A) A session that is not two-way sends its hellos through a relay only from 3 s after its start (v5's rule). A pair of
+port-restricted homes whose later side the earlier one's DHT lookup did not find has no direct path until one side's packet
+reaches the other: pA's first message came through the relay at 3.07 s, up 0.12 s later, direct 0.05-0.5 s after that.
+(B) A moved node's registration at the relay names its old address, and the relay forwards nothing from the new one
+(link-path-spec 8c: the source must be the registered one) until the node registers again; it does so when its public
+address is measured as changed, and that STUN ask waited for K1's QUIET at 3 s (LK-I2). pC: the warm QUIET at 0.45 s,
+nothing until K1's at 3.01 s, MAPPED (moved) 3.03 s, the relay path proven 3.19 s, the probe back 3.58 s. Found in passing:
+a warm QUIET sets the session's repairing flag, which since v9.7f also started v8.6's home record get (link-path-spec 7a) at
+once, so LK-I2 as written did not hold (pC's c1: a home get 0.04 s after its warm QUIET).*
+1. **The relayed hello (A).** A session that is not two-way (we hear it and it hears us: v5's test, unchanged) sends its
+   hello through each relay it may use (v5's set: live, passing, and ST-I5's for a partner by card) once it is at least
+   D = 0.25 s old and its last relayed hello went at least P = 0.25 s before; once it is more than 3 s old, with every hello,
+   as v5. Its age is v5's (it starts again at a newly trusted address, as before). The numbers: D is RFC 8305's connection
+   attempt delay (250 ms recommended): the direct candidates, sent to at every hello from the start as before, have that
+   long to answer first, which covers a direct round trip up to 250 ms. P holds the relayed copies to 4 a second a relay,
+   below RFC 8445's pacing of a check each 50 ms (Ta). With the first 20 s's hellos each 0.1 s: one at 0.3, 0.6, ... 3.0 s,
+   10 in the first 3 s; at most 12 at any cadence (0.25, 0.50, ... 3.00 s).
+2. **A QUIET asks at once, within a bound (B).** At a QUIET, warm (18 (4)) or K1's:
+   (a) the session's pair is registered again at once at every relay it may use (link-path-spec 8c's MTR3R, the same
+       message, from wherever our socket now is; that session's alone, at the relays of ST-I5's set for it), at most once
+       each Q = 5 s a session; right after each such registration the session's relay path through that relay is checked
+       again (its tries from zero, its check due at once): a check sent from the new address before the relay held it was
+       dropped, and the next would have waited the backoff (0.5 s);
+   (b) at a warm QUIET our public address is asked (link-path-spec 22b's panel, at once), at most once each 5 s a node; K1's
+       QUIET asks as before. A move the answer measures is a move as any (MAPPED, v4.1's announce, every registration
+       again: v6.3);
+   (c) nothing else: no DHT lookup or announce starts from a warm QUIET before K1's 3 s, v8.6's home record get and its timed
+       put included (LK-I2, now true); a changed home record (a moved node's own) is written at once, as before;
+   (d) in-flight data follows a path proven again: when a session within 3 s of a QUIET has data in flight and nominates a
+       path after having none valid, what is in flight goes again at once on it (what a BACK does), once a QUIET. Without
+       it, a BACK taken on the partner's packet before our own path was proven sent the window to the dead path, and it
+       waited for the stream's timer.
+3. **Unchanged:** the hellos to the direct candidates (every hello, from the start); P-I7 (a direct path proven takes the
+   session off the relay within 1 s); v8.1's relay paths after 10 s without a direct one; the repair's relayed hellos at
+   QUIET + 1 s; K1, the warm rule's T1 and T2, DOWN at 60 s; every message on the wire. Named, not weighed here: v5's rule
+   after 3 s (a relayed hello with every hello, ten a second until 20 s, while not two-way).
+- **States:** none new among the session's states (section 18's). Per session: the time of its last relayed hello; a
+  registration owed by a QUIET, and the time of the last; the QUIET whose in-flight data went again. Per node: the time of
+  the last warm QUIET's STUN ask. The warm QUIET's line says what it asked (below).
+- **Messages:** none new, none changed (LK-I8): the relayed hello is v5's (the 'F' frame around the session's own first
+  message), the registration 8c's MTR3R (77 or 109 bytes), the STUN request 22b's. The warm QUIET's line gains two plain
+  endings, each when it was asked: `; its pair registered again at its relays` and `; our public address asked`.
+- **What it costs, and why that is acceptable.** A relay: per side of a pair not two-way, at most 12 relayed hellos (one
+  first message, about 0.3 KB with the relay's header) in the session's first 3 s, where v5 sent ten a second from 3 s until
+  two-way; a pair two-way within 0.25 s sends none; a pair that can meet only through the relay stops at its UP (about
+  0.3 s), so a relay carries fewer hellos for it than before. A relay that does not hold both sides' registrations drops
+  each, unanswered (8c): nothing amplified, and nothing learned that it did not hold (the pair's registrations name both;
+  only the timing is new). A QUIET: at most one registration a relay of ST-I5's set (six picked and the pair's own: 7
+  messages) and one STUN round (the panel's three and the second door's one: 4 requests of 20 bytes), at most once each
+  5 s. A false warm QUIET (a probe lost, the partner's node paused) costs that and one round of path proofs, nothing more;
+  the lookups and announces, which reach the DHT's strangers, keep K1's 3 s.
+- **Failure cases:**
+
+  | Case | Seen | Done |
+  |---|---|---|
+  | the relay dead, or not live | relay_live false | no relayed hello and no registration there; a relay that died within its 45 s: at most 12 hellos and one registration lost a session |
+  | the partner not registered at the relay (not started yet, another relay) | nothing comes | the relay drops each, unanswered (8c); the next goes P later; once it registers, the next is forwarded |
+  | both paths answer (the direct first message arrives, and the relayed copy too) | the same first message twice | the second is a replay: dropped and counted (v7's TAI); the session is up by the first; P-I7 takes it to the direct path |
+  | both sides begin at once (glare) | two first messages | the lower key's handshake is kept, as before |
+  | a hostile relay | - | it may drop, delay or repeat what it forwards; it cannot read or forge it (sealed end to end), and nothing it sends makes us send more: the relayed hellos and the registrations follow our own clocks, bounded above |
+  | a partner below v9.8zl | - | no wire change: our relayed hello reaches it from 0.25 s and it answers as on v5's relay path; one side's rule is enough for a first contact. If it is the side that moved, it registers again only at its own K1 (v9.8zk): that pair's R4 as before |
+  | a relay below v9.8zl (any since v8.1) | - | the same messages: nothing changes for it |
+  | a false warm QUIET | the partner's packet after it | BACK as in 18; its cost the bound above |
+  | a moved node at a relay under load (8d's door) | the relay's cookie | the registration goes again with it at once (the existing rule): one trip more |
+  | our new address's registration lost | no answer from the relay | the scheduled one (5 s while not live), or the next QUIET's after 5 s |
+  | a panel member that is the paused partner | its STUN request unanswered | one request more; it is mute only after three over 3 s (22b) |
+  | our public address not known yet at the relayed first message (the first second of a start) | - | its candidates lack it; they go again when it is known (v8's candidates each second when they change); the direct path follows (LK-I5) |
+  | a direct-born session (no relay path among its paths) whose node moved | its warm QUIET | registered again at once (2a), so the repair's relayed hellos at QUIET + 1 s are forwarded: back in about 1.5 s. Named, not changed: moving those hellos to the warm QUIET would flip a merely paused partner's address to the relay at every false warm QUIET (LOCATED relay, the path event): its own round |
+
+- **Invariants:**
+  - **LK-I4** a session not two-way sends no hello through a relay before it is 0.25 s old, at most one through each relay
+    in any 0.25 s until it is 3 s old (at most 12 a relay in its first 3 s), and none once two-way.
+  - **LK-I5** the relayed hellos never hold back a direct path: every hello still goes to every direct candidate, and a
+    direct path proven takes the session off the relay within 1 s (P-I7).
+  - **LK-I6** a QUIET registers its session's pair again at most once each 5 s, at the relays of ST-I5's set for that
+    session only; a warm QUIET asks STUN at most once each 5 s a node and starts no DHT lookup or announce (LK-I2 restated).
+  - **LK-I7** in-flight data goes again on a newly proven path at most once a QUIET, and only within 3 s of it.
+  - **LK-I8** nothing on the wire changes: an older node, relay or panel member sees only messages it knows.
+- **Tests:** the selftest's NEW M1002 (the pure rules: no relayed hello before 0.25 s; one at 0.25 s with none before, none
+  within 0.25 s of the last before 3 s, every hello after 3 s but not at 3 s exactly, none two-way; at hellos each 10 ms
+  exactly 12 in the first 3 s, at each 100 ms 10; a QUIET's ask due at once, not at 4.9 s, again at 5 s; in-flight data again
+  within 3 s of a QUIET only, once, only with data in flight; and directory-spec 5c.23's switch, DIR-I162). NEW
+  scenarios\r1002-relayfirst.jsonl with NEW test_relayfirst.py (ten runs, a timing test; run_list's `relayfirst`): RF0 every
+  process lived and no reset without a cause (R0, R9); RF1 five first contacts of port-restricted homes (four a side 0.5 s
+  later, one both at once): R2's median within 0.5 s and each up within 1 s (R1); RF2 a pair up through the relay is off it
+  within 3 s of its UP (LK-I5); RF3 the first 30-s status line says at most 12 relayed hellos a side (LK-I4); RF4 a v9.8zl
+  node and a v9.8zk node, either starting first, up within 1 s (LK-I8; scenario.py's NEW node option `"old"` and `--old`);
+  RF5 two pairs born on the relay, one side of each moved (the probe's side, then the other), the probe back within 1 s
+  (R4); RF6 the moved node's first QUIET after the move comes within 1 s and says its pair registered again (when its
+  new address was measured is reported, not judged: link-path-spec 22's voices decide it); RF7 a false warm QUIET (the
+  partner frozen 1.5 s): QUIET within 0.7 s (R6), its line's two asks, no lookup, home
+  record get or announce of the pair's names between it and BACK, BACK within 1 s of the resume, no new address. On v9.8zk
+  (the control, the same file) RF1 and RF4 to RF7 fail by the measures above. SC2 (m2-numbers) and SC1 (l22-200), as every
+  round's: R2 and R4 expected within their numbers now.
+- **Also in v9.8zl:** the start line is the version alone (`START mt-node v9.8zl (...)`): its " (sealed: MTL3)" could never
+  print, since the keys, read after it, set v7 (round 1001's finding; test_startrules reads both forms).

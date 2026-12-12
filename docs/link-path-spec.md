@@ -168,6 +168,9 @@
 - **When a pair uses it:**
   - no direct path valid in a direction 10 s after the handshake began, or 10 s after the link went quiet;
   - and for the handshake itself, when no first message got through in 10 s.
+  - *The first message sooner (mt-node v9.8zl, round 1002; link-spec 19):* the hellos themselves go through every live
+    relay the session may use from 0.25 s of its age (v5: 3 s), one each 0.25 s, while it is not two-way; and a QUIET
+    registers its pair again at once (a moved node's relay forwarded nothing from its new address until then: 8c).
 - **How (all sealed; the relay never sees the content):**
   1. each side makes a v7 session with the relay: Noise IK to the relay's public key from its announcement. The relay knows each side by its static key;
   2. each side asks the relay to join them, by the pair: `JOIN (the partner's public key)`. The relay pairs the two sessions whose keys name each other, and only them;

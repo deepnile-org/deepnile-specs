@@ -152,7 +152,8 @@ q133: ours eaten after theirs; S14 the control port's verbs and a bad line; the 
 "base": PORT, "homes": [...], "nodes": [...], "pairs": [...]}`
 - **homes:** `{"name", "kind": NAMED KIND}` or the options of 3.3 written out, and `"line": {...}` (3.4).
 - **nodes:** `{"name", "home", "relay": bool (default the header's), "fixed_port": bool (MTL_FIXED_PORT=1: its first socket
-  keeps `--udp` across restarts), "env": {NAME: TEXT}}`.
+  keeps `--udp` across restarts), "env": {NAME: TEXT}, "old": bool (round 1002: it runs `--old`'s binary: a pair
+  across two versions)}`.
 - **pairs:** `{"name", "a", "b"}`: one session between two nodes. The pair's name is the session's (mt-node's seek NAME,
   1-16 letters, digits, '-' or '_'); a node's role is its name. Side a maps a local port (`map 127.0.0.1:LP=ECHO`), side b
   allows the runner's echo port (`allow ECHO`): any pair can carry a probe.
@@ -190,7 +191,9 @@ q133: ours eaten after theirs; S14 the control port's verbs and a bad line; the 
 1. `--check FILE`: parse, expand, validate (section 9's file faults), print `CHECK ok: NAME, H homes, N nodes, P pairs, E
    events, R rules, ports A-B, END s` or `CHECK FAIL line L: why`; nothing started; exit 0 or 2.
 2. The memory guard (the drive rule): free physical memory read; under 8 GB the run is REFUSED (exit 2) with the figure.
-3. The binary's `--selftest`: its version kept; a selftest that fails refuses the run (exit 2).
+3. The binary's `--selftest`: its version kept; a selftest that fails refuses the run (exit 2). With `--old BIN` (round
+   1002) the nodes marked `"old"` run that binary, its selftest read the same way; a file with such a node and no `--old`
+   is REFUSED (exit 2). The relay is always `--bin`'s.
 4. One Windows job object with "kill on close": every process the runner starts is put in it while suspended (created
    suspended, assigned, then resumed: no moment outside it), and the job is ended at the end (EM-I1). A runner that dies
    closes the job's last handle: every process ends with it.
@@ -289,7 +292,7 @@ per destination (hard) ...`; `QUIT: ...`. Any other line is kept in the node's l
   is for a real home.
 - **EM-I7:** a run checks its file first (`--check`'s rules): a bad file starts nothing.
 
-## 11. The five scenarios (tools\mt-link\test\scenarios\)
+## 11. The six scenarios (tools\mt-link\test\scenarios\)
 | File | What | Rules |
 |---|---|---|
 | l22-200.jsonl (SC1) | 200 nodes in 100 homes of the eight kinds (10 ms out each), 100 pairs (two nodes a home, partners in different homes), a member relay known, `stun2`; 50 pairs started over 10 s, then 50 started at once at 25 s | R1 within 10 for both groups; R2 median 0.5 s over the easy pairs of the 50; R8; R9 |
@@ -297,6 +300,7 @@ per destination (hard) ...`; `QUIT: ...`. Any other line is kept in the node's l
 | l11-three.jsonl (SC3) | three nodes, three homes, one network (three sessions); each restarted in turn: two by a kill, one by quit | R1, R3 3 s for both links of each, R8, R9 |
 | l26-sleep.jsonl (SC3) | a node asleep 60 s, then 10 minutes | R7 15 s each; R9 |
 | l30-strict.jsonl (SC3) | port-restricted homes, no relay: a node with its port kept (MTL_FIXED_PORT) killed and started, and one with a fresh port | R3 3 s (kept), R3 30 s (fresh: P-I3 by the DHT alone); R9 |
+| r1002-relayfirst.jsonl (round 1002, link-spec 19; test_relayfirst.py runs it ten times) | 20 nodes in 20 port-restricted homes (10 ms out each), a member relay known, `stun2`: five first contacts (f1-f4 a side 0.5 s later, f5 both at once); two pairs of a v9.8zl node and an older one (`"old"`), either first; two pairs born on the relay, one side of each moved; a false warm silence (a node frozen 1.5 s) | R1 1 s and R2 0.5 s (f1-f5), R1 1 s (o1, o2), R4 1 s (m1, m2), R6 0.7 s (w1), R9; and test_relayfirst.py's RF2, RF3, RF6, RF7 read in the nodes' logs |
 - **SC2** runs m2-numbers ten times (a timing test: a timing check counts after ten passes) and counts each rule's passes.
 - **The long run** (M2's "24 h with no reset without a cause", a nightly 8 h first): `scenario.py scenarios\m2-numbers.jsonl
   --end 28800` holds its four untouched pairs 8 h; R9 over it (test_scenarios.py `--long`).

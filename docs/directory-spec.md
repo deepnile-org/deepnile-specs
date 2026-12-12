@@ -7510,7 +7510,8 @@ the first answers must not become the sources; its M8: the TOP had no data to or
   SUSPECT, DEAD, LEAVE, a refuting ALIVE) for every key of its last TOPs to that head. **Caps (G.5 (e)):** at most 6
   observers a swarm and 24 a device (within N_DIR 96), at most 2 of one network; a full member answers TOP with salt
   0xFF. A head renews its OBSERVE every 60 s (answered as any OBSERVE); a member drops an observer silent 150 s, and at
-  UNOBSERVE. At most one SAMPLE an asker a second, 4 MPONGs a key a second.
+  UNOBSERVE. At most one SAMPLE an asker a second, 4 MPONGs a key a second. (Round 1002, mt-node v9.8zl: a test switch
+  moves the 6 and the 24 in a lab only: 5c.23's DIR-I162.)
 - **SAMPLE (C1):** a member answers, for each target, the ids of the 2 fresh cards of its swarm nearest to it by XOR
   (its own card included; no caps: SAMPLE names doors, the head checks every card).
 - **The head's sources (C1, DIR-I20):** (1) **entries:** up to 8 from 5.1 (`WHO`, the DHT, the cache; in the emulator
@@ -9339,6 +9340,18 @@ unchanged but for what follows. This section fixes what a build needs to the byt
   measured keys only), HN2 a liar answerer naming 16 colluders of one network (at most 2 enter the view), HN3 a watched
   key's LEAVE (`.gone` within 2 s), HN4 busy (a third NEARQ in a second answered n 0). swarmsim's piece 10 (9a.15): SS7 at
   seeds 1-3 with 1,000 heads, `--near-liar N`, 3,000 and 10,000 heads for the hot spots, and its selfcheck SC32.
+- **The observers' test switch (round 1002, mt-node v9.8zl; 12 Dec 2026; written before its code).** DT6 and DT7 (rule
+  (6), DIR-I159) need 25 measuring contacts at one member, and G.5 (e)'s caps let a member serve 6 observers a swarm (24 a
+  device): a head refused (TOP salt 0xFF) by both members of a two-member frame has neither in its view to measure, and
+  round 1001's frame never reached 25. mt-node's NEW test switch MTD_TEST_OBS_CAP, read only with MTL_TEST (as every test
+  switch: link-spec 14a), sets the observers a swarm each core serves to its value, 1 to 64, and the device's cap to four
+  times it; any other value, or no MTL_TEST, leaves 6 and 24. A quiet member (13.8) serves none whatever it says (DQ-I3).
+  Said once at the first core: `DIR: each core serves N observers a swarm and 4N a device (a test switch: ...)`.
+  **DIR-I162** without MTL_TEST and the switch, a member serves at most 6 observers a swarm and 24 a device (G.5 (e)); with
+  them, at most the switch's value (1 to 64) and four times it; a quiet member none. Tests: the selftest's M1002 (the rule's
+  values and gate, the release's 6, a quiet member's 0); NEW test_obscap.py OC1-OC4 (a holder with the switch and MTL_TEST
+  says its line; one without MTL_TEST, one given 65 and one without the switch do not); test_dirtwo.py's DT6 and DT7 with
+  the switch on its holders (that file's change is its own round's).
 
 ## 7. Correlated failures (H3)
 *(Rewritten by 03.8, 18 Nov; D-R6 without trusting the card.)* The failure domain is the head's own observation: the
