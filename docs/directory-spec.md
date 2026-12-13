@@ -12088,6 +12088,24 @@ running when its model drops: plan 04; asking owners for thin blocks: plan 05, f
   `"searching": true`, 0-9's `"no"`; within 120 s 10-19's `"none"`, `"searching": false`, its `states` entry NOT_AVAILABLE);
   test_advice.py NEW AD8 (an AT_RISK model, two blocks with none reached, one `"none"` and one `"running"`: the first advised as
   NOT AVAILABLE before the second as AT RISK; the same line without `"search"`: both AT RISK, as before).
+- **A drop ends the episode (round 1006, 13 Dec 2026; mt-node v9.8zn; DK7 on v9.8zk and v9.8zm, round 997's night;
+  specified before its code).** The gap: `dir drop` keeps the block's core (10.3, since v9.5e), and the core's drop cleared
+  only its wants and its Observer. Its zero time (the second its reached count fell to 0) and its last empty search stayed,
+  so a want again said `"none"` from its first second, and while the empty search's rest (30 to 120 s) lasted no search
+  ran. That broke the flag's own rule above: `"none"` lasts until the block is no longer wanted. **The rule:** 12.2's
+  episode also ends when the head stops wanting the block. At the drop the core forgets the episode's zero time and its last
+  empty search, and the rest after that search is cut to 30 s from its end (the backoff's count back to its first step).
+  A want again is a new episode. Its word is `"running"` from its first second, and its search starts at once, unless a
+  search of that block ended empty less than 30 s before. Then it starts when those 30 s are out, its word `"running"`
+  meanwhile. So a program that drops and wants a block again and again starts at most one search in 30 s (12.10's pace,
+  HF5). `"none"` comes again only when the new search ends empty. A search still running at the drop runs on and counts
+  for the new episode if it ends after the want. A member's core (a held block) is unchanged: the rule is the head's.
+  **NEW DIR-I164:** after a `dir drop` and a want again of a block, its word is `"none"` only once a search that ended after
+  the want found no entry; and of two searches of one block, the second starts at least 30 s after the first ended empty.
+  **Tests:** the selftest's NEW line M1006 (dir-proto.h's `episode_selftest`). A head core wanting a block with no holder
+  says `"none"`. Dropped and wanted again 5 s after that search's end, it says `"running"` at once, makes no lookup until
+  30 s after the end, then searches to its end and says `"none"` again. Dropped and wanted again 60 s after the second end,
+  it looks up within 1 s. test_disk.py DK7 as written, ten runs on v9.8zn.
 
 ### 12.5 A member that keeps coming and going (B.15): the directory's side
 The head's own record decides (block-layer-spec I22's paragraph, the block helper's patch: the trust file's flaps, the
